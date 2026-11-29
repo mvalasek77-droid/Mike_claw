@@ -1,5 +1,11 @@
 # BoxCall — App Store resubmission handoff (as of Nov 29, 2026)
 
+> **Update Nov 29:** Steps 1–4 are done. All three subscriptions are Ready
+> for Review and in the draft submission, Canada is included, and a sandbox
+> purchase succeeded with the US sandbox tester. **Next: step 5.** Before
+> submitting, confirm with Mike whether the version should release
+> automatically or manually after approval.
+
 ## The rejection
 
 - **Submission:** BoxCall 1.0 (build 7), reviewed Nov 25, 2026
@@ -80,7 +86,8 @@ I've now done the following:
 2. Completed their metadata and review screenshots, and attached all three to
    this submission.
 3. Confirmed the Paid Apps Agreement is active.
-4. Purchased each tier successfully in the sandbox.
+4. Completed a successful sandbox purchase with a US sandbox tester to confirm
+   the subscriptions load and purchase correctly.
 
 The app binary is unchanged, so I'm resubmitting build 7. To test: Profile tab
 → Upgrade → Subscribe on any plan.
