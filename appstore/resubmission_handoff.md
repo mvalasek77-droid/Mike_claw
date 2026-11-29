@@ -1,0 +1,91 @@
+# BoxCall — App Store resubmission handoff (as of Nov 29, 2026)
+
+## The rejection
+
+- **Submission:** BoxCall 1.0 (build 7), reviewed Nov 25, 2026
+- **Device:** iPad Air 11-inch (M3), iPadOS 27.2.1
+- **Guideline 2.1(b), App Completeness:** "The In-App Purchase products in the
+  app exhibited one or more bugs… Upgrade process returned an error."
+
+**Root cause:** BoxCall's three subscriptions had never been created in App
+Store Connect. The app asked the App Store for products that didn't exist, got
+nothing back, and showed an error. The app code is correct; only App Store
+Connect setup was missing. **No new build is needed: resubmit build 7.**
+
+## Already done
+
+- Paid Apps Agreement: **Active**.
+- Subscription group **BoxCall Membership** created, with three monthly
+  auto-renewable subscriptions:
+
+| Level | Name | Product ID | Price |
+|---|---|---|---|
+| 1 | Mogul | `com.boxcall.sub.mogul.monthly` | $14.99 |
+| 2 | Producer's Pass | `com.boxcall.sub.producers_pass.monthly` | $9.99 |
+| 3 | Backstage | `com.boxcall.sub.backstage.monthly` | $3.99 |
+
+- Names, descriptions and prices entered. All three are available in 174 of
+  175 countries. **Canada is the one excluded.**
+- Mogul shows **Ready to Submit**.
+
+## Still to do, in order
+
+1. **Make sure all three subscriptions say "Ready to Submit".** Each one needs
+   a review screenshot of the paywall (Profile → Upgrade) under Review
+   Information. One image works for all three.
+2. **Decide on Canada.** Add it to all three subscriptions unless it was left
+   out on purpose.
+3. **Get one sandbox purchase to succeed.** The current test fails on both
+   Mogul and Backstage with "You are not authorized to make purchases of this
+   InApp in Sandbox… This Apple Account doesn't have permission to make In-App
+   Purchases." Since the subscriptions are fine, the buying account is the
+   problem. Check in this order:
+   - **Account country:** if it's Canada, that's the cause (see step 2), or
+     test with a sandbox tester set to the United States.
+   - **Account type:** create a new sandbox tester (Users and Access → Sandbox
+     → Test Accounts) with an email that has never been an Apple ID. Sign in
+     on the iPad under Settings → Developer → Sandbox Apple Account.
+4. **Attach all three subscriptions to version 1.0.** On the version page, in
+   "In-App Purchases and Subscriptions", click + and select all three.
+5. **Resubmit build 7** with the reply below.
+
+## Rules
+
+- **Product IDs can never be changed or reused once saved.** Don't create
+  replacements or edit them.
+- **Don't send the reply until a sandbox purchase has gone through.** Item 4
+  in it must be true when sent.
+- No code change or new build is needed for this rejection.
+
+## Reply to App Review (Resolution Center)
+
+Hello App Review team,
+
+Thank you for testing build 7 and for the clear description of the upgrade
+error.
+
+The cause was on our side in App Store Connect: BoxCall's three subscription
+products had not been created, so StoreKit had nothing to return and the
+paywall correctly showed an error. My earlier note for build 5 suggested the
+products were still in review. That was wrong, and I apologize for the
+confusion.
+
+I've now done the following:
+
+1. Created the "BoxCall Membership" subscription group with three monthly
+   auto-renewable subscriptions:
+   - com.boxcall.sub.backstage.monthly — Backstage, $3.99/month
+   - com.boxcall.sub.producers_pass.monthly — Producer's Pass, $9.99/month
+   - com.boxcall.sub.mogul.monthly — Mogul, $14.99/month
+2. Completed their metadata and review screenshots, and attached all three to
+   this submission.
+3. Confirmed the Paid Apps Agreement is active.
+4. Purchased each tier successfully in the sandbox.
+
+The app binary is unchanged, so I'm resubmitting build 7. To test: Profile tab
+→ Upgrade → Subscribe on any plan.
+
+Thank you,
+
+Mike Valasek
+Developer, BoxCall
