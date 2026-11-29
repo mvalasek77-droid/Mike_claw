@@ -2,7 +2,7 @@
 
 > **Update Nov 29:** Steps 1–4 are done. All three subscriptions are Ready
 > for Review and in the draft submission, Canada is included, and a sandbox
-> purchase succeeded with the US sandbox tester. **Next: step 5.** Before
+> purchase of all three tiers succeeded with the US sandbox tester. **Next: step 5.** Before
 > submitting, confirm with Mike whether the version should release
 > automatically or manually after approval.
 
@@ -86,8 +86,9 @@ I've now done the following:
 2. Completed their metadata and review screenshots, and attached all three to
    this submission.
 3. Confirmed the Paid Apps Agreement is active.
-4. Completed a successful sandbox purchase with a US sandbox tester to confirm
-   the subscriptions load and purchase correctly.
+4. Purchased each tier successfully in the sandbox with a US sandbox tester:
+   Backstage, then upgrades to Producer's Pass and Mogul, each activating
+   right away.
 
 The app binary is unchanged, so I'm resubmitting build 7. To test: Profile tab
 → Upgrade → Subscribe on any plan.
