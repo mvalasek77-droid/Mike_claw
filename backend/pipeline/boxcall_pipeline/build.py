@@ -179,7 +179,7 @@ def build(
         # --- Catalog -------------------------------------------------
         # TMDB (with a key) and the public release calendars both list
         # upcoming films; the bundled seed covers anything they miss.
-        tmdb_movies = tmdb.fetch_upcoming(client, tmdb_key) if tmdb_key else []
+        tmdb_movies = tmdb.fetch_upcoming(client, tmdb_key, today=now.date()) if tmdb_key else []
         source_status["tmdb"] = (
             f"ok ({len(tmdb_movies)} titles)" if tmdb_movies
             else "not configured" if not tmdb_key else "failed"
