@@ -55,6 +55,36 @@ Connect setup was missing. **No new build is needed: resubmit build 7.**
    "In-App Purchases and Subscriptions", click + and select all three.
 5. **Resubmit build 7** with the reply below.
 
+## Submitting: subscriptions must go in with the app version
+
+If App Store Connect says "Your auto-renewable subscription must be submitted
+with its subscription group" or "add an app version for the selected
+platform", the subscriptions are being submitted on their own. An app's first
+subscriptions can only be submitted together with an app version.
+
+1. **Finish the subscription group.** Monetization → Subscriptions → BoxCall
+   Membership → App Store Localization → add **English (U.S.)** with
+   Subscription Group Display Name `BoxCall Membership`. Save. The group must
+   not show "Missing Metadata".
+2. **Clear the standalone draft.** If a draft submission holds only the three
+   subscriptions, remove them from it, or delete that draft. They'll be added
+   back through the version page.
+3. **Open the app version.** Apps → BoxCall → iOS App → version **1.0**.
+4. **Check the build.** Under Build, **build 7** is still selected.
+5. **Add the subscriptions on the version page.** Scroll to **In-App
+   Purchases and Subscriptions** → **+** → select all three → Done. Selecting
+   them here brings their group along.
+6. **Set the release option.** Automatically or Manually, per Mike.
+7. **Click Add for Review** at the top of the version page. One submission
+   now holds the app version plus three subscriptions.
+8. **Send the reply.** Open App Review (Resolution Center) and paste the reply
+   below into the rejection thread.
+9. **Submit.** Open the submission and click **Submit for Review** (or
+   **Resubmit to App Review**). It should list iOS 1.0 (build 7) and the three
+   subscriptions.
+10. **Check the result.** The version shows "Waiting for Review" and each
+    subscription shows "Waiting for Review".
+
 ## Rules
 
 - **Product IDs can never be changed or reused once saved.** Don't create
