@@ -108,6 +108,15 @@ struct BuildScreen: View {
         .task { await runBuild() }
         .onChange(of: swarm.connectionState) { _, newState in
             if newState == .connected { hadConnection = true }
+            // A terminal stream failure (server unreachable, or reconnects
+            // exhausted) should stop pretending to work: show the failure
+            // overlay with a clear reason and a Try again button, instead
+            // of freezing on "Reconnecting…".
+            if case .failed(let reason) = newState,
+               stage != .readyForTest, stage != .shipping {
+                startFailure = reason
+                Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = .failed }
+            }
         }
         .onChange(of: stage) { _, newStage in
             session.updateStage(newStage, for: initialJob.id)

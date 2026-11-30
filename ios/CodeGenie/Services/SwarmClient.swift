@@ -20,6 +20,9 @@ final class SwarmClient: ObservableObject {
         case connecting
         case connected
         case reconnecting(attempt: Int, maxAttempts: Int)
+        /// Terminal: the stream gave up (server unreachable, or every
+        /// reconnect attempt was exhausted). Carries a user-facing reason.
+        case failed(String)
     }
 
     @Published private(set) var events: [SwarmEvent] = []
@@ -415,8 +418,12 @@ final class SwarmClient: ObservableObject {
                 // expected on teardown
             } catch {
                 await MainActor.run {
-                    self.lastError = "\(error)"
-                    self.connectionState = .disconnected
+                    let msg = (error as? LocalizedError)?.errorDescription ?? "\(error)"
+                    self.lastError = msg
+                    // Terminal: either the host is unreachable or every
+                    // reconnect was spent. Surface it instead of sitting
+                    // silently "reconnecting" or disconnected.
+                    self.connectionState = .failed(msg)
                 }
             }
         }
@@ -452,6 +459,7 @@ final class SwarmClient: ObservableObject {
     private func consumeStreamWithReconnect(jobID: String, onEvent: ((SwarmEvent) -> Void)?) async throws {
         var attempt = 0
         var backoff: TimeInterval = 1.0
+        var everConnected = false
 
         while !Task.isCancelled {
             do {
@@ -460,26 +468,67 @@ final class SwarmClient: ObservableObject {
             } catch is CancellationError {
                 throw CancellationError()
             } catch let error as SwarmError {
+                // A 4xx means the request itself is wrong (bad job id, auth):
+                // retrying the same call cannot fix it.
                 if case .http(let r) = error,
                    let http = r as? HTTPURLResponse,
                    (400..<500).contains(http.statusCode) {
                     throw error
                 }
-                attempt += 1
-                if attempt > Self.sseMaxReconnects { throw error }
-                connectionState = .reconnecting(attempt: attempt, maxAttempts: Self.sseMaxReconnects)
-                lastError = "Connection lost — reconnecting (\(attempt)/\(Self.sseMaxReconnects))…"
-                try await Task.sleep(nanoseconds: UInt64(backoff * 1_000_000_000))
-                backoff = min(backoff * 2, Self.sseMaxBackoff)
+                if connectionState == .connected { everConnected = true }
+                try await backOffOrFail(error, everConnected: everConnected, attempt: &attempt, backoff: &backoff)
             } catch {
-                attempt += 1
-                if attempt > Self.sseMaxReconnects { throw error }
-                connectionState = .reconnecting(attempt: attempt, maxAttempts: Self.sseMaxReconnects)
-                lastError = "Connection lost — reconnecting (\(attempt)/\(Self.sseMaxReconnects))…"
-                try await Task.sleep(nanoseconds: UInt64(backoff * 1_000_000_000))
-                backoff = min(backoff * 2, Self.sseMaxBackoff)
+                if connectionState == .connected { everConnected = true }
+                try await backOffOrFail(error, everConnected: everConnected, attempt: &attempt, backoff: &backoff)
             }
         }
+    }
+
+    /// Decide whether a stream error is worth retrying. If we never managed
+    /// to connect and the host is plainly unreachable (offline, DNS failure,
+    /// connection refused), fail fast with a clear message instead of
+    /// grinding through ten pointless "reconnecting" attempts against an
+    /// address that isn't answering. Genuine transient drops — especially
+    /// after a successful connect — still back off and retry.
+    private func backOffOrFail(
+        _ error: Error,
+        everConnected: Bool,
+        attempt: inout Int,
+        backoff: inout TimeInterval
+    ) async throws {
+        if !everConnected, Self.isUnreachable(error) {
+            throw SwarmError.unreachable(
+                "Can't reach the build server at \(Self.hostDescription(credentials.backendURL)). "
+                + "It may not be running yet, or the server address in Settings is wrong. "
+                + "Nothing was built and nothing was charged."
+            )
+        }
+        attempt += 1
+        if attempt > Self.sseMaxReconnects { throw error }
+        connectionState = .reconnecting(attempt: attempt, maxAttempts: Self.sseMaxReconnects)
+        lastError = "Connection lost — reconnecting (\(attempt)/\(Self.sseMaxReconnects))…"
+        try await Task.sleep(nanoseconds: UInt64(backoff * 1_000_000_000))
+        backoff = min(backoff * 2, Self.sseMaxBackoff)
+    }
+
+    /// URLError codes that mean the server simply isn't reachable — no
+    /// amount of immediate retrying against the same address will help.
+    static func isUnreachable(_ error: Error) -> Bool {
+        guard let u = error as? URLError else { return false }
+        switch u.code {
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
+             .notConnectedToInternet, .dataNotAllowed, .secureConnectionFailed,
+             .serverCertificateUntrusted, .serverCertificateHasBadDate,
+             .appTransportSecurityRequiresSecureConnection:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Just the host for user-facing messages, so we don't dump a full URL.
+    static func hostDescription(_ urlString: String) -> String {
+        URL(string: urlString)?.host ?? urlString
     }
 
     private func consumeStreamOnce(jobID: String, onEvent: ((SwarmEvent) -> Void)?) async throws {
@@ -1071,6 +1120,10 @@ enum PromptBrief {
 enum SwarmError: Error, LocalizedError, CustomStringConvertible {
     case malformed(String)
     case http(response: URLResponse)
+    /// The build server could not be reached at all (DNS failure,
+    /// connection refused, offline). Retrying the same address won't
+    /// help, so callers fail fast instead of looping "reconnecting".
+    case unreachable(String)
 
     var statusCode: Int? {
         if case .http(let r) = self { return (r as? HTTPURLResponse)?.statusCode }
@@ -1082,6 +1135,7 @@ enum SwarmError: Error, LocalizedError, CustomStringConvertible {
     var description: String {
         switch self {
         case .malformed(let m): return "malformed: \(m)"
+        case .unreachable(let m): return m
         case .http(let r):
             guard let h = r as? HTTPURLResponse else { return "HTTP error" }
             switch h.statusCode {
