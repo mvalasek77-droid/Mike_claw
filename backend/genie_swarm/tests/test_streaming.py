@@ -72,6 +72,62 @@ async def test_slow_subscriber_drops_oldest_without_blocking():
 
 
 @pytest.mark.asyncio
+async def test_subscribe_replays_current_state_to_a_late_subscriber():
+    """The bug behind "stuck at 5%": a client subscribes after the job
+    already moved past planning, so it missed those events. With a
+    replay factory it must receive the current state as its first frame,
+    then live events in order."""
+    from genie_swarm.models import SwarmEvent
+
+    stream = EventStream(job_id="j")
+    current = {"state": "planning"}
+
+    # Early transitions happen before anyone is listening — these are lost.
+    await stream.emit("job.state", state="planning")
+    current["state"] = "building"
+    await stream.emit("job.state", state="building")
+
+    def replay() -> SwarmEvent:
+        return SwarmEvent(type="job.state", job_id="j", payload={"state": current["state"]})
+
+    got: list[str | None] = []
+
+    async def consume():
+        async for ev in stream.subscribe(replay_factory=replay):
+            got.append(ev.payload.get("state"))
+            if ev.type == "done":
+                break
+
+    consumer = asyncio.create_task(consume())
+    await asyncio.sleep(0.02)
+    await stream.emit("job.state", state="testing")
+    await stream.emit("done")
+    await asyncio.wait_for(consumer, timeout=2.0)
+
+    assert got[0] == "building", "first frame must be the replayed current state"
+    assert "testing" in got, "live events must still arrive after the replay"
+
+
+@pytest.mark.asyncio
+async def test_subscribe_without_replay_is_unchanged():
+    stream = EventStream(job_id="j")
+    got: list[str] = []
+
+    async def consume():
+        async for ev in stream.subscribe():
+            got.append(ev.type)
+            if ev.type == "done":
+                break
+
+    consumer = asyncio.create_task(consume())
+    await asyncio.sleep(0.02)
+    await stream.emit("log")
+    await stream.emit("done")
+    await asyncio.wait_for(consumer, timeout=2.0)
+    assert got == ["log", "done"]
+
+
+@pytest.mark.asyncio
 async def test_bus_creates_one_stream_per_job():
     bus = EventBus()
     a = await bus.stream_for("alpha")

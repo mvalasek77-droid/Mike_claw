@@ -37,6 +37,7 @@ from .models import (
     Message,
     ReleaseReadinessRequest,
     ShipRequest,
+    SwarmEvent,
 )
 from .orchestrator import ShipConfig, SwarmConfig, SwarmOrchestrator
 from .perfection import run_perfection_matrix
@@ -178,9 +179,18 @@ async def stream(job_id: str):
     if job_id not in state.jobs:
         raise HTTPException(404, "unknown job")
 
+    def _current_state_event() -> SwarmEvent | None:
+        # Replayed as the first SSE frame so a client that subscribes
+        # after the job already moved past "planning" immediately syncs
+        # to the real stage instead of sitting at the initial 5%.
+        job = state.jobs.get(job_id)
+        if job is None:
+            return None
+        return SwarmEvent(type="job.state", job_id=job_id, payload={"state": job.state.value})
+
     async def gen():
         stream = await state.bus.stream_for(job_id)
-        async for event in stream.subscribe():
+        async for event in stream.subscribe(replay_factory=_current_state_event):
             line = "event: " + event.type + "\n"
             line += "data: " + json.dumps(event.model_dump()) + "\n\n"
             yield line.encode()

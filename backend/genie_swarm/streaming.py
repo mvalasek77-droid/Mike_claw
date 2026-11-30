@@ -10,7 +10,7 @@ of applying backpressure to producer agents.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from .models import SwarmEvent
@@ -52,13 +52,36 @@ class EventStream:
             for q in self._subscribers:
                 self._put_drop_oldest(q, None)
 
-    async def subscribe(self) -> AsyncIterator[SwarmEvent]:
+    async def subscribe(
+        self,
+        replay_factory: Callable[[], SwarmEvent | None] | None = None,
+    ) -> AsyncIterator[SwarmEvent]:
+        """Subscribe to future events, optionally replaying current state.
+
+        A subscriber receives only events published after it joins, so a
+        client that connects after the job already advanced (the normal
+        case: POST /build returns, then the client opens /stream a round
+        trip later) would otherwise miss the early planning/building
+        transitions and sit at the initial stage forever.
+
+        ``replay_factory`` is called **while the subscriber is registered
+        and the publish lock is held**, so the snapshot it returns
+        reflects state no earlier than this subscriber's registration and
+        no ``publish`` can slip in between. Its event is yielded first,
+        before any live event. Passing a state the client already shows is
+        harmless — stage mapping is idempotent.
+        """
         q: asyncio.Queue[SwarmEvent | None] = asyncio.Queue(maxsize=self._max)
+        replay: SwarmEvent | None = None
         async with self._lock:
             if self._closed:
                 return
             self._subscribers.append(q)
+            if replay_factory is not None:
+                replay = replay_factory()
         try:
+            if replay is not None:
+                yield replay
             while True:
                 ev = await q.get()
                 if ev is None:

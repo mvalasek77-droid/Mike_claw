@@ -798,21 +798,27 @@ struct BuildScreen: View {
                     // simulated log so users see continuity.
                     if event.type == "job.state",
                        let s = event.payload["state"] as? String {
-                        let mapped: BuildJob.Stage = {
-                            switch s {
-                            case "planning": .planning
-                            case "building": .generatingUI
-                            case "testing":  .linting
-                            case "succeeded": .readyForTest
-                            case "failed":    .failed
-                            default: .planning
+                        // Only states that represent real forward progress
+                        // move the bar. Control states — paused, resumed,
+                        // resuming — and anything unrecognised must leave the
+                        // stage alone. Mapping them to .planning (the old
+                        // `default`) snapped a running build back to 5%.
+                        let mapped: BuildJob.Stage?
+                        switch s {
+                        case "planning":  mapped = .planning
+                        case "building":  mapped = .generatingUI
+                        case "testing":   mapped = .linting
+                        case "succeeded": mapped = .readyForTest
+                        case "failed":    mapped = .failed
+                        default:          mapped = nil
+                        }
+                        if let mapped {
+                            Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = mapped }
+                            appendLog(for: mapped)
+                            if mapped == .readyForTest {
+                                session.clearResumeRecord()
+                                startPerfectionIfNeeded(jobID: id)
                             }
-                        }()
-                        Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = mapped }
-                        appendLog(for: mapped)
-                        if mapped == .readyForTest {
-                            session.clearResumeRecord()
-                            startPerfectionIfNeeded(jobID: id)
                         }
                     }
                 }
