@@ -97,7 +97,7 @@ actor EntertainmentSourceFetcher {
             ))
             movieSources.append(EntertainmentSource(
                 name: "The Numbers Daily Chart",
-                url: URL(string: "https://www.the-numbers.com/box-office-chart/daily")!,
+                url: URL(string: "https://www.the-numbers.com/daily-box-office-chart")!,
                 purpose: "current daily box office chart"
             ))
             return movieSources + [
