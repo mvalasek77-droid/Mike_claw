@@ -62,28 +62,38 @@ with its subscription group" or "add an app version for the selected
 platform", the subscriptions are being submitted on their own. An app's first
 subscriptions can only be submitted together with an app version.
 
-1. **Finish the subscription group.** Monetization → Subscriptions → BoxCall
-   Membership → App Store Localization → add **English (U.S.)** with
-   Subscription Group Display Name `BoxCall Membership`. Save. The group must
-   not show "Missing Metadata".
-2. **Clear the standalone draft.** If a draft submission holds only the three
-   subscriptions, remove them from it, or delete that draft. They'll be added
-   back through the version page.
-3. **Open the app version.** Apps → BoxCall → iOS App → version **1.0**.
-4. **Check the build.** Under Build, **build 7** is still selected.
-5. **Add the subscriptions on the version page.** Scroll to **In-App
-   Purchases and Subscriptions** → **+** → select all three → Done. Selecting
-   them here brings their group along.
-6. **Set the release option.** Automatically or Manually, per Mike.
-7. **Click Add for Review** at the top of the version page. One submission
-   now holds the app version plus three subscriptions.
-8. **Send the reply.** Open App Review (Resolution Center) and paste the reply
-   below into the rejection thread.
-9. **Submit.** Open the submission and click **Submit for Review** (or
-   **Resubmit to App Review**). It should list iOS 1.0 (build 7) and the three
-   subscriptions.
-10. **Check the result.** The version shows "Waiting for Review" and each
-    subscription shows "Waiting for Review".
+This account's version page has no In-App Purchases section. The
+subscriptions go into the rejected submission instead.
+
+**Status Nov 29, evening:**
+- The reply has been sent.
+- The group, its English localization and all three subscriptions are
+  complete.
+- Build 7 is attached to version 1.0.
+- Release is set to automatic.
+- Rejected submission `0e4b17fd` holds the app version.
+- Draft `d19b57e9` holds only the three subscriptions.
+- Draft `6e05362d` is empty. It was created by accident and is harmless;
+  dismiss it in the Draft Submissions drawer.
+
+1. **Wait for the rejection to clear.** After the reply posts, the version
+   changes from REJECTED to READY_FOR_REVIEW and **Resubmit to App Review**
+   becomes clickable. Reload the submission page until it does.
+2. **Check what submission `0e4b17fd` contains before clicking.** It must
+   list **iOS 1.0 (7) and all three subscriptions**.
+3. **If the subscriptions aren't listed:**
+   1. Open draft `d19b57e9` and remove the three subscriptions.
+   2. On each subscription's page, click **Add for Review**. It should now
+      add to `0e4b17fd`.
+   3. Check again that `0e4b17fd` lists all four items.
+4. **Resubmit.** Click **Resubmit to App Review** and confirm.
+5. **Check the result.** The version and all three subscriptions show
+   "Waiting for Review".
+
+**Why step 2 matters:** if only the app version is resubmitted, Apple can
+approve the app without approving the subscriptions. With automatic release,
+BoxCall would then go live with subscriptions nobody can buy. If there's any
+doubt, switch the version to **Manually release this version** first.
 
 ## Rules
 
