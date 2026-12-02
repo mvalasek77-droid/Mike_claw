@@ -89,10 +89,18 @@ def fetch_released(client: httpx.Client, *, today: dt.date | None = None,
     since = today - dt.timedelta(days=lookback_days)
     out: list[tuple[str, dt.date]] = []
     for year in range(since.year, today.year + 1):
-        page = _get(client, BOM_YEAR_URL.format(year=year))
-        if page:
-            out.extend((t, d) for t, d in parse_year_releases(page, year=year)
-                       if since <= d < today)
+        url = BOM_YEAR_URL.format(year=year)
+        page = _get(client, url)
+        if page is None:
+            print(f"[released] {url} did not load")
+            continue
+        rows = parse_year_releases(page, year=year)
+        print(f"[released] {url}: {len(rows)} films")
+        if not rows:
+            # Enough of the page's shape in the log to fix the parser from.
+            sample = [r[:400] for r in _ROW.findall(page)[:4]]
+            print(f"[released] {len(page)} bytes; first rows:", *sample, sep="\n  ")
+        out.extend((t, d) for t, d in rows if since <= d < today)
     return out
 
 
