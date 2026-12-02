@@ -54,7 +54,14 @@ _DATE = re.compile(
     re.IGNORECASE,
 )
 # Special screenings and re-issues don't have a real opening weekend.
-_NOT_A_NEW_RELEASE = re.compile(r"re-?release|anniversary|special engagement|fathom", re.IGNORECASE)
+_NOT_A_NEW_RELEASE = re.compile(
+    r"re-?release|re-?issue|anniversary|special engagement|return engagement|encore|fathom",
+    re.IGNORECASE)
+# The same, noted inside the title: "Jaws (50th Anniversary)", "Alien [Re-release]".
+_REISSUE_IN_TITLE = re.compile(
+    r"[(\[][^)\]]*\b(?:re-?release|re-?issue|anniversary|imax)\b[^)\]]*[)\]]", re.IGNORECASE)
+# Editorial notes in a listed title: "Spider-Man: [Brand New] Brand New Day".
+_BRACKETED = re.compile(r"\s*\[[^\]]*\]")
 # Placeholder listings ("Untitled Disney Film") have nothing to trade on.
 _PLACEHOLDER = re.compile(r"^untitled\b", re.IGNORECASE)
 # Imprints that share a big studio's name but release small.
@@ -139,6 +146,8 @@ def parse_calendar(page: str, *, source: str, today: dt.date, horizon_days: int)
                 latest = max(found, latest or found)
             continue
         title = titles[0]
+        if _REISSUE_IN_TITLE.search(title):
+            continue
 
         # A leading cell that isn't the title is the row's date: a real
         # date, blank (same date as above), or vague ("Summer 2026",
@@ -163,7 +172,8 @@ def parse_calendar(page: str, *, source: str, today: dt.date, horizon_days: int)
         if studio is None:
             continue
 
-        title = re.sub(r"\s*\((?:\d{4}|re-?release)\)\s*$", "", title, flags=re.IGNORECASE).strip()
+        title = re.sub(r"\s*\(\d{4}\)\s*$", "", title)
+        title = re.sub(r"\s+", " ", _BRACKETED.sub("", title)).strip()
         key = slug(title)
         if not title or key in seen or _PLACEHOLDER.search(title):
             continue

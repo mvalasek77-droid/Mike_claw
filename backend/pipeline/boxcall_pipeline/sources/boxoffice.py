@@ -21,6 +21,8 @@ import httpx
 
 BOM_WEEKEND_URL = "https://www.boxofficemojo.com/weekend/{year}W{week:02d}/"
 THE_NUMBERS_URL = "https://www.the-numbers.com/box-office-chart/weekend/{year}/{month:02d}/{day:02d}"
+# Every film released in a calendar year, with its first release date.
+BOM_YEAR_URL = "https://www.boxofficemojo.com/year/{year}/"
 
 USER_AGENT = (
     "BoxCallBot/1.0 (https://github.com/mvalasek77-droid/Mike_claw; "
@@ -74,6 +76,26 @@ def fetch_actuals(client: httpx.Client, *, today: dt.date | None = None) -> list
     return results
 
 
+def fetch_released(client: httpx.Client, *, today: dt.date | None = None,
+                   lookback_days: int = 365) -> list[tuple[str, dt.date]]:
+    """(title, release date) for every film that opened in the past
+    `lookback_days`, from Box Office Mojo's yearly release lists. Never raises.
+
+    Release calendars sometimes list a re-issue of a film that already
+    opened (an IMAX run, an anniversary) under its plain title; this is
+    what tells those apart from a real opening.
+    """
+    today = today or dt.date.today()
+    since = today - dt.timedelta(days=lookback_days)
+    out: list[tuple[str, dt.date]] = []
+    for year in range(since.year, today.year + 1):
+        page = _get(client, BOM_YEAR_URL.format(year=year))
+        if page:
+            out.extend((t, d) for t, d in parse_year_releases(page, year=year)
+                       if since <= d < today)
+    return out
+
+
 def _get(client: httpx.Client, url: str) -> str | None:
     try:
         response = client.get(url, headers={"User-Agent": USER_AGENT}, timeout=20)
@@ -106,6 +128,38 @@ _TAG = re.compile(r"<[^>]+>")
 
 def _text(cell_html: str) -> str:
     return re.sub(r"\s+", " ", html_lib.unescape(_TAG.sub(" ", cell_html))).strip()
+
+
+_RELEASE_LINK = re.compile(r'<a[^>]+href="[^"]*/release/[^"]*"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE)
+_MONTH_DAY = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})$",
+                        re.IGNORECASE)
+_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def parse_year_releases(page: str, *, year: int) -> list[tuple[str, dt.date]]:
+    """(title, release date) for each row of a yearly release list.
+
+    A row is a film when it links to a release page; its date is the cell
+    that reads like "Jul 17" (the page's year applies).
+    """
+    out: list[tuple[str, dt.date]] = []
+    for row in _ROW.findall(page):
+        link = _RELEASE_LINK.search(row)
+        if not link:
+            continue
+        title = _text(link.group(1))
+        for _, cell in _CELL.findall(row):
+            match = _MONTH_DAY.match(_text(cell))
+            if not match:
+                continue
+            try:
+                date = dt.date(year, _MONTHS.index(match.group(1).lower()[:3]) + 1, int(match.group(2)))
+            except ValueError:
+                break
+            if title:
+                out.append((title, date))
+            break
+    return out
 
 
 def _find(headers: list[str], *names: str, exclude: tuple[str, ...] = ()) -> int | None:

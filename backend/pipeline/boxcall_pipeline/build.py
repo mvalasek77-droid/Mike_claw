@@ -247,10 +247,17 @@ def build(
     added = max(len(actuals_data) - len(previous), 0)
     source_status["boxoffice"] = f"ok ({len(actuals_data)} openings on file, {added} new this run)"
 
-    opened = already_opened(movies, actuals_data)
+    # A film that already opened — limited, or wide earlier in the year and
+    # now listed again for a re-issue — has no opening left to trade.
+    released = collect_released(load_seed(seed_path), now)
+    source_status["released"] = f"{len(released)} films released in the past year on file"
+    openings = dict(actuals_data)
+    for index, (title, date) in enumerate(released):
+        openings[f"released:{index}"] = {"title": title, "weekendOf": date.isoformat()}
+    opened = already_opened(movies, openings)
     if opened:
         movies = [m for m in movies if m["id"] not in opened]
-        source_status["schedule"] += f"; {len(opened)} already opened (limited), not listed"
+        source_status["schedule"] += f"; {len(opened)} already released, not listed"
 
     manifest = {
         "version": SCHEMA_VERSION,
@@ -400,10 +407,31 @@ def _opens_that_weekend(movie: dict, weekend_of: str) -> bool:
     return friday - dt.timedelta(days=6) <= release <= friday + dt.timedelta(days=2)
 
 
-def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days: int = 120) -> set[str]:
+def collect_released(seed: list[dict], now: dt.datetime) -> list[tuple[str, dt.date]]:
+    """(title, release date) for films that already opened: the bundled
+    seed's past entries plus Box Office Mojo's yearly release lists."""
+    today = now.date()
+    released: list[tuple[str, dt.date]] = []
+    for movie in seed:
+        try:
+            date = dt.date.fromisoformat(movie["releaseDate"][:10])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if date < today and movie.get("title"):
+            released.append((movie["title"], date))
+    try:
+        with httpx.Client(headers={"User-Agent": boxoffice.USER_AGENT},
+                          follow_redirects=True) as client:
+            released.extend(boxoffice.fetch_released(client, today=today))
+    except Exception:  # noqa: BLE001 — the seed alone still catches the big ones
+        pass
+    return released
+
+
+def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days: int = 365) -> set[str]:
     """Ids of listed films whose opening is already on file — a limited
-    release that goes wide later. Its opening number is known, so it
-    can't be traded as an upcoming opening."""
+    release that goes wide later, or a film re-issued months after it
+    opened. Its opening is history, so it can't be traded as upcoming."""
     openings: dict[str, list[dt.date]] = {}
     for entry in actuals.values():
         try:

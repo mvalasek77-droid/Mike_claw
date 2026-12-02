@@ -697,6 +697,87 @@ class TestScheduleOnRealLayouts:
         assert schedule._parse_date("September 30", dt.date(2026, 9, 28)) == dt.date(2026, 9, 30)
 
 
+BOM_YEAR_REAL = """
+<table>
+<tr><th>Rank</th><th>Release</th><th>Gross</th><th>Theaters</th><th>Release Date</th><th>Distributor</th></tr>
+<tr><td class="mojo-field-type-rank">1</td>
+<td class="mojo-field-type-release"><a class="a-link-normal" href="/release/rl1/?ref_=bo_yld_table_1">The Odyssey</a></td>
+<td>$350,112,004</td><td>4,120</td><td class="mojo-field-type-date">Jul 17</td>
+<td><a href="/studio/x">Universal Pictures</a></td></tr>
+<tr><td>2</td><td><a href="/release/rl2/?ref_=bo_yld_table_2">Spider-Man: Brand New Day</a></td>
+<td>$410,000,000</td><td>4,300</td><td>Jul 31</td><td>Sony Pictures Releasing</td></tr>
+<tr><td>3</td><td><a href="/release/rl3/">Project Hail Mary</a></td>
+<td>$260,000,000</td><td>3,900</td><td>Mar 20</td><td>Amazon MGM Studios</td></tr>
+</table>
+"""
+
+
+class TestAlreadyReleasedFilms:
+    """Films that opened earlier in the year and turn up on a release
+    calendar again (a re-issue) must not be listed as upcoming openings."""
+    TODAY = dt.date(2026, 12, 2)
+
+    def test_yearly_release_list_is_parsed(self):
+        rows = boxoffice.parse_year_releases(BOM_YEAR_REAL, year=2026)
+        assert rows == [("The Odyssey", dt.date(2026, 7, 17)),
+                        ("Spider-Man: Brand New Day", dt.date(2026, 7, 31)),
+                        ("Project Hail Mary", dt.date(2026, 3, 20))]
+
+    def test_fetch_released_reads_this_year_and_last(self):
+        class Response:
+            status_code = 200
+
+            def __init__(self, text):
+                self.text = text
+
+        class Client:
+            def __init__(self):
+                self.urls = []
+
+            def get(self, url, **_):
+                self.urls.append(url)
+                return Response(BOM_YEAR_REAL if "/year/2026/" in url else "")
+
+        client = Client()
+        released = boxoffice.fetch_released(client, today=self.TODAY)
+        assert {t for t, _ in released} == {"The Odyssey", "Spider-Man: Brand New Day",
+                                            "Project Hail Mary"}
+        assert any("/year/2025/" in u for u in client.urls)
+
+    def test_reissues_of_this_years_films_are_not_listed(self):
+        from boxcall_pipeline.build import already_opened
+        released = boxoffice.parse_year_releases(BOM_YEAR_REAL, year=2026)
+        openings = {f"released:{i}": {"title": t, "weekendOf": d.isoformat()}
+                    for i, (t, d) in enumerate(released)}
+        movies = [
+            {"id": "sched_spider-man-brand-new-day", "title": "Spider-Man: Brand New Day",
+             "releaseDate": "2026-12-04"},
+            {"id": "sched_the-odyssey", "title": "The Odyssey", "releaseDate": "2026-12-11"},
+            {"id": "sched_project-hail-mary", "title": "Project Hail Mary", "releaseDate": "2026-12-11"},
+            {"id": "sched_dune", "title": "Dune: Part Three", "releaseDate": "2026-12-18"},
+        ]
+        assert already_opened(movies, openings) == {
+            "sched_spider-man-brand-new-day", "sched_the-odyssey", "sched_project-hail-mary"}
+
+    def test_seed_entries_in_the_past_count_as_released(self, monkeypatch):
+        from boxcall_pipeline import build as build_module
+        monkeypatch.setattr(boxoffice, "fetch_released", lambda client, today=None: [])
+        seed = [{"title": "The Odyssey", "releaseDate": "2026-07-17"},
+                {"title": "Dune: Part Three", "releaseDate": "2026-12-18"}]
+        now = dt.datetime(2026, 12, 2, tzinfo=dt.timezone.utc)
+        assert build_module.collect_released(seed, now) == [("The Odyssey", dt.date(2026, 7, 17))]
+
+    def test_calendar_notes_in_titles(self):
+        page = """<table>
+<tr><td>December 4</td><td><a href="/movie/a">Spider-Man: [Brand New] Brand New Day</a> (Wide)</td><td>Sony Pictures</td></tr>
+<tr><td></td><td><a href="/movie/b">Jaws (50th Anniversary)</a> (Wide)</td><td>Universal</td></tr>
+<tr><td></td><td><a href="/movie/c">Interstellar (IMAX Re-release)</a> (Wide)</td><td>Paramount</td></tr>
+<tr><td></td><td><a href="/movie/d">The Anniversary</a> (Wide)</td><td>Lionsgate</td></tr>
+</table>"""
+        films = schedule.parse_calendar(page, source="the-numbers", today=self.TODAY, horizon_days=90)
+        assert [f["title"] for f in films] == ["Spider-Man: Brand New Day", "The Anniversary"]
+
+
 class TestMergeCatalog:
     def test_one_entry_per_title_first_source_wins_later_fill_gaps(self):
         from boxcall_pipeline.build import merge_catalog
