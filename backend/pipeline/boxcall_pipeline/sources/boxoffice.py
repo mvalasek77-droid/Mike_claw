@@ -98,7 +98,8 @@ def fetch_released(client: httpx.Client, *, today: dt.date | None = None,
         print(f"[released] {url}: {len(rows)} films")
         if not rows:
             # Enough of the page's shape in the log to fix the parser from.
-            sample = [r[:400] for r in _ROW.findall(page)[:4]]
+            at = page.find("/release/")
+            sample = [page[max(0, at - 600):at + 900]] if at >= 0 else [page[:600]]
             print(f"[released] {len(page)} bytes; first rows:", *sample, sep="\n  ")
         out.extend((t, d) for t, d in rows if since <= d < today)
     return out
@@ -141,6 +142,7 @@ def _text(cell_html: str) -> str:
 _RELEASE_LINK = re.compile(r'<a[^>]+href="[^"]*/release/[^"]*"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE)
 _MONTH_DAY = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})$",
                         re.IGNORECASE)
+_OPEN_CELL = re.compile(r"<t[hd](?:\s[^>]*)?>", re.IGNORECASE)
 _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
@@ -151,13 +153,14 @@ def parse_year_releases(page: str, *, year: int) -> list[tuple[str, dt.date]]:
     that reads like "Jul 17" (the page's year applies).
     """
     out: list[tuple[str, dt.date]] = []
-    for row in _ROW.findall(page):
+    # Split on each row's start: the page doesn't always close its rows.
+    for row in re.split(r"<tr(?=[\s>])", page, flags=re.IGNORECASE)[1:]:
         link = _RELEASE_LINK.search(row)
         if not link:
             continue
         title = _text(link.group(1))
-        for _, cell in _CELL.findall(row):
-            match = _MONTH_DAY.match(_text(cell))
+        for cell in _OPEN_CELL.split(row)[1:]:
+            match = _MONTH_DAY.match(_text(cell.split("</t", 1)[0]))
             if not match:
                 continue
             try:
