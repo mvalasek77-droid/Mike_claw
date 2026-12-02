@@ -247,17 +247,19 @@ def build(
     added = max(len(actuals_data) - len(previous), 0)
     source_status["boxoffice"] = f"ok ({len(actuals_data)} openings on file, {added} new this run)"
 
-    # A film that already opened — limited, or wide earlier in the year and
-    # now listed again for a re-issue — has no opening left to trade.
+    # A film that already opened is either a limited release now going
+    # wide (its opening is history: not listed) or, months later, a
+    # re-release: listed, labeled, and projected far lower.
     released = collect_released(load_seed(seed_path), now)
     source_status["released"] = f"{len(released)} films released in the past year on file"
     openings = dict(actuals_data)
     for index, (title, date) in enumerate(released):
         openings[f"released:{index}"] = {"title": title, "weekendOf": date.isoformat()}
-    opened = already_opened(movies, openings)
-    if opened:
-        movies = [m for m in movies if m["id"] not in opened]
-        source_status["schedule"] += f"; {len(opened)} already released, not listed"
+    movies, dropped, reissued = apply_earlier_openings(movies, openings)
+    if dropped:
+        source_status["schedule"] += f"; {dropped} already opened (limited), not listed"
+    if reissued:
+        source_status["schedule"] += f"; {reissued} re-releases"
 
     manifest = {
         "version": SCHEMA_VERSION,
@@ -428,10 +430,58 @@ def collect_released(seed: list[dict], now: dt.datetime) -> list[tuple[str, dt.d
     return released
 
 
-def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days: int = 365) -> set[str]:
-    """Ids of listed films whose opening is already on file — a limited
-    release that goes wide later, or a film re-issued months after it
-    opened. Its opening is history, so it can't be traded as upcoming."""
+# An earlier opening this close before a listed date is the same release
+# going wide; further back, the listing is a re-release.
+REISSUE_AFTER_DAYS = 60
+# Re-releases of recent hits open at a small fraction of the original
+# (an IMAX or anniversary run months later: typically $3-10M).
+REISSUE_OPENING_FACTOR = 0.10
+REISSUE_LABEL = " (Re-release)"
+
+
+def apply_earlier_openings(movies: list[dict], openings: dict[str, dict]) -> tuple[list[dict], int, int]:
+    """(movies, how many dropped, how many re-releases).
+
+    A film whose opening is on file shortly before its listed date is a
+    limited release going wide and is dropped. One that opened months
+    earlier, or that the calendar marks as a re-issue, stays listed as a
+    re-release: the title says so and the opening estimate is cut to
+    what re-releases actually do.
+    """
+    earlier = previous_openings(movies, openings)
+    out: list[dict] = []
+    dropped = reissued = 0
+    for movie in movies:
+        opened = earlier.get(movie["id"])
+        if opened is not None:
+            release = dt.date.fromisoformat(movie["releaseDate"][:10])
+            if (release - opened).days < REISSUE_AFTER_DAYS:
+                dropped += 1
+                continue
+            movie["isRerelease"] = True
+            movie["originalReleaseDate"] = opened.isoformat()
+        if movie.get("isRerelease"):
+            label_rerelease(movie)
+            reissued += 1
+        out.append(movie)
+    return out, dropped, reissued
+
+
+def label_rerelease(movie: dict) -> None:
+    """Mark the title and scale the opening estimate down, once."""
+    if movie["title"].endswith(REISSUE_LABEL):
+        return
+    movie["title"] += REISSUE_LABEL
+    base = movie.get("estimatedOpeningMillions")
+    if base is None:  # TMDB entries: the app's popularity heuristic
+        base = 2.0 + min(200.0, max(1.0, float(movie.get("popularity") or 30))) / 3.5
+    movie["estimatedOpeningMillions"] = round(max(1.0, base * REISSUE_OPENING_FACTOR), 1)
+
+
+def previous_openings(movies: list[dict], actuals: dict[str, dict], *,
+                      within_days: int = 365) -> dict[str, dt.date]:
+    """For each listed film with an opening on file in the year before its
+    listed date (more than a day before), the latest such opening."""
     openings: dict[str, list[dt.date]] = {}
     for entry in actuals.values():
         try:
@@ -439,7 +489,7 @@ def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days:
                 dt.date.fromisoformat(entry["weekendOf"]))
         except (KeyError, TypeError, ValueError):
             continue
-    out = set()
+    out: dict[str, dt.date] = {}
     for movie in movies:
         try:
             release = dt.date.fromisoformat(movie["releaseDate"][:10])
@@ -447,8 +497,13 @@ def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days:
             continue
         for weekend in openings.get(title_key(movie.get("title", "")), []):
             if release - dt.timedelta(days=within_days) <= weekend < release - dt.timedelta(days=1):
-                out.add(movie["id"])
+                out[movie["id"]] = max(weekend, out.get(movie["id"], weekend))
     return out
+
+
+def already_opened(movies: list[dict], actuals: dict[str, dict], *, within_days: int = 365) -> set[str]:
+    """Ids of listed films with an earlier opening on file."""
+    return set(previous_openings(movies, actuals, within_days=within_days))
 
 
 def write_json(path: pathlib.Path, payload: dict) -> None:

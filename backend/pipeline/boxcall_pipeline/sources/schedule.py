@@ -146,8 +146,11 @@ def parse_calendar(page: str, *, source: str, today: dt.date, horizon_days: int)
                 latest = max(found, latest or found)
             continue
         title = titles[0]
-        if _REISSUE_IN_TITLE.search(title):
-            continue
+        # A recent film re-issued ("Interstellar (IMAX Re-release)") is
+        # listed as a re-release; build.py labels it and lowers its estimate.
+        listed_title = title
+        reissue = bool(_REISSUE_IN_TITLE.search(title))
+        title = _REISSUE_IN_TITLE.sub("", title).strip()
 
         # A leading cell that isn't the title is the row's date: a real
         # date, blank (same date as above), or vague ("Summer 2026",
@@ -162,7 +165,7 @@ def parse_calendar(page: str, *, source: str, today: dt.date, horizon_days: int)
 
         # Everything in the row except the title, so a film called
         # "Neon Nights" isn't mistaken for a Neon release.
-        rest = " ".join(cells).replace(title, " ", 1)
+        rest = " ".join(cells).replace(listed_title, " ", 1)
         lowered = rest.lower()
         if _NOT_A_NEW_RELEASE.search(rest) or any(i in lowered for i in _SMALL_IMPRINTS):
             continue
@@ -187,6 +190,7 @@ def parse_calendar(page: str, *, source: str, today: dt.date, horizon_days: int)
             "genre": None,
             "posterURL": None,
             "source": source,
+            **({"isRerelease": True} if reissue else {}),
         })
     return out
 

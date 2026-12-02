@@ -744,20 +744,45 @@ class TestAlreadyReleasedFilms:
                                             "Project Hail Mary"}
         assert any("/year/2025/" in u for u in client.urls)
 
-    def test_reissues_of_this_years_films_are_not_listed(self):
-        from boxcall_pipeline.build import already_opened
-        released = boxoffice.parse_year_releases(BOM_YEAR_REAL, year=2026)
-        openings = {f"released:{i}": {"title": t, "weekendOf": d.isoformat()}
-                    for i, (t, d) in enumerate(released)}
+    def _openings(self):
+        return {f"released:{i}": {"title": t, "weekendOf": d.isoformat()}
+                for i, (t, d) in enumerate(boxoffice.parse_year_releases(BOM_YEAR_REAL, year=2026))}
+
+    def test_reissues_of_this_years_films_are_labeled_and_projected_low(self):
+        from boxcall_pipeline.build import apply_earlier_openings
         movies = [
             {"id": "sched_spider-man-brand-new-day", "title": "Spider-Man: Brand New Day",
-             "releaseDate": "2026-12-04"},
-            {"id": "sched_the-odyssey", "title": "The Odyssey", "releaseDate": "2026-12-11"},
-            {"id": "sched_project-hail-mary", "title": "Project Hail Mary", "releaseDate": "2026-12-11"},
-            {"id": "sched_dune", "title": "Dune: Part Three", "releaseDate": "2026-12-18"},
+             "releaseDate": "2026-12-04", "estimatedOpeningMillions": 71.5},
+            {"id": "sched_the-odyssey", "title": "The Odyssey", "releaseDate": "2026-12-11",
+             "estimatedOpeningMillions": 70.0},
+            {"id": "sched_dune", "title": "Dune: Part Three", "releaseDate": "2026-12-18",
+             "estimatedOpeningMillions": 90.0},
         ]
-        assert already_opened(movies, openings) == {
-            "sched_spider-man-brand-new-day", "sched_the-odyssey", "sched_project-hail-mary"}
+        out, dropped, reissued = apply_earlier_openings(movies, self._openings())
+        by_id = {m["id"]: m for m in out}
+        assert (dropped, reissued) == (0, 2)
+        odyssey = by_id["sched_the-odyssey"]
+        assert odyssey["title"] == "The Odyssey (Re-release)"
+        assert odyssey["isRerelease"] is True and odyssey["originalReleaseDate"] == "2026-07-17"
+        assert odyssey["estimatedOpeningMillions"] == 7.0
+        assert by_id["sched_spider-man-brand-new-day"]["estimatedOpeningMillions"] == 7.2
+        assert by_id["sched_dune"]["title"] == "Dune: Part Three"
+        assert by_id["sched_dune"]["estimatedOpeningMillions"] == 90.0
+
+    def test_a_limited_release_going_wide_is_still_dropped(self):
+        from boxcall_pipeline.build import apply_earlier_openings
+        openings = {"x": {"title": "Hamnet", "weekendOf": "2026-11-27"}}
+        movies = [{"id": "sched_hamnet", "title": "Hamnet", "releaseDate": "2026-12-11",
+                   "estimatedOpeningMillions": 8.0}]
+        assert apply_earlier_openings(movies, openings) == ([], 1, 0)
+
+    def test_tmdb_entries_get_a_reissue_estimate_too(self):
+        from boxcall_pipeline.build import label_rerelease
+        movie = {"title": "Project Hail Mary", "popularity": 35.0, "isRerelease": True}
+        label_rerelease(movie)
+        label_rerelease(movie)  # idempotent
+        assert movie["title"] == "Project Hail Mary (Re-release)"
+        assert movie["estimatedOpeningMillions"] == 1.2
 
     def test_seed_entries_in_the_past_count_as_released(self, monkeypatch):
         from boxcall_pipeline import build as build_module
@@ -775,7 +800,11 @@ class TestAlreadyReleasedFilms:
 <tr><td></td><td><a href="/movie/d">The Anniversary</a> (Wide)</td><td>Lionsgate</td></tr>
 </table>"""
         films = schedule.parse_calendar(page, source="the-numbers", today=self.TODAY, horizon_days=90)
-        assert [f["title"] for f in films] == ["Spider-Man: Brand New Day", "The Anniversary"]
+        by_title = {f["title"]: f for f in films}
+        assert list(by_title) == ["Spider-Man: Brand New Day", "Jaws", "Interstellar", "The Anniversary"]
+        assert by_title["Interstellar"]["isRerelease"] and by_title["Jaws"]["isRerelease"]
+        assert "isRerelease" not in by_title["Spider-Man: Brand New Day"]
+        assert "isRerelease" not in by_title["The Anniversary"]
 
 
 class TestMergeCatalog:
