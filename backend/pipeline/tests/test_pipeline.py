@@ -702,7 +702,7 @@ BOM_YEAR_REAL = """
 <tr><th>Rank</th><th>Release</th><th>Gross</th><th>Theaters</th><th>Release Date</th><th>Distributor</th></tr>
 <tr><td class="mojo-field-type-rank">1</td>
 <td class="mojo-field-type-release"><a class="a-link-normal" href="/release/rl1/?ref_=bo_yld_table_1">The Odyssey</a></td>
-<td>$350,112,004</td><td>4,120</td><td class="mojo-field-type-date">Jul 17</td>
+<td>$350,112,004</td><td>4,120</td><td class="a-text-left mojo-field-type-date a-nowrap">Fri Jul 17</td>
 <td><a href="/studio/x">Universal Pictures</a></td></tr>
 <tr><td>2</td><td><a href="/release/rl2/?ref_=bo_yld_table_2">Spider-Man: Brand New Day</a></td>
 <td>$410,000,000</td><td>4,300</td><td>Jul 31</td><td>Sony Pictures Releasing</td></tr>

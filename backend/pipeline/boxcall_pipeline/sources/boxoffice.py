@@ -140,7 +140,7 @@ def _text(cell_html: str) -> str:
 
 
 _RELEASE_LINK = re.compile(r'<a[^>]+href="[^"]*/release/[^"]*"[^>]*>(.*?)</a>', re.DOTALL | re.IGNORECASE)
-_MONTH_DAY = re.compile(r"^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})$",
+_MONTH_DAY = re.compile(r"^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})$",
                         re.IGNORECASE)
 _OPEN_CELL = re.compile(r"<t[hd](?:\s[^>]*)?>", re.IGNORECASE)
 _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
@@ -150,7 +150,7 @@ def parse_year_releases(page: str, *, year: int) -> list[tuple[str, dt.date]]:
     """(title, release date) for each row of a yearly release list.
 
     A row is a film when it links to a release page; its date is the cell
-    that reads like "Jul 17" (the page's year applies).
+    that reads like "Fri Jul 17" or "Jul 17" (the page's year applies).
     """
     out: list[tuple[str, dt.date]] = []
     # Split on each row's start: the page doesn't always close its rows.
