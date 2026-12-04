@@ -1130,7 +1130,7 @@
   // which reports someone you're already matched with — these were both named
   // reportSheet, so the later declaration silently won and this one never ran.
   function reportLotSheet(w) {
-    const reasons = ["Fake / not a real person", "Inappropriate content", "Harassment or abuse", "Didn't pay the bid (deadbeat)", "Spam or scam", "Something else"];
+    const reasons = ["Under 18 or child safety", "Fake / not a real person", "Inappropriate content", "Harassment or abuse", "Didn't pay the bid (deadbeat)", "Spam or scam", "Something else"];
     const sheet = document.createElement("div"); sheet.className = "sheet";
     sheet.innerHTML = `<div class="panel">
       <div class="grab"></div>
@@ -1787,7 +1787,7 @@
     sheet.innerHTML = `<div class="panel"><div class="grab"></div>
       <div class="kicker">Report &amp; block</div>
       <p class="muted" style="margin:8px 0 14px">Block ${esc(m.name)} and report to moderation. They're removed from your matches and can no longer contact you.</p>
-      <div class="row" style="flex-wrap:wrap;gap:8px">${["Inappropriate", "Harassment", "Fake profile", "Spam", "Other"].map(r => `<button class="chip" data-reason="${r}">${r}</button>`).join("")}</div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">${["Under 18 or child safety", "Inappropriate", "Harassment", "Fake profile", "Spam", "Other"].map(r => `<button class="chip" data-reason="${r}">${r}</button>`).join("")}</div>
       <button class="btn ghost" data-cancel style="margin-top:14px">Cancel</button></div>`;
     sheet.onclick = e => {
       if (e.target === sheet || e.target.closest("[data-cancel]")) { sheet.remove(); return; }
