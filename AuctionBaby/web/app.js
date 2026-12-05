@@ -1455,9 +1455,40 @@
     toast(`${who} passed on your bid this time.` + (refund ? ` Insurance returned ${refund.toLocaleString()} Gavels.` : ""));
   }
 
+  // Child safety notice: shown once when someone first enters the app,
+  // before sign-up or the walkthrough. Google Play's Child Safety Standards
+  // policy; links to the public standards page.
+  const CHILD_SAFETY_URL = "https://mvalasek77-droid.github.io/Mike_claw/auctionbaby/child-safety.html";
+  function showSafetyNotice() {
+    if (S.safetyAck || location.hash.includes("admin") || document.querySelector(".safety-notice")) return false;
+    const el = document.createElement("div");
+    el.className = "safety-notice";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "cs-title");
+    el.style.cssText = "position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+    el.innerHTML = `<div class="card" style="width:100%;max-width:420px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));background:var(--bg2);border:1px solid var(--line);backdrop-filter:none">
+      <div style="font-size:34px;text-align:center" aria-hidden="true">🛡️</div>
+      <h2 class="display" id="cs-title" style="font-size:22px;margin:10px 0 10px;text-align:center">Child safety comes first</h2>
+      <div class="muted" style="font-size:15px;line-height:1.55">
+        <p style="margin:0 0 10px">Child safety is a priority for Auction Baby. The app is for <strong>adults 18 and over only</strong>.</p>
+        <p style="margin:0 0 10px">We have <strong>zero tolerance for child sexual abuse and exploitation</strong>. Accounts involved are removed, banned and reported to the National Center for Missing &amp; Exploited Children (NCMEC) and law enforcement.</p>
+        <p style="margin:0">See something wrong? Tap <strong>⚑ Report</strong> on a profile or chat and choose <strong>Under 18 or child safety</strong>.</p>
+      </div>
+      <button class="btn" data-cs-ok style="width:100%;margin-top:18px">I understand</button>
+      <button class="btn ghost" data-cs-read style="width:100%;margin-top:8px">Read our Child Safety Standards</button>
+    </div>`;
+    el.querySelector("[data-cs-read]").onclick = () => window.open(CHILD_SAFETY_URL, "_blank");
+    el.querySelector("[data-cs-ok]").onclick = () => {
+      el.remove(); S.safetyAck = true; save();
+      if (S.registered && !S.tourDone) setTimeout(() => showTour(), 400);
+    };
+    document.body.appendChild(el);
+    el.querySelector("[data-cs-ok]").focus();
+    return true;
+  }
+
   // First-run walkthrough: a few skippable cards, shown once after signup.
   function showTour(force) {
-    if (!force && (S.tourDone || !S.registered || location.hash.includes("admin"))) return;
+    if (!force && (S.tourDone || !S.registered || !S.safetyAck || location.hash.includes("admin"))) return;
     if (document.querySelector(".tour")) return;
     const bidder = S.role !== "woman";
     const steps = bidder ? [
@@ -2060,6 +2091,7 @@
       ${ANDROID_APP ? `<button class="btn ghost" id="rate-app" style="margin-top:10px">Rate Auction Baby</button>` : ""}
       <button class="btn ghost" id="bugreport" style="margin-top:10px">Send feedback</button>
       <button class="btn ghost" id="tour-again" style="margin-top:10px">How Auction Baby works</button>
+      <button class="btn ghost" id="child-safety" style="margin-top:10px">Child safety</button>
       <button class="btn ghost" id="reset" style="margin-top:10px;color:var(--danger)">Reset account</button>
       ${SIGNED_IN() ? `<button class="btn ghost" id="delacct" style="margin-top:10px;color:var(--danger)">Delete account permanently</button>` : ""}
       <button class="btn ghost" data-go="admin" style="margin-top:18px;font-size:13px;opacity:.5">Admin Console</button>
@@ -2079,6 +2111,7 @@
     $("#reset").onclick = () => { if (confirm("Reset everything?")) { S = fresh(); S.floor = seedDemo(); obPhoto = null; obInterests = []; save(); go("/"); onboarding(); } };
     $("#bugreport").onclick = bugReportSheet;
     $("#tour-again").onclick = () => showTour(true);
+    $("#child-safety").onclick = () => window.open(CHILD_SAFETY_URL, "_blank");
     $("#share-app").onclick = () => {
       const url = ANDROID_APP ? PLAY_URL : (window.AB_CONFIG && window.AB_CONFIG.SITE_URL) || location.href.split("#")[0];
       const data = { title: "Auction Baby", text: "Bid what a date is worth. Try Auction Baby:", url };
@@ -2597,7 +2630,7 @@
     </div>`;
   }
   if (needsAccount) toast("Sign in or create an account to finish joining — your details are saved below.");
-  if (S.registered && !S.tourDone) setTimeout(() => showTour(), 1200);
+  if (!showSafetyNotice() && S.registered && !S.tourDone) setTimeout(() => showTour(), 1200);
   if (location.hash.includes("paid=1")) toast("Payment complete — Gavels added.");
   // demo woman returning with no bids left → reseed so the screen isn't empty
   if (S.registered && S.role === "woman" && (!CONFIGURED() || !SIGNED_IN()) && !(S.incoming && S.incoming.length)) { S.incoming = seedIncoming(); save(); if (tab === "floor") incoming(); }
