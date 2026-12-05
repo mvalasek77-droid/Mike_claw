@@ -31,6 +31,10 @@ final class SwarmClient: ObservableObject {
     @Published private(set) var connectionState: ConnectionState = .disconnected
     @Published private(set) var jobID: String?
     @Published private(set) var isPaused: Bool = false
+    /// True once the server has said it doesn't know this job (404 on
+    /// its stream). The build is gone for good — callers should forget
+    /// the saved job id and start fresh rather than offer to resume.
+    @Published private(set) var jobGone: Bool = false
 
     var isConnected: Bool { connectionState == .connected }
 
@@ -422,6 +426,7 @@ final class SwarmClient: ObservableObject {
                 await MainActor.run {
                     let msg = (error as? LocalizedError)?.errorDescription ?? "\(error)"
                     self.lastError = msg
+                    if case .jobGone? = error as? SwarmError { self.jobGone = true }
                     // Terminal: either the host is unreachable or every
                     // reconnect was spent. Surface it instead of sitting
                     // silently "reconnecting" or disconnected.
@@ -475,6 +480,11 @@ final class SwarmClient: ObservableObject {
                 if case .http(let r) = error,
                    let http = r as? HTTPURLResponse,
                    (400..<500).contains(http.statusCode) {
+                    // 404 on a job's stream: the server doesn't know this
+                    // job. Builds live only in server memory, so this is
+                    // what an old saved build looks like after a restart
+                    // or redeploy. Say that, rather than "HTTP 404".
+                    if http.statusCode == 404 { throw SwarmError.jobGone }
                     throw error
                 }
                 if connectionState == .connected { everConnected = true }
@@ -1130,6 +1140,9 @@ enum SwarmError: Error, LocalizedError, CustomStringConvertible {
     /// connection refused, offline). Retrying the same address won't
     /// help, so callers fail fast instead of looping "reconnecting".
     case unreachable(String)
+    /// The server has no record of this job (404). Jobs live in server
+    /// memory, so a restart or redeploy clears them.
+    case jobGone
 
     var statusCode: Int? {
         if case .http(let r) = self { return (r as? HTTPURLResponse)?.statusCode }
@@ -1142,6 +1155,8 @@ enum SwarmError: Error, LocalizedError, CustomStringConvertible {
         switch self {
         case .malformed(let m): return "malformed: \(m)"
         case .unreachable(let m): return m
+        case .jobGone:
+            return "This build no longer exists on the server — builds are cleared when the server restarts. Tap “Try again” to start it fresh. Nothing was charged."
         case .http(let r):
             guard let h = r as? HTTPURLResponse else { return "HTTP error" }
             switch h.statusCode {

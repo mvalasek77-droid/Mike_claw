@@ -14,6 +14,11 @@ struct BuildScreen: View {
     /// build. Used by the Apps tab to open a forked / resumed job's
     /// live transcript without spending tokens.
     let attachToBackendID: String?
+    /// The job we attach to on the next run. Starts as `attachToBackendID`
+    /// and is cleared when the person taps "Try again", so a retry always
+    /// starts a fresh build instead of re-attaching to one that failed —
+    /// or that the server no longer has.
+    @State private var attachID: String?
 
     @State private var stage: BuildJob.Stage = .planning
     @State private var displayedLog: [LogLine] = []
@@ -75,6 +80,7 @@ struct BuildScreen: View {
     init(job: BuildJob, attachToBackendID: String? = nil) {
         self.initialJob = job
         self.attachToBackendID = attachToBackendID
+        _attachID = State(initialValue: attachToBackendID)
     }
 
     var body: some View {
@@ -120,6 +126,11 @@ struct BuildScreen: View {
         }
         .onChange(of: stage) { _, newStage in
             session.updateStage(newStage, for: initialJob.id)
+        }
+        .onChange(of: swarm.jobGone) { _, gone in
+            // The saved server id points at nothing now. Forget it so the
+            // Apps tab and Home stop offering to resume a dead build.
+            if gone { session.forgetBackendJob(for: initialJob.id) }
         }
         .sheet(isPresented: $showDiffReview) {
             DiffPreviewView(diffs: diffStream.pending) { decisions in
@@ -446,7 +457,7 @@ struct BuildScreen: View {
                         PrimaryButton(title: "Try again", systemImage: "arrow.clockwise", style: .filled) {
                             Task { await runBuild() }
                         }
-                        if let jobID = swarm.jobID {
+                        if let jobID = swarm.jobID, !swarm.jobGone {
                             PrimaryButton(title: "Resume from last checkpoint", systemImage: "clock.arrow.circlepath", style: .glass) {
                                 Task {
                                     do {
@@ -454,6 +465,9 @@ struct BuildScreen: View {
                                         Haptics.success()
                                     } catch {
                                         Haptics.error()
+                                        if (error as? SwarmError)?.statusCode == 404 {
+                                            session.forgetBackendJob(for: initialJob.id)
+                                        }
                                         // The server keeps jobs in memory — after a
                                         // restart the checkpoint is gone, so resume
                                         // 404s. Surface that and steer to a fresh run.
@@ -772,7 +786,13 @@ struct BuildScreen: View {
         builderTask?.cancel()
         startedAt = .now
         startFailure = nil
-        if stage == .failed { stage = .planning }
+        if stage == .failed {
+            // "Try again" means start over. Re-attaching to the job that
+            // just failed (or that the server has forgotten) would only
+            // fail the same way again.
+            stage = .planning
+            attachID = nil
+        }
         Telemetry.shared.recordBuildStarted()
         if useRemote {
             await runRemoteBuild()
@@ -807,7 +827,7 @@ struct BuildScreen: View {
             // instead of starting a new build. We don't burn tokens
             // when the user is just inspecting a job's live state.
             let id: String
-            if let backendID = attachToBackendID {
+            if let backendID = attachID {
                 id = backendID
             } else {
                 id = try await swarm.startBuild(spec: AppSpec(initialJob.description))

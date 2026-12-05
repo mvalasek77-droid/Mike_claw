@@ -248,6 +248,10 @@ class SwarmOrchestrator:
                 job.id, job.spec.title, job.spec.model_dump(),
                 succeeded=False, summary=f"failed: {exc}",
             )
+            # The client drives its progress UI from job.state alone. Without
+            # this, a mid-build crash sent only error/done and the app sat on
+            # its last stage ("Designing the screens…") instead of failing.
+            await events.emit("job.state", state=session.job.state.value, error=str(exc))
             await events.emit("error", message=str(exc))
             await events.emit("done", success=False, reason="error")
             raise

@@ -119,6 +119,17 @@ final class AppSession: ObservableObject {
         saveBackendIDs()
     }
 
+    /// The server no longer has this job (it restarted or was redeployed),
+    /// so stop offering to resume it: drop the saved id and, if Home's
+    /// resume callout points at it, clear that too.
+    func forgetBackendJob(for jobID: UUID) {
+        if let backendID = backendJobIDs.removeValue(forKey: jobID) {
+            saveBackendIDs()
+            if pendingResume?.backendID == backendID { pendingResume = nil }
+        }
+        if currentJob?.id == jobID { currentJobBackendID = nil }
+    }
+
     /// Keep the saved job in step with the build as it progresses.
     ///
     /// The gallery reads `stage` from here. Nothing used to write it

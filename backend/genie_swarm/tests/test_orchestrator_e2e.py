@@ -253,3 +253,42 @@ async def test_e2e_failure_records_in_memory(tmp_path: Path, recorded_llm):
 
     mem = Memory(config.workspace_root)
     assert any(p.job_id == job.id for p in mem.recent_projects())
+
+
+@pytest.mark.asyncio
+async def test_mid_build_crash_emits_job_state_failed(tmp_path: Path):
+    """The iOS app drives its progress UI from job.state events alone. A
+    crash after planning used to emit only error/done, leaving the app
+    frozen on its last stage instead of showing the failure screen."""
+    from genie_swarm.llm import LLMClient
+
+    class ExplodingLLM(LLMClient):
+        async def complete(self, **kwargs) -> LLMResponse:
+            raise RuntimeError("provider rejected the request")
+
+    bus = EventBus()
+    config = SwarmConfig(workspace_root=tmp_path / "ws", parallel_build=False,
+                         parallel_test=False, skip_tests=True)
+    orch = SwarmOrchestrator(llm=ExplodingLLM(), bus=bus, config=config)
+    job = BuildJob(spec=AppSpec(title="Boom", prompt="crash please"))
+
+    received: list[tuple[str, dict]] = []
+
+    async def collect():
+        stream = await bus.stream_for(job.id)
+        async for ev in stream.subscribe():
+            received.append((ev.type, ev.payload))
+            if ev.type == "done":
+                break
+
+    consumer = asyncio.create_task(collect())
+    await asyncio.sleep(0.01)
+    with pytest.raises(Exception):
+        await orch.execute(job)
+    await asyncio.wait_for(consumer, timeout=5.0)
+
+    states = [p.get("state") for t, p in received if t == "job.state"]
+    assert states[-1] == "failed", f"last job.state was {states[-1:]!r}, expected 'failed'"
+    types = [t for t, _ in received]
+    assert types.index("done") > max(i for i, t in enumerate(types) if t == "job.state"), \
+        "job.state failed must arrive before done"
