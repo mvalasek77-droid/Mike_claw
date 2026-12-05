@@ -202,16 +202,21 @@ struct BuildScreen: View {
             .padding(.vertical, 6)
             .background(LiquidGlass.warning.opacity(0.85))
         case .disconnected where hadConnection && stage != .readyForTest && stage != .failed:
-            HStack(spacing: 8) {
-                Image(systemName: "wifi.slash")
-                    .font(.system(size: 12, weight: .semibold))
-                Text("Disconnected")
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
+            Button {
+                swarm.resumeStream()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "wifi.slash")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text("Disconnected — tap to reconnect")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                }
+                .foregroundStyle(.white.opacity(0.9))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(LiquidGlass.error.opacity(0.75))
             }
-            .foregroundStyle(.white.opacity(0.9))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(LiquidGlass.error.opacity(0.75))
+            .buttonStyle(.plain)
         default:
             EmptyView()
         }
@@ -444,8 +449,16 @@ struct BuildScreen: View {
                         if let jobID = swarm.jobID {
                             PrimaryButton(title: "Resume from last checkpoint", systemImage: "clock.arrow.circlepath", style: .glass) {
                                 Task {
-                                    do { try await swarm.resume(jobID: jobID); Haptics.success() }
-                                    catch { Haptics.error() }
+                                    do {
+                                        try await swarm.resume(jobID: jobID)
+                                        Haptics.success()
+                                    } catch {
+                                        Haptics.error()
+                                        // The server keeps jobs in memory — after a
+                                        // restart the checkpoint is gone, so resume
+                                        // 404s. Surface that and steer to a fresh run.
+                                        startFailure = "Couldn't resume that build (the server no longer has it — jobs are cleared when the server restarts). Tap “Try again” to start it fresh."
+                                    }
                                 }
                             }
                         }

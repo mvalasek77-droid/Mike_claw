@@ -381,14 +381,16 @@ final class SwarmClient: ObservableObject {
     /// Download the workspace zip with proper auth headers instead of
     /// leaking the token in a URL query parameter.
     func downloadExport(jobID: String) async throws -> URL {
+        let backendURL = credentials.backendURL
+        let backendToken = credentials.backendToken
         let data: Data = try await withRetry {
-            guard let url = URL(string: self.credentials.backendURL + "/api/coding/swarm/\(jobID)/export") else {
+            guard let url = URL(string: backendURL + "/api/coding/swarm/\(jobID)/export") else {
                 throw SwarmError.malformed("bad url")
             }
             var req = URLRequest(url: url)
             req.timeoutInterval = 120
-            if !self.credentials.backendToken.isEmpty {
-                req.setValue("Bearer \(self.credentials.backendToken)", forHTTPHeaderField: "Authorization")
+            if !backendToken.isEmpty {
+                req.setValue("Bearer \(backendToken)", forHTTPHeaderField: "Authorization")
             }
             let (data, response) = try await self.session.data(for: req)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
@@ -655,14 +657,16 @@ final class SwarmClient: ObservableObject {
         sendsProviderKeys: Bool = false
     ) async throws -> [String: Any] {
         let providerKeys = sendsProviderKeys ? self.providerKeyHeaders() : [:]
+        let backendURL = credentials.backendURL
+        let backendToken = credentials.backendToken
         return try await withRetry {
-            guard let url = URL(string: self.credentials.backendURL + path) else { throw SwarmError.malformed("bad url") }
+            guard let url = URL(string: backendURL + path) else { throw SwarmError.malformed("bad url") }
             var req = URLRequest(url: url)
             req.httpMethod = "POST"
             req.timeoutInterval = Self.restTimeout
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            if !self.credentials.backendToken.isEmpty {
-                req.setValue("Bearer \(self.credentials.backendToken)", forHTTPHeaderField: "Authorization")
+            if !backendToken.isEmpty {
+                req.setValue("Bearer \(backendToken)", forHTTPHeaderField: "Authorization")
             }
             for (header, value) in providerKeys {
                 req.setValue(value, forHTTPHeaderField: header)
@@ -689,12 +693,14 @@ final class SwarmClient: ObservableObject {
     }
 
     private func getJSON(_ path: String) async throws -> [String: Any] {
-        try await withRetry {
-            guard let url = URL(string: self.credentials.backendURL + path) else { throw SwarmError.malformed("bad url") }
+        let backendURL = credentials.backendURL
+        let backendToken = credentials.backendToken
+        return try await withRetry {
+            guard let url = URL(string: backendURL + path) else { throw SwarmError.malformed("bad url") }
             var req = URLRequest(url: url)
             req.timeoutInterval = Self.restTimeout
-            if !self.credentials.backendToken.isEmpty {
-                req.setValue("Bearer \(self.credentials.backendToken)", forHTTPHeaderField: "Authorization")
+            if !backendToken.isEmpty {
+                req.setValue("Bearer \(backendToken)", forHTTPHeaderField: "Authorization")
             }
             let (data, response) = try await self.session.data(for: req)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {

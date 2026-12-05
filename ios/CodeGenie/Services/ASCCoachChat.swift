@@ -30,8 +30,8 @@ final class ASCCoachChat: ObservableObject {
 
     private let client: SwarmClient
 
-    init(client: SwarmClient = SwarmClient()) {
-        self.client = client
+    init(client: SwarmClient? = nil) {
+        self.client = client ?? SwarmClient()
     }
 
     /// Seed the suggestion chips for a step. A blank chat box is

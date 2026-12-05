@@ -156,7 +156,7 @@ struct WhereIsMyAppView: View {
         status: PlaceStatus,
         body: String,
         goodFor: String,
-        @ViewBuilder action: () -> Action
+        @ViewBuilder action: @escaping () -> Action
     ) -> some View {
         GlassSurface(tier: .raised, corner: 20) {
             VStack(alignment: .leading, spacing: 12) {
