@@ -37,12 +37,12 @@ final class SwarmClient: ObservableObject {
     private let session: URLSession
     private var streamTask: Task<Void, Never>?
     private let credentials: Credentials
-    private static let maxRetainedEvents = 1_500
-    private static let streamBatchSize = 24
-    private static let streamFlushInterval: TimeInterval = 1.0 / 30.0
-    private static let restTimeout: TimeInterval = 20
-    private static let sseMaxReconnects = 10
-    private static let sseMaxBackoff: TimeInterval = 30
+    private nonisolated static let maxRetainedEvents = 1_500
+    private nonisolated static let streamBatchSize = 24
+    private nonisolated static let streamFlushInterval: TimeInterval = 1.0 / 30.0
+    private nonisolated static let restTimeout: TimeInterval = 20
+    private nonisolated static let sseMaxReconnects = 10
+    private nonisolated static let sseMaxBackoff: TimeInterval = 30
 
     init(credentials: Credentials? = nil, session: URLSession = .shared) {
         self.credentials = credentials ?? Credentials.shared
