@@ -888,7 +888,8 @@ async def asc_coach_suggestions(step: int | None = Query(default=None)):
 
 @router.get("/health")
 async def health():
-    return {"ok": True, "active_jobs": len(state.tasks)}
+    active = sum(1 for task in state.tasks.values() if not task.done())
+    return {"ok": True, "active_jobs": active}
 
 
 def _to_ship_config(req: ShipRequest) -> ShipConfig:
