@@ -83,12 +83,24 @@ def existing_project(workspace: Path) -> Path | None:
     return None
 
 
-def ensure_xcode_project(workspace: Path, bundle_id: str) -> Path | None:
-    """Write `<App>.xcodeproj` unless a project already exists.
+# Dropped inside projects CodeGenie writes. Only those are ever rewritten;
+# a project an agent or the person made is left alone.
+GENERATED_MARKER = ".codegenie-generated"
 
-    Returns the project written, or None (already had one, or there's no
-    @main app folder to build a project around)."""
-    if existing_project(workspace) is not None:
+
+def ensure_xcode_project(workspace: Path, bundle_id: str) -> Path | None:
+    """Write — or bring up to date — `<App>.xcodeproj` and its scheme.
+
+    Called after the Integrator and again when the build finishes. The
+    second call matters: the test folders are written by the test agents,
+    which run after the first call, so a project written only then had
+    no test targets and `xcodebuild test` / ⌘U failed with "not
+    configured for the test action".
+
+    Returns the project, or None when there's a project CodeGenie didn't
+    write, or no @main app folder to build one around."""
+    found = existing_project(workspace)
+    if found is not None and not (found / GENERATED_MARKER).exists():
         return None
     layout = find_layout(workspace)
     if layout is None:
@@ -97,7 +109,68 @@ def ensure_xcode_project(workspace: Path, bundle_id: str) -> Path | None:
     project = workspace / f"{layout.app}.xcodeproj"
     project.mkdir(parents=True, exist_ok=True)
     (project / "project.pbxproj").write_text(render_pbxproj(layout, bundle_id), encoding="utf-8")
+    (project / GENERATED_MARKER).write_text("Written by CodeGenie. Delete this file to stop it being rewritten.\n")
+    schemes = project / "xcshareddata" / "xcschemes"
+    schemes.mkdir(parents=True, exist_ok=True)
+    (schemes / f"{layout.app}.xcscheme").write_text(render_scheme(layout), encoding="utf-8")
     return project
+
+
+def _ids(app: str):
+    def oid(key: str) -> str:
+        return hashlib.sha1(f"{app}:{key}".encode()).hexdigest()[:24].upper()
+    return oid
+
+
+def render_scheme(layout: AppLayout) -> str:
+    """A shared scheme: build and run the app; test with every test target.
+
+    Without an explicit scheme, Xcode's automatic one has no Test action
+    for this project, so testing from the command line or ⌘U failed."""
+    app = layout.app
+    oid = _ids(app)
+    container = f"container:{app}.xcodeproj"
+
+    def ref(kind: str, name: str, product: str) -> str:
+        return (f'<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{oid(kind + ":target")}" '
+                f'BuildableName = "{product}" BlueprintName = "{name}" ReferencedContainer = "{container}"/>')
+
+    app_ref = ref("app", app, f"{app}.app")
+    testables = ""
+    for kind, folder in (("unit", layout.unit_tests), ("ui", layout.ui_tests)):
+        if folder:
+            testables += (f'         <TestableReference skipped = "NO" parallelizable = "YES">\n'
+                          f'            {ref(kind, folder, folder + ".xctest")}\n'
+                          f'         </TestableReference>\n')
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "1600" version = "1.7">
+   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+            {app_ref}
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
+      <Testables>
+{testables}      </Testables>
+   </TestAction>
+   <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" useCustomWorkingDirectory = "NO" ignoresPersistentStateOnLaunch = "NO" debugDocumentVersioning = "YES" debugServiceExtension = "internal" allowLocationSimulation = "YES">
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         {app_ref}
+      </BuildableProductRunnable>
+   </LaunchAction>
+   <ProfileAction buildConfiguration = "Release" shouldUseLaunchSchemeArgsEnv = "YES" savedToolIdentifier = "" useCustomWorkingDirectory = "NO" debugDocumentVersioning = "YES">
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         {app_ref}
+      </BuildableProductRunnable>
+   </ProfileAction>
+   <AnalyzeAction buildConfiguration = "Debug">
+   </AnalyzeAction>
+   <ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+"""
 
 
 def _ensure_asset_catalog(app_dir: Path) -> None:
@@ -145,9 +218,7 @@ def _settings(d: dict[str, object]) -> str:
 
 def render_pbxproj(layout: AppLayout, bundle_id: str) -> str:
     app = layout.app
-
-    def oid(key: str) -> str:
-        return hashlib.sha1(f"{app}:{key}".encode()).hexdigest()[:24].upper()
+    oid = _ids(app)  # same IDs the scheme refers to
 
     targets = [("app", app, "com.apple.product-type.application", f"{app}.app", "wrapper.application")]
     if layout.unit_tests:

@@ -189,11 +189,18 @@ async def main():
         check("12 Download the project (.zip)", ok_zip and any(n.endswith("TipCalculator.swift") for n in names_in_zip),
               f"{len(r.content)} bytes, {len(names_in_zip)} entries")
         need = {"Tipper.xcodeproj/project.pbxproj", "Tipper/PrivacyInfo.xcprivacy",
-                "Tipper/Assets.xcassets/AppIcon.appiconset/Contents.json"}
+                "Tipper/Assets.xcassets/AppIcon.appiconset/Contents.json",
+                "Tipper.xcodeproj/xcshareddata/xcschemes/Tipper.xcscheme"}
         internal = [n for n in names_in_zip if n.startswith((".codegenie", ".genie-session"))]
-        check("12b Download opens in Xcode: project, icon slot, privacy manifest inside the app; no internal files",
+        check("12b Download opens in Xcode: project, shared scheme, icon slot, privacy manifest inside the app; no internal files",
               need <= set(names_in_zip) and not internal,
               f"missing {sorted(need - set(names_in_zip))}; internal {internal[:3]}")
+        pbx = (OUT / "export" / "Tipper.xcodeproj" / "project.pbxproj")
+        text = pbx.read_text() if pbx.exists() else ""
+        kinds = {k: k in text for k in ("product-type.application", "product-type.bundle.unit-test",
+                                         "product-type.bundle.ui-testing")}
+        check("12c Project has app, unit-test and UI-test targets (so ⌘U / xcodebuild test work)",
+              all(kinds.values()), f"{kinds}")
 
         # 13-14. Quality check and release readiness.
         r = await c.post(f"{API}/{job}/perfection", json={"probes": 10000}, timeout=60)
@@ -226,10 +233,22 @@ async def main():
         mac_tools = {"xcodebuild", "swiftlint", "simctl", "testflight_upload"}
         leaked = sorted({t for x in agent_calls for t in x["tools"]} & mac_tools)
         models = sorted({x["model"] for x in agent_calls})
+        # The server runs here, so this machine decides what's correct:
+        # on Linux (like Fly) agents must be told there's no Xcode and get
+        # no Mac-only tools; on a Mac they get the tools and no such note.
+        import shutil as _sh
+        on_mac = _sh.which("xcodebuild") is not None
         missing = sorted({x["role"] for x in agent_calls if not x["no_toolchain_note"]})
-        check("17a Every agent told the server has no Xcode", told,
-              f"{len(agent_calls)} agent calls; missing for: {missing}")
-        check("17b No Mac-only tools handed to agents", not leaked, f"leaked: {leaked}")
+        if on_mac:
+            told = not any(x["no_toolchain_note"] for x in agent_calls)
+            check("17a (Mac host) Agents are NOT told there's no Xcode", told, f"{len(agent_calls)} agent calls")
+        else:
+            check("17a Every agent told the server has no Xcode", told,
+                  f"{len(agent_calls)} agent calls; missing for: {missing}")
+        if on_mac:
+            check("17b (Mac host) Mac tools offered where Xcode exists", bool(leaked), f"offered: {leaked}")
+        else:
+            check("17b No Mac-only tools handed to agents", not leaked, f"leaked: {leaked}")
         check("17c Settings' model used for every agent", models == ["claude-sonnet-5-5"], f"{models}")
 
         # 18. Out of credit.

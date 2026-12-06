@@ -181,3 +181,59 @@ def test_same_inputs_give_the_same_project(tmp_path):
     pa = (ensure_xcode_project(a, "com.x.tip") / "project.pbxproj").read_text()
     pb = (ensure_xcode_project(b, "com.x.tip") / "project.pbxproj").read_text()
     assert pa == pb
+
+
+def _targets(project: Path) -> dict:
+    objs = parse_pbxproj((project / "project.pbxproj").read_text())["objects"]
+    return {o["name"]: (oid, o["productType"]) for oid, o in objs.items() if o.get("isa") == "PBXNativeTarget"}
+
+
+def test_test_targets_appear_when_tests_are_written_after_the_project(tmp_path):
+    """The real order in a build: the project is written after the
+    Integrator, the test agents add their folders later. The end-of-build
+    refresh must add the test targets — without it, `xcodebuild test`
+    failed with "Scheme Tipper is not currently configured for the test
+    action" (found on a Mac)."""
+    ws = _tip_workspace(tmp_path, with_tests=False)
+    project = ensure_xcode_project(ws, "com.x.tip")
+    assert set(_targets(project)) == {"Tipper"}
+
+    (ws / "TipperTests").mkdir()
+    (ws / "TipperTests" / "T.swift").write_text("import XCTest\n")
+    (ws / "TipperUITests").mkdir()
+    (ws / "TipperUITests" / "U.swift").write_text("import XCTest\n")
+    assert ensure_xcode_project(ws, "com.x.tip") == project, "refreshed, not skipped"
+
+    targets = _targets(project)
+    assert {n: t for n, (_, t) in targets.items()} == {
+        "Tipper": "com.apple.product-type.application",
+        "TipperTests": "com.apple.product-type.bundle.unit-test",
+        "TipperUITests": "com.apple.product-type.bundle.ui-testing",
+    }
+
+
+def test_shared_scheme_tests_every_test_target(tmp_path):
+    import xml.etree.ElementTree as ET
+
+    ws = _tip_workspace(tmp_path)
+    project = ensure_xcode_project(ws, "com.x.tip")
+    scheme = project / "xcshareddata" / "xcschemes" / "Tipper.xcscheme"
+    root = ET.parse(scheme).getroot()
+    ids = {name: oid for name, (oid, _) in _targets(project).items()}
+
+    testables = root.findall("./TestAction/Testables/TestableReference/BuildableReference")
+    assert {r.get("BlueprintName") for r in testables} == {"TipperTests", "TipperUITests"}
+    for r in root.iter("BuildableReference"):
+        assert r.get("BlueprintIdentifier") == ids[r.get("BlueprintName")], "scheme points at the real targets"
+        assert r.get("ReferencedContainer") == "container:Tipper.xcodeproj"
+    launch = root.find("./LaunchAction/BuildableProductRunnable/BuildableReference")
+    assert launch.get("BuildableName") == "Tipper.app"
+
+
+def test_a_project_codegenie_did_not_write_is_never_rewritten(tmp_path):
+    ws = _tip_workspace(tmp_path)
+    mine = ws / "Tipper.xcodeproj"
+    mine.mkdir()
+    (mine / "project.pbxproj").write_text("hand-made")
+    assert ensure_xcode_project(ws, "com.x.tip") is None
+    assert (mine / "project.pbxproj").read_text() == "hand-made"

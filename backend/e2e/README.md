@@ -15,7 +15,7 @@ python e2e/phone.py 8096 /tmp/tipper-e2e     # the "phone"
 kill %1
 ```
 
-It checks (43 checks), over real HTTP and through the middleware:
+It checks (44 checks), over real HTTP and through the middleware. Run it on Linux or a Mac: checks 17a/17b expect whatever is right for the machine the server runs on (Linux, like Fly: agents told there's no Xcode and given no Mac-only tools; a Mac: the opposite).
 
 1. server reachable · 2. start a build · 3. live agent progress ·
 4. pause lands, no AI calls while paused, keepalives during silence ·
@@ -23,7 +23,7 @@ It checks (43 checks), over real HTTP and through the middleware:
 6. continue · 7. connection drop + reconnect mid-build · 8. all 8 agents,
 "succeeded", cost updates · 9. status · 10. file list (app files only) ·
 11. open a file · 12. download .zip — **with an openable Xcode project**,
-icon slot, privacy manifest inside the app, no internal files ·
+a shared scheme, app + unit-test + UI-test targets, icon slot, privacy manifest inside the app, no internal files ·
 13. quality check · 14. release readiness · 15. project memory ·
 16. eight reconnects in a row (the old stream lock-out) · 17. every agent
 told there's no Xcode, no Mac-only tools, Settings' model used ·
@@ -43,6 +43,6 @@ xcodebuild -project Tipper.xcodeproj -scheme Tipper \
   -destination 'platform=iOS Simulator,name=iPhone 16' test
 ```
 
-That proves the server-written project builds and its tests run. Steps that
+That proves the server-written project builds and its tests run (the shared scheme's Test action covers the unit and UI tests). Steps that
 need the phone itself (tapping through the UI, the App Store guide) are in
 the app, not here.

@@ -241,6 +241,9 @@ class SwarmOrchestrator:
                 await self._run_ship_stage(session, events)
 
             # ---- DONE ----
+            # The test agents wrote their folders after the project was first
+            # written; bring it up to date so it has test targets.
+            await self._ensure_xcode_project(session, events, announce=False)
             session.update_state(JobState.succeeded)
             elapsed = int(time.time() - (job.started_at or job.created_at))
             workspace_rel = str(session.workspace)
@@ -671,6 +674,9 @@ class SwarmOrchestrator:
             if self.config.ship:
                 await self._run_ship_stage(session, events)
 
+            # The test agents wrote their folders after the project was first
+            # written; bring it up to date so it has test targets.
+            await self._ensure_xcode_project(session, events, announce=False)
             session.update_state(JobState.succeeded)
             workspace_rel = str(session.workspace)
             file_count = sum(
@@ -846,7 +852,7 @@ class SwarmOrchestrator:
         except Exception as exc:  # noqa: BLE001
             await events.emit("testflight.status", state="POLL_ERROR", detail=str(exc))
 
-    async def _ensure_xcode_project(self, session: Session, events) -> None:
+    async def _ensure_xcode_project(self, session: Session, events, *, announce: bool = True) -> None:
         """Write the Xcode project the person opens on their Mac.
 
         Agents write source only; without this a finished build had no
@@ -863,7 +869,7 @@ class SwarmOrchestrator:
         slug = re.sub(r"[^a-z0-9]", "", session.job.spec.title.lower()) or "app"
         bundle_id = (session.job.spec.bundle_id or "").strip() or f"com.codegenie.{slug}"
         project = ensure_xcode_project(workspace, bundle_id)
-        if project is None:
+        if project is None or not announce:
             return
         await events.emit("log", agent="Integrator",
                           line=f"Wrote {project.name} — open it on your Mac to build and run the app.")
