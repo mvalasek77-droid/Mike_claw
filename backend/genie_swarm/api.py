@@ -69,6 +69,11 @@ class SwarmState:
 
 
 state = SwarmState()
+
+# Seconds of silence on a job stream before we send an SSE keepalive. Well
+# under the 60s idle timeout iOS applies to a request by default.
+STREAM_HEARTBEAT_S = 15.0
+TERMINAL_JOB_STATES = frozenset({"succeeded", "failed", "cancelled"})
 router = APIRouter(prefix="/api/coding/swarm", tags=["genie-swarm"])
 
 # Production-ready app with auth, rate-limiting, request tracing, and logging.
@@ -188,12 +193,63 @@ async def stream(job_id: str):
             return None
         return SwarmEvent(type="job.state", job_id=job_id, payload={"state": job.state.value})
 
+    def _frame(event: SwarmEvent) -> bytes:
+        return ("event: " + event.type + "\n"
+                + "data: " + json.dumps(event.model_dump()) + "\n\n").encode()
+
+    def _job_over() -> bool:
+        task = state.tasks.get(job_id)
+        return task is None or task.done()
+
     async def gen():
         stream = await state.bus.stream_for(job_id)
-        async for event in stream.subscribe(replay_factory=_current_state_event):
-            line = "event: " + event.type + "\n"
-            line += "data: " + json.dumps(event.model_dump()) + "\n\n"
-            yield line.encode()
+        events = stream.subscribe(replay_factory=_current_state_event).__aiter__()
+        pending: asyncio.Future | None = None
+        try:
+            while True:
+                if pending is None:
+                    pending = asyncio.ensure_future(events.__anext__())
+                # Wait without cancelling the read: cancelling an async
+                # generator's __anext__ would close the subscription.
+                done, _ = await asyncio.wait({pending}, timeout=STREAM_HEARTBEAT_S)
+                if not done:
+                    # An agent can wait a minute or more on one model call
+                    # with nothing to report. Without traffic, phones and
+                    # proxies drop the idle connection mid-build. An SSE
+                    # comment keeps it alive and clients ignore it.
+                    yield b": keepalive\n\n"
+                    continue
+                finished, pending = pending, None
+                try:
+                    event = finished.result()
+                except StopAsyncIteration:
+                    break
+                yield _frame(event)
+                if event.type == "done":
+                    break
+                if (event.type == "job.state"
+                        and event.payload.get("state") in TERMINAL_JOB_STATES
+                        and _job_over()):
+                    # Reconnected after the build ended: the live "done"
+                    # went out long ago, so send one and close instead of
+                    # holding the connection open forever.
+                    yield _frame(SwarmEvent(
+                        type="done", job_id=job_id,
+                        payload={"success": event.payload.get("state") == "succeeded",
+                                 "replayed": True},
+                    ))
+                    break
+        finally:
+            if pending is not None:
+                pending.cancel()
+                try:
+                    await pending
+                except BaseException:  # noqa: BLE001 - cancelled read, or end of stream
+                    pass
+            try:
+                await events.aclose()
+            except Exception:  # noqa: BLE001
+                pass
 
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     return StreamingResponse(gen(), media_type="text/event-stream", headers=headers)

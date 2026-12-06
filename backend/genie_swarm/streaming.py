@@ -10,10 +10,18 @@ of applying backpressure to producer agents.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from .models import SwarmEvent
+
+# Events a reconnecting client needs to rebuild its progress view: which
+# agents have started and finished. Kept per job and replayed on
+# subscribe, so a phone whose connection dropped mid-build doesn't lose
+# the agents that finished while it was away.
+PROGRESS_EVENT_TYPES = frozenset({"agent.started", "agent.finished"})
+_HISTORY_LIMIT = 512
 
 
 class EventStream:
@@ -29,9 +37,12 @@ class EventStream:
         self._closed = False
         self._lock = asyncio.Lock()
         self._max = max_per_subscriber
+        self._history: deque[SwarmEvent] = deque(maxlen=_HISTORY_LIMIT)
 
     async def publish(self, event: SwarmEvent) -> None:
         async with self._lock:
+            if event.type in PROGRESS_EVENT_TYPES:
+                self._history.append(event)
             for q in self._subscribers:
                 self._put_drop_oldest(q, event)
 
@@ -72,16 +83,22 @@ class EventStream:
         harmless — stage mapping is idempotent.
         """
         q: asyncio.Queue[SwarmEvent | None] = asyncio.Queue(maxsize=self._max)
-        replay: SwarmEvent | None = None
+        replay: list[SwarmEvent] = []
         async with self._lock:
             if self._closed:
                 return
             self._subscribers.append(q)
             if replay_factory is not None:
-                replay = replay_factory()
+                # Agent progress so far, then the authoritative current
+                # state. Both read under the lock, so nothing published
+                # after this point is missed or duplicated here.
+                replay.extend(self._history)
+                current = replay_factory()
+                if current is not None:
+                    replay.append(current)
         try:
-            if replay is not None:
-                yield replay
+            for ev in replay:
+                yield ev
             while True:
                 ev = await q.get()
                 if ev is None:

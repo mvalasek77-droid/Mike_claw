@@ -884,11 +884,15 @@ struct BuildScreen: View {
                             if mapped == .failed, let why = event.payload["error"] as? String, !why.isEmpty {
                                 startFailure = "The build stopped on the server: \(why)"
                             }
+                            let changed = mapped != stage
                             Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = mapped }
                             // Real status only — the canned lines in
                             // appendLog(for:) belong to the offline test
-                            // builder, not to a real build.
-                            push(mapped == .failed ? .err : .info, formattedTime(), "status: \(s)")
+                            // builder. Every reconnect replays the current
+                            // status, so log it only when it changes.
+                            if changed {
+                                push(mapped == .failed ? .err : .info, formattedTime(), "status: \(s)")
+                            }
                             if mapped == .readyForTest {
                                 session.clearResumeRecord()
                                 startPerfectionIfNeeded(jobID: id)

@@ -47,6 +47,11 @@ final class SwarmClient: ObservableObject {
     private nonisolated static let restTimeout: TimeInterval = 20
     private nonisolated static let sseMaxReconnects = 10
     private nonisolated static let sseMaxBackoff: TimeInterval = 30
+    private nonisolated static let sseIdleTimeout: TimeInterval = 90
+    /// Progress events a reconnect replays; seen ones are skipped so the
+    /// transcript and log don't repeat after every dropped connection.
+    private nonisolated static let replayedEventTypes: Set<String> = ["agent.started", "agent.finished"]
+    private var seenReplayKeys: Set<String> = []
 
     init(credentials: Credentials? = nil, session: URLSession = .shared) {
         self.credentials = credentials ?? Credentials.shared
@@ -414,6 +419,8 @@ final class SwarmClient: ObservableObject {
         streamTask?.cancel()
         self.jobID = jobID
         events.removeAll()
+        seenReplayKeys.removeAll()
+        jobGone = false
         connectionState = .connecting
 
         streamTask = Task { [weak self] in
@@ -487,10 +494,21 @@ final class SwarmClient: ObservableObject {
                     if http.statusCode == 404 { throw SwarmError.jobGone }
                     throw error
                 }
-                if connectionState == .connected { everConnected = true }
+                if connectionState == .connected {
+                    everConnected = true
+                    // This attempt did connect, then dropped. Start the
+                    // count fresh: ten tries are for reaching the server,
+                    // not a lifetime budget a long build quietly spends.
+                    attempt = 0
+                    backoff = 1.0
+                }
                 try await backOffOrFail(error, everConnected: everConnected, attempt: &attempt, backoff: &backoff)
             } catch {
-                if connectionState == .connected { everConnected = true }
+                if connectionState == .connected {
+                    everConnected = true
+                    attempt = 0
+                    backoff = 1.0
+                }
                 try await backOffOrFail(error, everConnected: everConnected, attempt: &attempt, backoff: &backoff)
             }
         }
@@ -549,6 +567,11 @@ final class SwarmClient: ObservableObject {
         }
         var req = URLRequest(url: url)
         req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        // The request timeout is the longest gap allowed between bytes.
+        // The default (60s) is shorter than one slow model call, so a
+        // healthy build used to drop mid-way. The server now sends a
+        // keepalive every 15s; this leaves room for a missed one or two.
+        req.timeoutInterval = Self.sseIdleTimeout
         if !credentials.backendToken.isEmpty {
             req.setValue("Bearer \(credentials.backendToken)", forHTTPHeaderField: "Authorization")
         }
@@ -587,6 +610,15 @@ final class SwarmClient: ObservableObject {
                     if let cutoff = resumeAfter, event.ts <= cutoff {
                         pendingData = ""
                         continue
+                    }
+                    // A reconnect replays agent progress from the start of
+                    // the build. Keep what's new, drop what we've shown.
+                    if Self.replayedEventTypes.contains(event.type) {
+                        let key = "\(event.type)|\(event.ts)|\(event.agent ?? "")"
+                        if !seenReplayKeys.insert(key).inserted {
+                            pendingData = ""
+                            continue
+                        }
                     }
                     bufferedEvents.append(event)
                     if event.type == "done" { receivedDone = true }
