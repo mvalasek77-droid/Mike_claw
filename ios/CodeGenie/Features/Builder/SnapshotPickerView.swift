@@ -136,7 +136,7 @@ struct SnapshotPickerView: View {
         defer { forkInFlight = nil }
         do {
             let newID = try await client.fork(jobID: jobID, label: snapshot.label)
-            bannerText = "Forked into new job: \(newID.prefix(12))…"
+            bannerText = "Copied from “\(snapshot.label)”. The copy is building the rest now — it's in your Apps tab and uses your AI credit, within your cost cap."
             onFork?(newID)
             Haptics.success()
         } catch {

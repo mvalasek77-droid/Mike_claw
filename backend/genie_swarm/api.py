@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from .middleware import register_middleware, client_ip, rate_limiter
@@ -43,7 +43,7 @@ from .models import (
 from .orchestrator import ShipConfig, SwarmConfig, SwarmOrchestrator
 from .perfection import run_perfection_matrix
 from .release_readiness import run_release_readiness
-from .session import Session, is_internal
+from .session import LIVE_SESSIONS, Session, is_internal
 from .streaming import EventBus
 
 
@@ -67,6 +67,12 @@ class SwarmState:
         # agent runs; /pause clears it, /continue sets it. The default
         # is "set" (running) — we lazy-construct on first /pause.
         self.pause_events: dict[str, asyncio.Event] = {}
+        # Each build's own settings (model, cost cap, overrides, pause
+        # gate) and what it has spent, so Resume and Fork continue the
+        # SAME build — not one on server defaults (Opus, no cost cap, no
+        # pause) with the meter back at $0.
+        self.job_configs: dict[str, SwarmConfig] = {}
+        self.job_spend: dict[str, float] = {}
 
 
 state = SwarmState()
@@ -149,18 +155,38 @@ async def start_build(req: BuildRequest, bg: BackgroundTasks, request: Request):
         # Default config also gets the pause gate wired in.
         cfg = dataclasses.replace(cfg, pause_gate=_pause_gate_for_state)
 
+    state.job_configs[job.id] = cfg
     orch = SwarmOrchestrator(llm=_llm_for(request), bus=state.bus, config=cfg)
     state.tasks[job.id] = asyncio.create_task(_drive(orch, job))
     return {"job_id": job.id, "state": job.state.value}
 
 
-async def _drive(orch: SwarmOrchestrator, job: BuildJob) -> None:
+async def _drive(orch: SwarmOrchestrator, job: BuildJob, *, resume: bool = False) -> None:
     try:
-        await orch.execute(job)
+        await (orch.resume(job) if resume else orch.execute(job))
     except Exception:
         # The orchestrator already emitted error events. Swallow here so
         # the background task doesn't crash the event loop.
         pass
+    finally:
+        # Total spent on this build so far, carried into a later Resume.
+        state.job_spend[job.id] = orch.cost.spend_usd
+
+
+def _config_for_continuation(job_id: str, body: dict | None) -> SwarmConfig:
+    """Settings for continuing a build: its own, with the person's
+    current cost cap and model from the request when sent (so "lift the
+    cap and resume" really lifts it). Falls back to server defaults plus
+    the pause gate for builds started before the server restarted."""
+    cfg = state.job_configs.get(job_id) or dataclasses.replace(state.config, pause_gate=_pause_gate_for_state)
+    body = body or {}
+    updates: dict = {}
+    if "cost_cap_usd" in body:
+        cap = body.get("cost_cap_usd")
+        updates["cost_cap_usd"] = float(cap) if cap else None
+    if body.get("default_model"):
+        updates["default_model"] = str(body["default_model"])
+    return dataclasses.replace(cfg, **updates) if updates else cfg
 
 
 @router.get("/{job_id}/status")
@@ -449,8 +475,12 @@ async def restore_snapshot(job_id: str, body: dict):
     label = (body or {}).get("label")
     if not label:
         raise HTTPException(400, "label required")
+    if job_id in LIVE_SESSIONS:
+        # Rolling files back under a running build would be overwritten
+        # by its next step, or break it. The docstring always said so;
+        # now it's enforced.
+        raise HTTPException(409, "This build is still running. Cancel it or let it finish, then roll back.")
 
-    from .session import Session
     try:
         session = Session.load(state.config.workspace_root, job_id)
     except FileNotFoundError:
@@ -494,7 +524,7 @@ async def continue_job(job_id: str):
 
 
 @router.post("/{job_id}/resume")
-async def resume_job(job_id: str, request: Request):
+async def resume_job(job_id: str, request: Request, body: dict | None = Body(default=None)):
     """Pick up an interrupted build from the latest checkpoint.
 
     Use cases:
@@ -511,13 +541,17 @@ async def resume_job(job_id: str, request: Request):
     if job.state in {JobState.queued, JobState.planning, JobState.building, JobState.testing}:
         raise HTTPException(409, f"job is already running (state={job.state.value})")
 
-    orch = SwarmOrchestrator(llm=_llm_for(request), bus=state.bus, config=state.config)
-    state.tasks[job_id] = asyncio.create_task(orch.resume(job))
+    cfg = _config_for_continuation(job_id, body)
+    state.job_configs[job_id] = cfg
+    orch = SwarmOrchestrator(llm=_llm_for(request), bus=state.bus, config=cfg)
+    # The cap covers the whole build, not each resume separately.
+    orch.cost.spend_usd = state.job_spend.get(job_id, 0.0)
+    state.tasks[job_id] = asyncio.create_task(_drive(orch, job, resume=True))
     return {"ok": True, "job_id": job_id}
 
 
 @router.post("/{job_id}/fork")
-async def fork_snapshot(job_id: str, body: dict):
+async def fork_snapshot(job_id: str, request: Request, body: dict | None = Body(default=None)):
     """Branch a snapshot into a brand-new job. The live build stays
     untouched; the fork gets its own workspace seeded from the
     snapshot's files + transcript.
@@ -564,6 +598,13 @@ async def fork_snapshot(job_id: str, body: dict):
     # what's downstream of that point.
     forked.checkpoint(label)
     forked.save()
+    # Build the rest of the copy straight away, with the original build's
+    # settings (and the person's current cap/model if sent). Without this
+    # the fork sat in "queued" forever and the app showed it stuck at 5%.
+    cfg = _config_for_continuation(job_id, body)
+    state.job_configs[forked_job.id] = cfg
+    orch = SwarmOrchestrator(llm=_llm_for(request), bus=state.bus, config=cfg)
+    state.tasks[forked_job.id] = asyncio.create_task(_drive(orch, forked_job, resume=True))
 
     return {
         "ok": True,
@@ -571,6 +612,24 @@ async def fork_snapshot(job_id: str, body: dict):
         "from": {"job_id": job_id, "label": label},
         "files_seeded": len(match.files_snapshot),
     }
+
+
+def _session_for(job_id: str, job: BuildJob) -> Session:
+    """The session to add a checkpoint to.
+
+    A running build's own session, if there is one — otherwise its next
+    save would overwrite what we add. Else the saved session on disk.
+    Never a fresh one: saving a blank session over the real one deleted
+    every earlier checkpoint and the conversation, so Resume, Fork and
+    Roll back had nothing left to work from.
+    """
+    live = LIVE_SESSIONS.get(job_id)
+    if live is not None:
+        return live
+    try:
+        return Session.load(state.config.workspace_root, job_id)
+    except FileNotFoundError:
+        return Session.open(job, state.config.workspace_root)
 
 
 @router.post("/{job_id}/snapshot")
@@ -590,8 +649,7 @@ async def take_snapshot(job_id: str, body: dict | None = None):
     if not workspace.exists():
         raise HTTPException(404, "workspace not found")
 
-    from .session import Session
-    session = Session.open(job, state.config.workspace_root)
+    session = _session_for(job_id, job)
     label = (body or {}).get("label") or f"manual {len(session.checkpoints) + 1}"
     cp = session.checkpoint(label)
     session.save()
@@ -611,11 +669,12 @@ async def list_snapshots(job_id: str):
     workspace = state.config.workspace_root / job_id
     if not workspace.exists():
         return {"snapshots": []}
-    try:
-        from .session import Session
-        session = Session.load(state.config.workspace_root, job_id)
-    except FileNotFoundError:
-        return {"snapshots": []}
+    session = LIVE_SESSIONS.get(job_id)
+    if session is None:
+        try:
+            session = Session.load(state.config.workspace_root, job_id)
+        except FileNotFoundError:
+            return {"snapshots": []}
     return {
         "snapshots": [
             {"label": c.label, "at": c.at, "files": len(c.files_snapshot)}

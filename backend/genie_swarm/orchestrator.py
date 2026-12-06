@@ -35,7 +35,7 @@ from .models import BuildJob, JobState
 from .provider_errors import ProviderError
 from .xcode_project import LAYOUT_NOTE
 from .runtime import ConversationRuntime, RuntimeConfig
-from .session import Session, is_internal
+from .session import LIVE_SESSIONS, Session, is_internal
 from .streaming import EventBus
 from .tools import ToolRegistry
 from .tools.base import default_registry
@@ -194,6 +194,7 @@ class SwarmOrchestrator:
         await events.emit("job.created", **job.model_dump())
 
         session = Session.open(job, self.config.workspace_root)
+        LIVE_SESSIONS[job.id] = session
         session.update_state(JobState.planning)
         await events.emit("job.state", state=session.job.state.value)
 
@@ -300,6 +301,7 @@ class SwarmOrchestrator:
             raise
         finally:
             session.save()
+            LIVE_SESSIONS.pop(session.job.id, None)
 
         return session
 
@@ -612,6 +614,7 @@ class SwarmOrchestrator:
             session = Session.load(self.config.workspace_root, job.id)
         except FileNotFoundError:
             raise RuntimeError("no saved session for this job — start a fresh build instead")
+        LIVE_SESSIONS[job.id] = session
 
         last_label = session.checkpoints[-1].label if session.checkpoints else None
         await events.emit("job.state", state="resuming", from_checkpoint=last_label or "(none)")
@@ -708,6 +711,7 @@ class SwarmOrchestrator:
             raise
         finally:
             session.save()
+            LIVE_SESSIONS.pop(session.job.id, None)
         return session
 
     async def ship_only(self, job: BuildJob, ship_config: "ShipConfig") -> Session:

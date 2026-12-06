@@ -15,7 +15,7 @@ python e2e/phone.py 8096 /tmp/tipper-e2e     # the "phone"
 kill %1
 ```
 
-It checks, over real HTTP and through the middleware:
+It checks (43 checks), over real HTTP and through the middleware:
 
 1. server reachable · 2. start a build · 3. live agent progress ·
 4. pause lands, no AI calls while paused, keepalives during silence ·
@@ -29,7 +29,7 @@ icon slot, privacy manifest inside the app, no internal files ·
 told there's no Xcode, no Mac-only tools, Settings' model used ·
 18. out of credit (Anthropic's real error) · 19. coach out of credit / with
 credit · 20. resume after topping up · 21. cancel · 22. stream for a build
-the server no longer has · 23. nothing left running.
+the server no longer has · 23. nothing left running · 24–26. checkpoints: save, list, roll back and forward · 27. fork (builds the rest) · 28. diff decisions · 29. compare builds · 30–31. memory search, failed builds · 32. coach suggestions · 33. GitHub backup refuses clearly without a token · 34. archive and restore workspaces · 35. every AI call, incl. resume and fork, used the Settings model.
 
 ## The step only a Mac can do
 

@@ -280,6 +280,94 @@ async def main():
         check("22 Stream for a build the server doesn't have → 404 (app: 'no longer exists')",
               r.status_code == 404, str(r.status_code))
 
+        # ---- Endpoints the app uses beyond the main path -------------
+        # 24-26. Checkpoints: save, list, roll back, roll forward.
+        r = await c.post(f"{API}/{job}/snapshot", json={"label": "before-tweak"})
+        check("24 Save a checkpoint", r.status_code == 200, r.text[:100])
+        r = await c.get(f"{API}/{job}/snapshots")
+        labels = [x.get("label") for x in r.json().get("snapshots", [])] if r.status_code == 200 else []
+        check("25 List checkpoints", "before-tweak" in labels and "after-architect" in labels, f"{labels}")
+        r1 = await c.post(f"{API}/{job}/restore", json={"label": "after-architect"})
+        files_then = (await c.get(f"{API}/{job}/files")).json().get("files", [])
+        r2 = await c.post(f"{API}/{job}/restore", json={"label": "before-tweak"})
+        files_back = (await c.get(f"{API}/{job}/files")).json().get("files", [])
+        check("26 Roll back to an earlier checkpoint and forward again",
+              r1.status_code == 200 and r2.status_code == 200
+              and "Tipper/Models/TipCalculator.swift" not in files_then
+              and "Tipper/Models/TipCalculator.swift" in files_back,
+              f"after-architect: {len(files_then)} files; before-tweak: {len(files_back)} files; {r1.status_code}/{r2.status_code}")
+
+        # 27. Fork from a checkpoint.
+        r = await c.post(f"{API}/{job}/fork", json={"label": "after-integrator", "title": "Tipper fork"})
+        fork = r.json().get("job_id") if r.status_code == 200 else None
+        fstates = []
+        if fork:
+            fs = Stream(c, fork, "fork").start()
+            try:
+                await asyncio.wait_for(fs.done.wait(), 120)
+            except asyncio.TimeoutError:
+                pass
+            fstates = fs.states()
+        check("27 Fork a build from a checkpoint", bool(fork) and "succeeded" in fstates,
+              f"HTTP {r.status_code} {r.text[:80]}; statuses {fstates}")
+
+        # 28. Accept/reject proposed file changes.
+        r = await c.post(f"{API}/{job}/decisions",
+                         json={"decisions": [{"path": "Tipper/TipperApp.swift", "status": "accept"}]})
+        g = await c.get(f"{API}/{job}/decisions")
+        check("28 Record a diff decision and read it back",
+              r.status_code == 200 and g.json().get("decisions", {}).get("Tipper/TipperApp.swift") == "accept",
+              f"{r.status_code} {g.text[:100]}")
+
+        # 29. Compare two builds.
+        r = await c.get(f"{API}/compare/{job}/{broke}", params={"include_unchanged": "true"})
+        cf = await c.get(f"{API}/compare/{job}/{broke}/file", params={"path": "Tipper/Models/TipCalculator.swift"})
+        check("29 Compare two builds, and one file", r.status_code == 200 and cf.status_code == 200,
+              f"{r.status_code} counts={r.json().get('counts') if r.status_code == 200 else r.text[:80]}; file {cf.status_code}")
+
+        # 30-31. Memory.
+        r = await c.get(f"{API}/memory/decisions/search", params={"q": "xcodeproj", "limit": 5})
+        hits = r.json().get("decisions", []) if r.status_code == 200 else []
+        check("30 Search past decisions", r.status_code == 200 and len(hits) > 0, f"{len(hits)} hits")
+        await c.post(f"{ROOT}/_e2e/credit/empty")            # a build that stays failed
+        r = await c.post(f"{API}/build", json=build_body("Tipper Fails", "Same tip app"))
+        stays = Stream(c, r.json()["job_id"], "stays").start()
+        await asyncio.wait_for(stays.done.wait(), 30)
+        await c.post(f"{ROOT}/_e2e/credit/ok")
+        r = await c.get(f"{API}/memory/projects", params={"limit": 20, "only_failed": "true"})
+        rows = r.json().get("projects", []) if r.status_code == 200 else []
+        check("31 Failed builds listed on their own", r.status_code == 200 and rows and all(not p["succeeded"] for p in rows),
+              f"{len(rows)} failed record(s)")
+
+        # 32. Coach suggestion chips.
+        r = await c.get(f"{API}/asc/coach/suggestions", params={"step": 5})
+        check("32 Coach suggestions for a step", r.status_code == 200 and bool(r.json()), r.text[:100])
+
+        # 33. GitHub backup without a token: a clear refusal, not a crash.
+        r = await c.post(f"{API}/{job}/github/sync", json={
+            "repo_url": "https://github.com/someone/tipper", "branch": "codegenie-build",
+            "base_branch": "main", "commit_message": "Sync CodeGenie workspace", "open_pr": False})
+        check("33 GitHub backup without a token fails clearly (4xx, readable)",
+              400 <= r.status_code < 500, f"{r.status_code} {r.text[:120]}")
+
+        # 34. Archive old workspaces, list them, bring one back (last: it moves files).
+        r = await c.post(f"{API}/admin/archive", json={"older_than_days": 0})
+        archived = r.json().get("archived", []) if r.status_code == 200 else []
+        la = await c.get(f"{API}/admin/archives")
+        archives = la.json().get("archives", []) if la.status_code == 200 else []
+        ex_ok = False
+        if archives:
+            ex = await c.post(f"{API}/admin/archives/{archives[0]['filename']}/extract")
+            ex_ok = ex.status_code == 200 and bool(ex.json().get("job_id"))
+        check("34 Archive workspaces, list them, restore one",
+              r.status_code == 200 and bool(archived) and bool(archives) and ex_ok,
+              f"archive {r.status_code} ({len(archived)}), list {la.status_code} ({len(archives)}), extract ok={ex_ok}")
+
+        allcalls = (await c.get(f"{ROOT}/_e2e/calls")).json()
+        used = sorted({x["model"] for x in allcalls if x["role"] not in ("Coach", "?")})
+        check("35 Every AI call — including Resume and Fork — used the Settings model",
+              used == ["claude-sonnet-5-5"], f"models used across the run: {used}")
+
         r = await c.get(f"{API}/health")
         check("23 Nothing left running", r.json().get("active_jobs") == 0, r.text)
 

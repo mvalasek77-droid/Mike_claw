@@ -121,7 +121,21 @@ final class SwarmClient: ObservableObject {
     /// Pick up a cancelled or failed job from its latest checkpoint.
     /// Throws if the backend can't find the saved session.
     func resume(jobID: String) async throws {
-        _ = try await postJSON("/api/coding/swarm/\(jobID)/resume", body: [:], sendsProviderKeys: true)
+        _ = try await postJSON("/api/coding/swarm/\(jobID)/resume", body: continuationSettings(), sendsProviderKeys: true)
+    }
+
+    /// The person's current cost cap and model, sent with Resume and Fork
+    /// so a continued build keeps their limits — and "lift the cap and
+    /// resume" really raises it on the server. (The server used to fall
+    /// back to its own defaults: Opus, with no cap.)
+    private func continuationSettings() -> [String: Any] {
+        var body: [String: Any] = ["default_model": credentials.preferredModelID]
+        if let cap = credentials.costCapUSD, cap > 0 {
+            body["cost_cap_usd"] = cap
+        } else {
+            body["cost_cap_usd"] = NSNull()
+        }
+        return body
     }
 
     /// Soft-pause the orchestrator between agents.
@@ -147,9 +161,11 @@ final class SwarmClient: ObservableObject {
     /// it; an optional `newTitle` overrides the spec's title.
     @discardableResult
     func fork(jobID: String, label: String, newTitle: String? = nil) async throws -> String {
-        var body: [String: Any] = ["label": label]
+        var body: [String: Any] = continuationSettings()
+        body["label"] = label
         if let newTitle, !newTitle.isEmpty { body["title"] = newTitle }
-        let response = try await postJSON("/api/coding/swarm/\(jobID)/fork", body: body)
+        // The fork builds the rest of the app, so it needs the key.
+        let response = try await postJSON("/api/coding/swarm/\(jobID)/fork", body: body, sendsProviderKeys: true)
         guard let new = response["job_id"] as? String else {
             throw SwarmError.malformed("missing job_id in fork response")
         }

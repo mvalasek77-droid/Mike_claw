@@ -25,6 +25,13 @@ class Checkpoint:
     files_snapshot: dict[str, str]
 
 
+# Sessions owned by a build that is running right now, by job id. The
+# orchestrator keeps its session in memory and saves it after each stage;
+# anything that writes the session from outside (a manual checkpoint)
+# must go through this object, or the build's next save overwrites it.
+LIVE_SESSIONS: dict[str, "Session"] = {}
+
+
 def is_internal(rel: Path) -> bool:
     """True for CodeGenie's own bookkeeping inside a workspace — the
     checkpoint copies under `.codegenie/`, the session file, and git

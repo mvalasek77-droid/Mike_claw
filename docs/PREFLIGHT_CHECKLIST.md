@@ -1,5 +1,7 @@
 # CodeGenie pre-flight checklist
 
+> The short version. For every screen, control, endpoint and guide step, see **[FULL_CHECKLIST.md](FULL_CHECKLIST.md)**.
+
 Work through this **before spending another dollar**. Parts A–C cost nothing.
 Only Part D spends AI credit, and it's designed to spend as little as possible.
 
@@ -26,7 +28,7 @@ Legend: ✅ verified · 🖥️ needs the Mac · 📱 needs the phone · 💳 co
 | A1 | Deployed commit | `fly releases`, then compare with `git log -1` | The latest release is from this commit | 🖥️ |
 | A2 | Server up | `curl https://codegenie-swarm.fly.dev/api/coding/swarm/health` | `{"ok":true,"active_jobs":0}` | 🖥️ |
 | A3 | Backend tests | `cd backend && pytest` | 0 failures (the 2 `test_archive_export` "no Mac" tests fail only on a Mac) | ✅ |
-| A4 | Full walkthrough, no credit | `backend/e2e/README.md`: `serve.py` + `phone.py` | **31/31** | ✅ |
+| A4 | Full walkthrough, no credit | `backend/e2e/README.md`: `serve.py` + `phone.py` | **43/43** | ✅ |
 | A5 | Generated Xcode project builds | `xcodebuild` commands in `backend/e2e/README.md`, run on the walkthrough's download | BUILD SUCCEEDED, tests run | 🖥️ **do this first** |
 | A6 | Stream not locked out | Walkthrough step 16 | 8 × HTTP 200 | ✅ |
 | A7 | Cost cap stops mid-agent | `pytest genie_swarm/tests/test_cost_per_call.py` | 3 passed | ✅ |
