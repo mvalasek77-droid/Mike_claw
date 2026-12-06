@@ -47,6 +47,10 @@ struct ProjectsGalleryView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Open \(job.description.title)")
                                 .accessibilityHint("Opens this app's build")
+                                .overlay(alignment: .bottomTrailing) {
+                                    JobActionsMenu(job: job) { jobToDelete = job }
+                                        .padding(4)
+                                }
 
                                 // A failed or stalled build is never a dead
                                 // card: give it an obvious way back in.
@@ -276,6 +280,53 @@ struct ProjectsGalleryView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
+    }
+}
+
+/// The visible "⋯" button on a build: everything you can do with it, so
+/// nothing depends on discovering a long-press. Used on the Apps tab and
+/// in Home's "Recent builds".
+struct JobActionsMenu: View {
+    @EnvironmentObject private var session: AppSession
+    let job: BuildJob
+    /// Asks the parent to confirm removal (it owns the alert).
+    var onRemove: () -> Void
+
+    var body: some View {
+        Menu {
+            Button {
+                session.openJob(job, backendID: session.backendJobIDs[job.id])
+            } label: {
+                Label("Open", systemImage: "arrow.up.forward.app")
+            }
+            if job.stage.isRestartable {
+                Button {
+                    session.restartJob(job)
+                } label: {
+                    Label("Start over", systemImage: "arrow.clockwise")
+                }
+                if session.backendJobIDs[job.id] != nil {
+                    Button {
+                        session.resumeJob(job)
+                    } label: {
+                        Label("Resume where it left off", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+            }
+            Divider()
+            Button(role: .destructive) {
+                onRemove()
+            } label: {
+                Label("Remove", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(LiquidGlass.primaryText.opacity(0.75))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Actions for \(job.description.title)")
     }
 }
 

@@ -31,6 +31,24 @@ struct MainTabView: View {
                 .padding(.bottom, 12)
         }
         .ignoresSafeArea(.keyboard)
+        // Presented here, above every tab, so a build opened from the Apps
+        // tab (tap, Start over, Resume) or started from any tab actually
+        // appears. These used to live on HomeView, which only exists while
+        // the Home tab is selected.
+        .fullScreenCover(item: $session.currentJob) { job in
+            BuildScreen(job: job, attachToBackendID: session.currentJobBackendID)
+                .environmentObject(session)
+        }
+        .fullScreenCover(item: $session.pendingPreview, onDismiss: {
+            session.returnToBuildAfterPreview()
+        }) { job in
+            BuiltAppView(job: job)
+                .environmentObject(session)
+        }
+        .fullScreenCover(item: $session.pendingASC) { job in
+            AppStoreConnectGuideView(job: job)
+                .environmentObject(session)
+        }
     }
 }
 

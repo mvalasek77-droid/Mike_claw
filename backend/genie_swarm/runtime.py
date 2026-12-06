@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 from .llm import DEFAULT_MODEL, LLMClient, LLMResponse
@@ -57,8 +58,13 @@ class ConversationRuntime:
         sandbox: Sandbox,
         events: EventStream,
         config: RuntimeConfig | None = None,
+        before_step: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self.agent = agent_name
+        # Awaited before every model call — where a pause takes effect.
+        # One agent can make dozens of calls over many minutes, so pausing
+        # only between agents meant a pause could take ten minutes to land.
+        self.before_step = before_step
         self.system = system_prompt
         self.llm = llm
         self.tools = tools
@@ -76,6 +82,8 @@ class ConversationRuntime:
         tool_calls_total = 0
 
         for step in range(self.config.max_steps):
+            if self.before_step is not None:
+                await self.before_step()
             response = await self._call_llm(msgs)
             usage["input_tokens"]  += response.usage.get("input_tokens", 0)
             usage["output_tokens"] += response.usage.get("output_tokens", 0)

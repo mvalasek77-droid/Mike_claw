@@ -31,6 +31,10 @@ final class SwarmClient: ObservableObject {
     @Published private(set) var connectionState: ConnectionState = .disconnected
     @Published private(set) var jobID: String?
     @Published private(set) var isPaused: Bool = false
+    /// The server accepted a pause, but the build hasn't reached the point
+    /// where it stops (before its next AI call). Shown as "pausing…" so
+    /// the button doesn't look like it did nothing.
+    @Published private(set) var pauseRequested: Bool = false
     /// True once the server has said it doesn't know this job (404 on
     /// its stream). The build is gone for good — callers should forget
     /// the saved job id and start fresh rather than offer to resume.
@@ -123,11 +127,14 @@ final class SwarmClient: ObservableObject {
     /// Soft-pause the orchestrator between agents.
     func pause(jobID: String) async throws {
         _ = try await postJSON("/api/coding/swarm/\(jobID)/pause", body: [:])
+        if !isPaused { pauseRequested = true }
     }
 
     /// Release a paused orchestrator.
     func unpause(jobID: String) async throws {
         _ = try await postJSON("/api/coding/swarm/\(jobID)/continue", body: [:])
+        pauseRequested = false
+        isPaused = false
     }
 
     /// Restore the workspace to a named snapshot.
@@ -651,10 +658,17 @@ final class SwarmClient: ObservableObject {
                 // Pause / resume are surfaced as job.state changes too —
                 // map them to isPaused so the header badge can react.
                 switch s {
-                case "paused":  isPaused = true
-                case "resumed": isPaused = false
+                case "paused":
+                    isPaused = true
+                    pauseRequested = false
+                case "resumed":
+                    isPaused = false
+                    pauseRequested = false
                 default:
                     isPaused = false
+                    // A pause that hasn't landed yet stays pending through
+                    // ordinary progress, but a finished build can't pause.
+                    if ["succeeded", "failed", "cancelled"].contains(s) { pauseRequested = false }
                     if let mapped = mapState(s) { stage = mapped }
                 }
             }

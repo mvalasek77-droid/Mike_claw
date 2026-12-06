@@ -384,6 +384,9 @@ class SwarmOrchestrator:
             tools=self._tools_for(blueprint),
             sandbox=session.sandbox,
             events=events,
+            # A pause lands before the agent's next model call, not only
+            # once the whole agent has finished.
+            before_step=lambda: self._await_unpaused(session.job.id, events, blueprint.title),
             config=RuntimeConfig(
                 model=model,
                 max_steps=self.config.runtime.max_steps,

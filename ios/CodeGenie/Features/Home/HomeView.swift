@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var showGitHub = false
     @State private var xcodeAcknowledged = UserDefaults.standard.bool(forKey: "xcode.readiness.acknowledged")
     @State private var showFirstBuildPrompt = false
+    @State private var jobToDelete: BuildJob?
     @StateObject private var ascStore = ASCSubmissionStore.shared
 
     var body: some View {
@@ -32,6 +33,23 @@ struct HomeView: View {
             .padding(.top, 14)
         }
         .scrollIndicators(.hidden)
+        .alert("Remove this app?", isPresented: Binding(
+            get: { jobToDelete != nil },
+            set: { if !$0 { jobToDelete = nil } }
+        )) {
+            Button("Remove", role: .destructive) {
+                if let job = jobToDelete {
+                    session.deleteJob(job)
+                    Haptics.warning()
+                }
+                jobToDelete = nil
+            }
+            Button("Cancel", role: .cancel) { jobToDelete = nil }
+        } message: {
+            if let job = jobToDelete {
+                Text("\u{201C}\(job.description.title)\u{201D} will be removed from this phone. Download it or back it up to GitHub first if you want to keep the code.")
+            }
+        }
         .refreshable {
             ascStore.objectWillChange.send()
             session.objectWillChange.send()
@@ -72,20 +90,9 @@ struct HomeView: View {
                 .accessibilityLabel("Close game")
             }
         }
-        .fullScreenCover(item: $session.currentJob) { job in
-            BuildScreen(job: job, attachToBackendID: session.currentJobBackendID)
-                .environmentObject(session)
-        }
-        .fullScreenCover(item: $session.pendingPreview, onDismiss: {
-            session.returnToBuildAfterPreview()
-        }) { job in
-            BuiltAppView(job: job)
-                .environmentObject(session)
-        }
-        .fullScreenCover(item: $session.pendingASC) { job in
-            AppStoreConnectGuideView(job: job)
-                .environmentObject(session)
-        }
+        // The build screen, preview and submission guide are presented by
+        // MainTabView, not here: Home is only on screen while its tab is
+        // selected, so opening a build from the Apps tab did nothing.
         .sheet(isPresented: $showXcodeReadiness, onDismiss: {
             UserDefaults.standard.set(true, forKey: "xcode.readiness.acknowledged")
             xcodeAcknowledged = true
@@ -457,7 +464,17 @@ struct HomeView: View {
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(LiquidGlass.primaryText.opacity(0.85))
             ForEach(session.recentJobs.prefix(4)) { job in
-                JobRow(job: job)
+                Button {
+                    session.openJob(job, backendID: session.backendJobIDs[job.id])
+                } label: {
+                    JobRow(job: job)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens this build")
+                .overlay(alignment: .trailing) {
+                    JobActionsMenu(job: job) { jobToDelete = job }
+                        .padding(.trailing, 4)
+                }
             }
         }
     }
@@ -533,9 +550,9 @@ private struct JobRow: View {
         GlassSurface(tier: .flat, corner: 18) {
             HStack(spacing: 12) {
                 Image(systemName: job.stage.systemImage)
-                    .foregroundStyle(LiquidGlass.accent)
+                    .foregroundStyle(tint)
                     .frame(width: 38, height: 38)
-                    .background(Circle().fill(LiquidGlass.accent.opacity(0.18)))
+                    .background(Circle().fill(tint.opacity(0.18)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(job.description.title)
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -545,13 +562,20 @@ private struct JobRow: View {
                         .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
                 }
                 Spacer()
-                Text("\(Int(job.stage.progress * 100))%")
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(LiquidGlass.primaryText.opacity(0.85))
+                // Room for the ⋯ actions menu overlaid on the right.
+                Color.clear.frame(width: 44, height: 1)
             }
             .padding(12)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(job.description.title), \(job.stage.label), \(Int(job.stage.progress * 100)) percent")
+        .accessibilityLabel("\(job.description.title), \(job.stage.label)")
+    }
+
+    private var tint: Color {
+        switch job.stage.statusKind {
+        case .done:       LiquidGlass.success
+        case .inProgress: LiquidGlass.accent
+        case .failed:     LiquidGlass.error
+        }
     }
 }

@@ -192,6 +192,11 @@ async def stream(job_id: str):
         job = state.jobs.get(job_id)
         if job is None:
             return None
+        gate = state.pause_events.get(job_id)
+        if gate is not None and not gate.is_set() and job.state.value not in TERMINAL_JOB_STATES:
+            # Paused (or a pause is waiting for the next step). Say so, or
+            # a phone that reconnects shows a paused build as running.
+            return SwarmEvent(type="job.state", job_id=job_id, payload={"state": "paused"})
         return SwarmEvent(type="job.state", job_id=job_id, payload={"state": job.state.value})
 
     def _frame(event: SwarmEvent) -> bytes:

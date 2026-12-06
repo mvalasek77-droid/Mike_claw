@@ -273,14 +273,16 @@ struct BuildScreen: View {
             }
             Spacer()
             if let jobID = swarm.jobID, useRemote {
+                let haltedOrHalting = swarm.isPaused || swarm.pauseRequested
                 Button { Task { await togglePause(jobID: jobID) } } label: {
-                    Image(systemName: swarm.isPaused ? "play.fill" : "pause.fill")
+                    Image(systemName: haltedOrHalting ? "play.fill" : "pause.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .padding(10)
                         .background(.white.opacity(0.08), in: Circle())
-                        .foregroundStyle(swarm.isPaused ? LiquidGlass.success : LiquidGlass.primaryText)
+                        .foregroundStyle(haltedOrHalting ? LiquidGlass.success : LiquidGlass.primaryText)
                 }
-                .accessibilityLabel(swarm.isPaused ? "Continue build" : "Pause build")
+                .disabled(stage == .failed || stage.isTerminalSuccess)
+                .accessibilityLabel(haltedOrHalting ? "Continue build" : "Pause build")
                 Button { showSnapshots = true } label: {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 14, weight: .semibold))
@@ -1064,12 +1066,14 @@ struct BuildScreen: View {
 
     private func togglePause(jobID: String) async {
         do {
-            if swarm.isPaused {
+            if swarm.isPaused || swarm.pauseRequested {
                 try await swarm.unpause(jobID: jobID)
-                shipBanner = "Build resumed."
+                shipBanner = "Build continuing."
             } else {
                 try await swarm.pause(jobID: jobID)
-                shipBanner = "Paused — current agent finishes, then we wait."
+                shipBanner = swarm.isPaused
+                    ? "Paused. Nothing more is spent until you continue."
+                    : "Pausing — the build stops before its next AI call, usually within a minute. Nothing more is spent while it's paused."
             }
             Haptics.selection()
         } catch {

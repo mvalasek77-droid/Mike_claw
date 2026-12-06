@@ -287,3 +287,44 @@ def test_app_agent_list_matches_server_titles():
     assert m, "standardAgents not found in Models.swift"
     app_titles = json.loads("[" + m.group(1) + "]")
     assert app_titles == [bp.title for bp in ALL_AGENTS]
+
+
+@pytest.mark.asyncio
+async def test_pause_lands_before_the_agents_next_model_call(tmp_path: Path):
+    """One agent can run for many minutes. A pause must stop it before its
+    next model call, not only once the whole agent has finished."""
+    import asyncio
+
+    from genie_swarm.llm import LLMClient
+
+    gate = asyncio.Event()
+    gate.set()
+    calls = 0
+
+    class PausingLLM(LLMClient):
+        async def complete(self, **kwargs) -> LLMResponse:
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                gate.clear()  # the person taps Pause while the Architect works
+                return LLMResponse(text="", stop_reason="tool_use", tool_calls=[
+                    ToolCall(name="write_file", arguments={"path": "plan.md", "body": "x"})])
+            return LLMResponse(text="done", tool_calls=[], stop_reason="end_turn")
+
+    bus = EventBus()
+    orch = SwarmOrchestrator(llm=PausingLLM(), bus=bus, config=SwarmConfig(
+        workspace_root=tmp_path / "ws", parallel_build=False, skip_tests=True,
+        pause_gate=lambda _job_id: gate))
+    job = BuildJob(spec=AppSpec(title="P", prompt="p"))
+    run = asyncio.create_task(orch.execute(job))
+
+    for _ in range(100):  # let it reach the pause
+        await asyncio.sleep(0.01)
+        if calls == 1 and not gate.is_set():
+            break
+    await asyncio.sleep(0.2)
+    assert calls == 1, "no model call may happen while paused"
+
+    gate.set()  # Continue
+    await asyncio.wait_for(run, timeout=10)
+    assert calls > 1
