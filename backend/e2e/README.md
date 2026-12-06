@@ -37,11 +37,19 @@ The download lands in `/tmp/tipper-e2e/export`. On a Mac with Xcode 16+:
 
 ```bash
 cd /tmp/tipper-e2e/export
-xcodebuild -project Tipper.xcodeproj -scheme Tipper \
+xcodebuild -project Tipper.xcodeproj -scheme Tipper -derivedDataPath build \
   -destination 'generic/platform=iOS Simulator' build
-xcodebuild -project Tipper.xcodeproj -scheme Tipper \
+# The built app must NOT contain a debug dylib (it stops unit tests running):
+test ! -e build/Build/Products/Debug-iphonesimulator/Tipper.app/Tipper.debug.dylib && echo "no debug dylib: OK"
+xcodebuild -project Tipper.xcodeproj -scheme Tipper -derivedDataPath build \
   -destination 'platform=iOS Simulator,name=iPhone 16' test
 ```
+
+Expect the 3 unit tests to pass. The UI test needs the Simulator's
+accessibility service; on some Macs its runner times out with "Timed out
+waiting for AX loaded notification" — that's the machine, not the project.
+If it happens, boot the simulator first (`xcrun simctl boot "iPhone 16"`) and
+add `-parallel-testing-enabled NO` (not proven to fix it everywhere).
 
 That proves the server-written project builds and its tests run (the shared scheme's Test action covers the unit and UI tests). Steps that
 need the phone itself (tapping through the UI, the App Store guide) are in

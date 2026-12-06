@@ -237,3 +237,19 @@ def test_a_project_codegenie_did_not_write_is_never_rewritten(tmp_path):
     (mine / "project.pbxproj").write_text("hand-made")
     assert ensure_xcode_project(ws, "com.x.tip") is None
     assert (mine / "project.pbxproj").read_text() == "hand-made"
+
+
+def test_debug_dylib_is_off_so_hosted_unit_tests_can_run(tmp_path):
+    """With Xcode's debug-dylib layout on, the test runner killed the app
+    before any test ran (found on a Mac; turning it off made all unit
+    tests pass). Off at project level, in both configurations, and no
+    target turns it back on."""
+    ws = _tip_workspace(tmp_path)
+    objs = parse_pbxproj((ensure_xcode_project(ws, "com.x.tip") / "project.pbxproj").read_text())["objects"]
+    project = next(o for o in objs.values() if o.get("isa") == "PBXProject")
+    configs = [objs[c] for c in objs[project["buildConfigurationList"]]["buildConfigurations"]]
+    assert {c["name"] for c in configs} == {"Debug", "Release"}
+    assert all(c["buildSettings"].get("ENABLE_DEBUG_DYLIB") == "NO" for c in configs)
+    for o in objs.values():
+        if o.get("isa") == "XCBuildConfiguration" and o not in configs:
+            assert o["buildSettings"].get("ENABLE_DEBUG_DYLIB", "NO") == "NO", "a target re-enabled it"

@@ -198,8 +198,8 @@ async def main():
         pbx = (OUT / "export" / "Tipper.xcodeproj" / "project.pbxproj")
         text = pbx.read_text() if pbx.exists() else ""
         kinds = {k: k in text for k in ("product-type.application", "product-type.bundle.unit-test",
-                                         "product-type.bundle.ui-testing")}
-        check("12c Project has app, unit-test and UI-test targets (so ⌘U / xcodebuild test work)",
+                                         "product-type.bundle.ui-testing", "ENABLE_DEBUG_DYLIB = NO")}
+        check("12c Project has app, unit-test and UI-test targets, debug dylib off (so ⌘U / xcodebuild test work)",
               all(kinds.values()), f"{kinds}")
 
         # 13-14. Quality check and release readiness.

@@ -44,7 +44,7 @@ write down exactly what you saw, and fix it before going on.
 ### 2b. Automated (free)
 - [x] ✅ `pytest` → 0 failures (on a Mac, the 2 `test_archive_export` "no Mac here" tests fail by design)
 - [x] ✅ Walkthrough **44/44** (on a Mac, 17a/17b check the Mac behaviour instead)
-- [ ] 🖥️ Generated project builds: `xcodebuild` commands in `backend/e2e/README.md` → **BUILD SUCCEEDED**, then `xcodebuild test` runs the unit and UI tests. *Do this first — every guide step after "Open it in Xcode" depends on it.*
+- [ ] 🖥️ Generated project builds: `xcodebuild` commands in `backend/e2e/README.md` → **BUILD SUCCEEDED**, the built app has **no** `Tipper.debug.dylib`, and `xcodebuild test` passes the 3 unit tests (the UI test needs the Simulator's accessibility service and can time out on some Macs — the machine, not the project). *Do this first — every guide step after "Open it in Xcode" depends on it.*
 
 ### 2c. Every server endpoint
 | Endpoint | Used by | Walkthrough step |

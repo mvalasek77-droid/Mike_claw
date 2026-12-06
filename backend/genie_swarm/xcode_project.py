@@ -270,6 +270,13 @@ def render_pbxproj(layout: AppLayout, bundle_id: str) -> str:
         },
     }
     project_common = {
+        # Xcode 16's debug-dylib layout puts the app's code in
+        # <App>.debug.dylib behind a stub executable; a hosted unit-test
+        # bundle loaded through BUNDLE_LOADER can't survive it, and the
+        # runner kills the app before any test runs ("Early unexpected
+        # exit … signal kill"). Proven on a Mac: with this off, all unit
+        # tests run and pass. Previews still work, just without the dylib.
+        "ENABLE_DEBUG_DYLIB": "NO",
         "ALWAYS_SEARCH_USER_PATHS": "NO",
         "CLANG_ENABLE_MODULES": "YES",
         "CLANG_ENABLE_OBJC_ARC": "YES",
