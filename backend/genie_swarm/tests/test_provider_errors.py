@@ -123,3 +123,38 @@ def test_coach_answers_out_of_credits_with_402_and_the_code(monkeypatch):
     assert r.status_code == 402
     assert r.json()["error_code"] == pe.OUT_OF_CREDITS
     assert "out of credits" in r.json()["detail"]
+
+
+def _anthropic_error_msg(status: int, etype: str, message: str):
+    resp = httpx.Response(status, json={"type": "error", "error": {"type": etype, "message": message}},
+                          request=_REQ)
+    return anthropic.AsyncAnthropic(api_key="x")._make_status_error_from_response(resp)
+
+
+def test_real_low_credit_error_is_out_of_credits():
+    """Verbatim from a production failure (job_a8f4c56edb60): Anthropic
+    reports an empty balance as a plain 400 invalid_request_error with no
+    error_code, not a 402."""
+    exc = _anthropic_error_msg(
+        400, "invalid_request_error",
+        "Your credit balance is too low to access the Anthropic API. "
+        "Please go to Plans & Billing to upgrade or purchase credits.")
+    err = pe.from_exception(exc, pe.ANTHROPIC)
+    assert err.code == pe.OUT_OF_CREDITS
+    assert err.retryable is False
+
+
+def test_customer_set_usage_limit_is_spend_limit():
+    exc = _anthropic_error_msg(400, "invalid_request_error",
+                               "You have reached your specified API usage limits.")
+    assert pe.from_exception(exc, pe.ANTHROPIC).code == pe.SPEND_LIMIT
+
+
+@pytest.mark.parametrize("code", ["contract_spend_limit_reached", "linked_organization_spend_limit_reached"])
+def test_other_spend_limit_codes(code):
+    assert pe.from_exception(_anthropic_error(400, "invalid_request_error", code), pe.ANTHROPIC).code == pe.SPEND_LIMIT
+
+
+def test_an_ordinary_bad_request_stays_generic():
+    exc = _anthropic_error_msg(400, "invalid_request_error", "messages: roles must alternate")
+    assert pe.from_exception(exc, pe.ANTHROPIC).code == pe.PROVIDER_ERROR

@@ -7,8 +7,13 @@ provider's error to one of a few stable codes the app understands, with
 a plain message, and says whether trying again could help.
 
 Classification uses the HTTP status, the API error `type`, and the API
-`error_code` only. Provider messages are for people and change without
-notice, so they are never matched here.
+`error_code`. Provider messages are for people and change without
+notice, so they are matched in exactly one place, as a last resort: a
+400 `invalid_request_error` is how Anthropic reports both an empty
+credit balance and a customer-set usage limit, and neither has an
+`error_code` (confirmed against a real production failure and the
+public ErrorDetails list). If that wording ever changes, those cases
+fall back to the generic message — never to a wrong one.
 """
 from __future__ import annotations
 
@@ -107,14 +112,38 @@ def _anthropic_type(exc: Any) -> str | None:
     return None
 
 
+_SPEND_LIMIT_CODES = frozenset({
+    "enforced_spend_limit_reached",
+    "contract_spend_limit_reached",
+    "linked_organization_spend_limit_reached",
+})
+
+
+def _anthropic_message(exc: Any) -> str:
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        err = body.get("error", body)
+        if isinstance(err, dict) and isinstance(err.get("message"), str):
+            return err["message"]
+    return ""
+
+
 def classify_anthropic(exc: Any) -> str:
     status = getattr(exc, "status_code", None)
     etype = _anthropic_type(exc)
     ecode = _anthropic_details_code(exc)
     if status == 402 or etype == "billing_error":
         return OUT_OF_CREDITS
-    if ecode == "enforced_spend_limit_reached":
+    if ecode in _SPEND_LIMIT_CODES:
         return SPEND_LIMIT
+    if status == 400 and etype == "invalid_request_error" and not ecode:
+        # The one message match (see module docstring). Seen in production:
+        # "Your credit balance is too low to access the Anthropic API."
+        msg = _anthropic_message(exc).lower()
+        if "credit balance" in msg:
+            return OUT_OF_CREDITS
+        if "usage limit" in msg:
+            return SPEND_LIMIT
     if status == 401 or etype == "authentication_error":
         return INVALID_KEY
     if status == 403 or etype == "permission_error":
