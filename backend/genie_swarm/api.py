@@ -22,7 +22,7 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from .middleware import register_middleware
+from .middleware import register_middleware, client_ip, rate_limiter
 
 from .llm import AnthropicClient, LLMClient, OpenAIClient, RoutingLLMClient
 from . import provider_errors
@@ -180,10 +180,52 @@ async def cancel_job(job_id: str):
     return {"ok": True}
 
 
+class _SlotReleasingStream(StreamingResponse):
+    """A stream that hands its SSE slot back however the connection ends.
+
+    The body generator's own ``finally`` covers a normal stream. This
+    covers what that cannot: a client that drops before the first frame,
+    where the generator never starts and its ``finally`` never runs.
+    """
+
+    def __init__(self, content, release, **kwargs):
+        super().__init__(content, **kwargs)
+        self._release = release
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._release()
+
+
 @router.get("/{job_id}/stream")
-async def stream(job_id: str):
+async def stream(job_id: str, request: Request):
     if job_id not in state.jobs:
         raise HTTPException(404, "unknown job")
+
+    # SSE concurrency is counted here rather than in the middleware: the
+    # count must come back down when this stream ends, and the generator
+    # below is the only place that reliably knows when that happens. It
+    # used to increment in middleware and never decrement, so a phone that
+    # reconnected five times was locked out of its own build for good.
+    ip = client_ip(request)
+    if not rate_limiter.sse_allowed(ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many concurrent progress streams — try again in a moment.",
+            headers={"Retry-After": "15"},
+        )
+
+    # One-shot release: whichever end arrives first (generator finally, or
+    # the response being torn down before the generator ever started) hands
+    # the slot back, and only once.
+    held = {"slot": True}
+
+    def _release_slot() -> None:
+        if held["slot"]:
+            held["slot"] = False
+            rate_limiter.sse_disconnect(ip)
 
     def _current_state_event() -> SwarmEvent | None:
         # Replayed as the first SSE frame so a client that subscribes
@@ -256,9 +298,15 @@ async def stream(job_id: str):
                 await events.aclose()
             except Exception:  # noqa: BLE001
                 pass
+            # Give the concurrency slot back. Without this the count only
+            # ever grows and a client is eventually locked out of its own
+            # build — the bug that made five reconnects permanent.
+            _release_slot()
 
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-    return StreamingResponse(gen(), media_type="text/event-stream", headers=headers)
+    return _SlotReleasingStream(
+        gen(), _release_slot, media_type="text/event-stream", headers=headers
+    )
 
 
 @router.get("/{job_id}/files")

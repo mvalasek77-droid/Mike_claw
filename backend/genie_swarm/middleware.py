@@ -137,6 +137,12 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+# Public alias — the /stream endpoint has to count SSE concurrency against
+# the same identity the middleware rate limits on, otherwise the two
+# disagree about who a client is behind Fly's proxy.
+client_ip = _client_ip
+
+
 # ---------------------------------------------------------------------------
 # Combined middleware
 # ---------------------------------------------------------------------------
@@ -181,15 +187,10 @@ class RequestMiddleware(BaseHTTPMiddleware):
                 )
 
         # ---- rate limiting -------------------------------------------------
+        # SSE concurrency is accounted for in the /stream endpoint itself:
+        # the counter must come back down when a stream ends, and only the
+        # endpoint's generator knows when that happens (see api.stream).
         if path not in _RATE_LIMIT_SKIP:
-            is_sse = path.endswith("/stream")
-            if is_sse and not rate_limiter.sse_allowed(client_ip):
-                return JSONResponse(
-                    status_code=429,
-                    content={"detail": "Too many SSE connections"},
-                    headers={"X-Request-ID": request_id, "Retry-After": "60"},
-                )
-
             allowed, retry_after = rate_limiter.is_allowed(client_ip)
             if not allowed:
                 return JSONResponse(

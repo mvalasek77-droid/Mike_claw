@@ -32,13 +32,29 @@ async def _frames(body, n: int, timeout: float = 2.0) -> list[str]:
     return out
 
 
+def _req(ip: str = "unknown"):
+    """Minimal Starlette Request so the endpoint can be called directly.
+
+    The SSE concurrency budget is keyed per client ip, which the endpoint
+    reads off the request; tests drive it without an ASGI server.
+    """
+    from starlette.requests import Request
+    return Request({
+        "type": "http",
+        "method": "GET",
+        "headers": [(b"x-forwarded-for", ip.encode())],
+        "client": (ip, 1234),
+        "path": "/",
+        "query_string": b"",
+    })
+
 @pytest.mark.asyncio
 async def test_running_job_gets_keepalives_while_silent(monkeypatch):
     monkeypatch.setattr(api, "STREAM_HEARTBEAT_S", 0.05)
     job = _new_job(JobState.building)
     api.state.tasks[job.id] = asyncio.create_task(asyncio.sleep(30))  # "still running"
     try:
-        resp = await api.stream(job.id)
+        resp = await api.stream(job.id, _req())
         body = resp.body_iterator
         first, second = await _frames(body, 2)
         assert first.startswith("event: job.state"), "replayed current state comes first"
@@ -63,7 +79,7 @@ async def test_reconnect_mid_build_replays_agent_progress(monkeypatch):
         await stream.emit("log", line="not a progress event, not replayed")
         await stream.emit("agent.started", agent="💻 Coder")
 
-        resp = await api.stream(job.id)
+        resp = await api.stream(job.id, _req())
         body = resp.body_iterator
         frames = await _frames(body, 4)
         assert [f.split("\n", 1)[0] for f in frames] == [
@@ -81,7 +97,7 @@ async def test_reconnect_mid_build_replays_agent_progress(monkeypatch):
 async def test_reconnect_after_build_ended_gets_done_and_closes():
     job = _new_job(JobState.failed)  # no task: the build is over
     try:
-        resp = await api.stream(job.id)
+        resp = await api.stream(job.id, _req())
         body = resp.body_iterator
         state_frame, done_frame = await _frames(body, 2)
         assert '"failed"' in state_frame
@@ -107,3 +123,55 @@ async def test_event_stream_history_holds_only_progress_events():
     got.append((await sub.__anext__()).type)
     await sub.aclose()
     assert got == ["agent.started", "agent.finished"]
+
+@pytest.mark.asyncio
+async def test_sse_budget_is_freed_when_a_stream_ends():
+    """Eight sequential streams must all be allowed.
+
+    The counter used to be incremented in middleware and never decremented,
+    so it measured *lifetime* connections: a phone that reconnected five
+    times was locked out of its own build with a permanent 429, which the
+    app could only report as a failed build.
+    """
+    job = _new_job(JobState.building)
+    api.state.tasks[job.id] = asyncio.create_task(asyncio.sleep(30))
+    api.rate_limiter.reset()
+    try:
+        for _ in range(8):
+            resp = await api.stream(job.id, _req())      # must not raise 429
+            body = resp.body_iterator
+            await _frames(body, 1)                        # client sees the replay
+            await body.aclose()                           # then drops
+        assert api.rate_limiter._sse_active["unknown"] == 0, "slots must come back"
+    finally:
+        api.state.tasks.pop(job.id).cancel()
+        api.state.jobs.pop(job.id, None)
+        api.rate_limiter.reset()
+
+
+@pytest.mark.asyncio
+async def test_sse_limit_counts_concurrent_streams_only():
+    """The cap is about concurrency, so it frees up as streams close."""
+    job = _new_job(JobState.building)
+    api.state.tasks[job.id] = asyncio.create_task(asyncio.sleep(30))
+    api.rate_limiter.reset()
+    open_streams = []
+    try:
+        for _ in range(api.rate_limiter.max_sse):
+            resp = await api.stream(job.id, _req())
+            await _frames(resp.body_iterator, 1)
+            open_streams.append(resp)
+        with pytest.raises(Exception) as err:
+            await api.stream(job.id, _req())
+        assert getattr(err.value, "status_code", None) == 429
+
+        await open_streams.pop().body_iterator.aclose()   # one reconnect drops
+        resp = await api.stream(job.id, _req())           # and may reconnect
+        await _frames(resp.body_iterator, 1)
+        open_streams.append(resp)
+    finally:
+        for r in open_streams:
+            await r.body_iterator.aclose()
+        api.state.tasks.pop(job.id).cancel()
+        api.state.jobs.pop(job.id, None)
+        api.rate_limiter.reset()
