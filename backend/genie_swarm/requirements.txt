@@ -1,6 +1,6 @@
 fastapi>=0.110
 pydantic>=2.5
 jsonschema>=4.20
-anthropic>=0.40
+anthropic>=2.5  # 2.5+ exposes error.details.error_code (spend-cap detection)
 openai>=1.50
 sse-starlette>=2.0

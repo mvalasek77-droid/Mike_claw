@@ -92,6 +92,11 @@ final class ASCCoachChat: ObservableObject {
             if let fresh = response["suggested"] as? [String], !fresh.isEmpty {
                 suggestions = fresh
             }
+        } catch SwarmError.provider(let problem) {
+            // The coach was reachable; the person's AI account refused.
+            // Say which, so they don't think the coach is broken.
+            lastError = problem.message.isEmpty ? problem.title : problem.message
+            Haptics.error()
         } catch {
             lastError = "Couldn't reach the coach. Your submission is unaffected — every step still works without it."
             Haptics.error()

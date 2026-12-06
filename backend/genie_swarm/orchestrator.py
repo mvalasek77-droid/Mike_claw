@@ -31,6 +31,7 @@ from .cost import BudgetExceeded
 from .llm import LLMClient
 from .memory import Memory
 from .models import BuildJob, JobState
+from .provider_errors import ProviderError
 from .runtime import ConversationRuntime, RuntimeConfig
 from .session import Session
 from .streaming import EventBus
@@ -60,6 +61,17 @@ def _bootstrap_registry() -> ToolRegistry:
     ):
         default_registry.register(t)
     return default_registry
+
+
+def _failure_payload(exc: BaseException) -> dict:
+    """What a failed job.state event says about why it failed.
+
+    A provider problem includes its stable code, provider and whether a
+    retry could help, so the app can show "out of credits" with a link
+    instead of a raw SDK error string."""
+    if isinstance(exc, ProviderError):
+        return exc.to_payload()
+    return {"error": str(exc)}
 
 
 @dataclass
@@ -251,7 +263,9 @@ class SwarmOrchestrator:
             # The client drives its progress UI from job.state alone. Without
             # this, a mid-build crash sent only error/done and the app sat on
             # its last stage ("Designing the screens…") instead of failing.
-            await events.emit("job.state", state=session.job.state.value, error=str(exc))
+            # A provider problem carries a code the app turns into a
+            # specific screen ("out of credits" with a link to add them).
+            await events.emit("job.state", state=session.job.state.value, **_failure_payload(exc))
             await events.emit("error", message=str(exc))
             await events.emit("done", success=False, reason="error")
             raise
@@ -282,7 +296,10 @@ class SwarmOrchestrator:
         while True:
             try:
                 return await self._run_agent_once(blueprint, session, events, prompt=prompt)
-            except (asyncio.CancelledError, BudgetExceeded):
+            except (asyncio.CancelledError, BudgetExceeded, ProviderError):
+                # A provider refusal (no credits, bad key, spend cap…) won't
+                # change on a re-run, and the SDK already retried the
+                # transient ones. Fail now instead of re-running the agent.
                 raise
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
@@ -620,6 +637,7 @@ class SwarmOrchestrator:
             await events.emit("done", success=False, reason="cost_cap")
         except Exception as exc:  # noqa: BLE001
             session.update_state(JobState.failed, error=str(exc))
+            await events.emit("job.state", state=session.job.state.value, **_failure_payload(exc))
             await events.emit("error", message=f"resume failed: {exc}")
             await events.emit("done", success=False, reason="error", resumed=True)
             raise

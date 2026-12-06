@@ -26,6 +26,14 @@ enum AIProvider: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Where a person adds credits or raises their spending limit.
+    var billingURL: URL {
+        switch self {
+        case .anthropic: URL(string: "https://console.anthropic.com/settings/billing")!
+        case .openai:    URL(string: "https://platform.openai.com/settings/organization/billing/overview")!
+        }
+    }
+
     var keyEnvVar: String {
         switch self {
         case .anthropic: "ANTHROPIC_API_KEY"

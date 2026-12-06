@@ -25,6 +25,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .middleware import register_middleware
 
 from .llm import AnthropicClient, LLMClient, OpenAIClient, RoutingLLMClient
+from . import provider_errors
 from .asc_coach import CoachContext, answer as asc_answer, suggested_questions
 from .github_sync import GitHubSyncError, sync_workspace_to_github
 from .models import (
@@ -920,6 +921,13 @@ async def asc_coach(req: ASCCoachRequest, request: Request):
             question=req.question,
             context=context,
             history=history,
+        )
+    except provider_errors.ProviderError as exc:
+        # Our own wording, never the provider's raw text, so it is safe to
+        # return. The app shows it as-is ("out of credits — add them…").
+        return JSONResponse(
+            status_code=provider_errors.HTTP_STATUS.get(exc.code, 502),
+            content={"detail": exc.message, **exc.to_payload()},
         )
     except Exception as exc:  # noqa: BLE001
         # The coach is an assist, never a gate. A provider outage must

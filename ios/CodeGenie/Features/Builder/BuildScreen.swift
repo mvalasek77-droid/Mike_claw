@@ -21,6 +21,11 @@ struct BuildScreen: View {
     @State private var attachID: String?
     /// Which agents have started and finished, from the server's events.
     @State private var agents = AgentProgress()
+    /// Set when the person's AI provider refused the build (out of
+    /// credits, bad key…), so the failure screen can say so and link to
+    /// the fix.
+    @State private var providerProblem: ProviderProblem?
+    @State private var showSettingsSheet = false
 
     @State private var stage: BuildJob.Stage = .planning
     @State private var displayedLog: [LogLine] = []
@@ -144,6 +149,13 @@ struct BuildScreen: View {
             }
             .presentationDragIndicator(.visible)
             .presentationBackground(.ultraThinMaterial)
+        }
+        .sheet(isPresented: $showSettingsSheet) {
+            // Fix a rejected key or pick another model without leaving
+            // the build; the failure screen's Try again picks it up.
+            SettingsView()
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.ultraThinMaterial)
         }
         .sheet(isPresented: $showAppleDevSetup) {
             AppleDevWalkthroughView()
@@ -453,18 +465,34 @@ struct BuildScreen: View {
             GlassSurface(tier: .deep) {
                 ScrollView {
                     VStack(spacing: 14) {
-                        Image(systemName: "xmark.octagon.fill")
+                        Image(systemName: providerProblem?.fix == .openBilling ? "creditcard.trianglebadge.exclamationmark" : "xmark.octagon.fill")
                             .font(.system(size: 56, weight: .bold))
-                            .foregroundStyle(LiquidGlass.error.opacity(0.85))
+                            .foregroundStyle((providerProblem == nil ? LiquidGlass.error : LiquidGlass.warning).opacity(0.85))
                             .accessibilityHidden(true)
-                        Text("Build failed")
+                        Text(providerProblem?.title ?? "Build failed")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(LiquidGlass.primaryText)
+                            .multilineTextAlignment(.center)
                         Text(startFailure ?? "Something tripped during the build. The transcript below has the last few lines — usually that's enough to spot what went wrong.")
                             .font(.system(size: 13, weight: .regular, design: .rounded))
                             .foregroundStyle(LiquidGlass.primaryText.opacity(0.8))
                             .multilineTextAlignment(.center)
-                        recentLogTail
+                        if let problem = providerProblem {
+                            if let title = problem.fixButtonTitle {
+                                PrimaryButton(title: title,
+                                              systemImage: problem.fix == .openBilling ? "arrow.up.right.square" : "gearshape.fill",
+                                              style: .filled) {
+                                    Haptics.selection()
+                                    if let url = problem.fixURL { openURL(url) } else { showSettingsSheet = true }
+                                }
+                            }
+                            Text(problem.chargeNote)
+                                .font(.system(size: 12, weight: .regular, design: .rounded))
+                                .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
+                                .multilineTextAlignment(.center)
+                        } else {
+                            recentLogTail
+                        }
                         PrimaryButton(title: "Try again", systemImage: "arrow.clockwise", style: .filled) {
                             Task { await runBuild() }
                         }
@@ -797,6 +825,7 @@ struct BuildScreen: View {
         builderTask?.cancel()
         startedAt = .now
         startFailure = nil
+        providerProblem = nil
         if stage == .failed {
             // "Try again" means start over. Re-attaching to the job that
             // just failed (or that the server has forgotten) would only
@@ -881,8 +910,18 @@ struct BuildScreen: View {
                         if let mapped {
                             // The server now says why a build stopped; show
                             // that instead of the generic "something tripped".
-                            if mapped == .failed, let why = event.payload["error"] as? String, !why.isEmpty {
-                                startFailure = "The build stopped on the server: \(why)"
+                            if mapped == .failed {
+                                let why = event.payload["error"] as? String
+                                // A provider refusal (no credits, bad key…)
+                                // gets its own title and a button to fix it.
+                                providerProblem = ProviderProblem(
+                                    code: event.payload["error_code"] as? String,
+                                    provider: event.payload["provider"] as? String,
+                                    message: why
+                                )
+                                if let why, !why.isEmpty {
+                                    startFailure = providerProblem != nil ? why : "The build stopped on the server: \(why)"
+                                }
                             }
                             let changed = mapped != stage
                             Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = mapped }

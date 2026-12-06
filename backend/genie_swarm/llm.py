@@ -14,6 +14,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import provider_errors
 from .models import Message, ToolCall
 
 
@@ -95,7 +96,7 @@ class AnthropicClient(LLMClient):
 
     async def complete(self, **kwargs) -> LLMResponse:
         try:
-            from anthropic import AsyncAnthropic  # type: ignore[import-not-found]
+            from anthropic import APIStatusError, AsyncAnthropic  # type: ignore[import-not-found]
         except ImportError as e:  # pragma: no cover
             raise RuntimeError("install `anthropic` to use AnthropicClient") from e
 
@@ -116,12 +117,17 @@ class AnthropicClient(LLMClient):
         if kwargs.get("effort"):
             request["output_config"] = {"effort": kwargs["effort"]}
 
-        if model in _SERVER_FALLBACK_MODELS:
-            ans = await client.beta.messages.create(
-                betas=[_FALLBACK_BETA], fallbacks="default", **request
-            )
-        else:
-            ans = await client.messages.create(**request)
+        try:
+            if model in _SERVER_FALLBACK_MODELS:
+                ans = await client.beta.messages.create(
+                    betas=[_FALLBACK_BETA], fallbacks="default", **request
+                )
+            else:
+                ans = await client.messages.create(**request)
+        except APIStatusError as exc:
+            # The SDK has already retried what retrying can fix. What's
+            # left (no credits, bad key, spend cap…) the user must act on.
+            raise provider_errors.from_exception(exc, provider_errors.ANTHROPIC) from exc
 
         text_parts: list[str] = []
         calls: list[ToolCall] = []
@@ -193,7 +199,7 @@ class OpenAIClient(LLMClient):
 
     async def complete(self, **kwargs) -> LLMResponse:
         try:
-            from openai import AsyncOpenAI  # type: ignore[import-not-found]
+            from openai import APIStatusError, AsyncOpenAI  # type: ignore[import-not-found]
         except ImportError as e:  # pragma: no cover
             raise RuntimeError("install `openai` to use OpenAIClient") from e
 
@@ -206,13 +212,16 @@ class OpenAIClient(LLMClient):
         tools = [t if t.get("type") == "function" else {"type": "function", "function": t}
                  for t in kwargs["tools"]]
 
-        ans = await client.chat.completions.create(
-            model=kwargs["model"],
-            messages=msgs,
-            tools=tools or None,
-            max_completion_tokens=kwargs.get("max_tokens", 16000),
-            temperature=kwargs.get("temperature", 0.2),
-        )
+        try:
+            ans = await client.chat.completions.create(
+                model=kwargs["model"],
+                messages=msgs,
+                tools=tools or None,
+                max_completion_tokens=kwargs.get("max_tokens", 16000),
+                temperature=kwargs.get("temperature", 0.2),
+            )
+        except APIStatusError as exc:
+            raise provider_errors.from_exception(exc, provider_errors.OPENAI) from exc
         choice = ans.choices[0]
         calls: list[ToolCall] = []
         for tc in choice.message.tool_calls or []:

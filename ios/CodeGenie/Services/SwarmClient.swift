@@ -717,7 +717,7 @@ final class SwarmClient: ObservableObject {
 
             let (data, response) = try await self.session.data(for: req)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                throw SwarmError.http(response: response)
+                throw SwarmError.from(response: response, body: data)
             }
             return (try JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
         }
@@ -746,7 +746,7 @@ final class SwarmClient: ObservableObject {
             }
             let (data, response) = try await self.session.data(for: req)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                throw SwarmError.http(response: response)
+                throw SwarmError.from(response: response, body: data)
             }
             return (try JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
         }
@@ -767,6 +767,10 @@ final class SwarmClient: ObservableObject {
                    (400..<500).contains(http.statusCode) {
                     throw error
                 }
+                // The provider refused (no credits, bad key…). The server
+                // already retried what retrying can fix; asking again now
+                // only makes the person wait longer for the same answer.
+                if case .provider = error { throw error }
                 lastError = error
             } catch {
                 lastError = error
@@ -1175,6 +1179,23 @@ enum SwarmError: Error, LocalizedError, CustomStringConvertible {
     /// The server has no record of this job (404). Jobs live in server
     /// memory, so a restart or redeploy clears them.
     case jobGone
+    /// The person's AI provider refused the request (out of credits,
+    /// spending limit, bad key…), as reported by the server.
+    case provider(ProviderProblem)
+
+    /// The error for a non-2xx response: a provider problem when the
+    /// server's body names one, otherwise the plain HTTP error.
+    static func from(response: URLResponse, body: Data) -> SwarmError {
+        if let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+           let problem = ProviderProblem(
+               code: json["error_code"] as? String,
+               provider: json["provider"] as? String,
+               message: (json["error"] as? String) ?? (json["detail"] as? String)
+           ) {
+            return .provider(problem)
+        }
+        return .http(response: response)
+    }
 
     var statusCode: Int? {
         if case .http(let r) = self { return (r as? HTTPURLResponse)?.statusCode }
@@ -1187,6 +1208,8 @@ enum SwarmError: Error, LocalizedError, CustomStringConvertible {
         switch self {
         case .malformed(let m): return "malformed: \(m)"
         case .unreachable(let m): return m
+        case .provider(let problem):
+            return problem.message.isEmpty ? problem.title : problem.message
         case .jobGone:
             return "This build no longer exists on the server — builds are cleared when the server restarts. Tap “Try again” to start it fresh. Nothing was charged."
         case .http(let r):

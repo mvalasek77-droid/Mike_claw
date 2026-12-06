@@ -223,6 +223,86 @@ struct AgentProgress: Equatable {
     }
 }
 
+/// Why the person's own AI provider refused a build, read from the
+/// server's failure event. Lets the app say "your Anthropic account is out
+/// of credits" with a button that goes where it's fixed, instead of a raw
+/// error string.
+struct ProviderProblem: Equatable {
+    /// Wire codes from the server (`provider_errors.py`). Stable.
+    enum Kind: String {
+        case outOfCredits = "out_of_credits"
+        case spendLimit = "spend_limit_reached"
+        case invalidKey = "invalid_api_key"
+        case noAccess = "no_access"
+        case modelUnavailable = "model_unavailable"
+        case rateLimited = "rate_limited"
+        case overloaded = "provider_overloaded"
+        case other = "provider_error"
+    }
+
+    /// What the person can do about it.
+    enum Fix: Equatable {
+        case openBilling      // add credits / raise the limit on the provider's site
+        case openSettings     // fix the key or pick another model in the app
+        case waitAndRetry     // nothing to change; try again later
+    }
+
+    let kind: Kind
+    let provider: AIProvider
+    /// The server's plain-language explanation.
+    let message: String
+
+    /// Nil when the failure wasn't a provider problem (no or unknown code).
+    init?(code: String?, provider: String?, message: String?) {
+        guard let code, let kind = Kind(rawValue: code) else { return nil }
+        self.kind = kind
+        self.provider = provider.flatMap(AIProvider.init(rawValue:)) ?? .anthropic
+        self.message = message ?? ""
+    }
+
+    var title: String {
+        let name = provider.displayName
+        switch kind {
+        case .outOfCredits:     return "Your \(name) account is out of credits"
+        case .spendLimit:       return "You've hit your \(name) spending limit"
+        case .invalidKey:       return "\(name) didn't accept your API key"
+        case .noAccess:         return "Your \(name) key isn't allowed to do this"
+        case .modelUnavailable: return "That model isn't on your \(name) account"
+        case .rateLimited:      return "\(name) asked us to slow down"
+        case .overloaded:       return "\(name) is busy right now"
+        case .other:            return "\(name) returned an error"
+        }
+    }
+
+    var fix: Fix {
+        switch kind {
+        case .outOfCredits, .spendLimit, .noAccess: return .openBilling
+        case .invalidKey, .modelUnavailable:        return .openSettings
+        case .rateLimited, .overloaded, .other:     return .waitAndRetry
+        }
+    }
+
+    var fixButtonTitle: String? {
+        switch kind {
+        case .outOfCredits:     return "Add credits on \(provider.displayName)"
+        case .spendLimit:       return "Raise the limit on \(provider.displayName)"
+        case .noAccess:         return "Open my \(provider.displayName) account"
+        case .invalidKey:       return "Check my key in Settings"
+        case .modelUnavailable: return "Choose another model"
+        case .rateLimited, .overloaded, .other: return nil
+        }
+    }
+
+    var fixURL: URL? { fix == .openBilling ? provider.billingURL : nil }
+
+    /// Spelled out because "build failed" after a payment problem makes
+    /// people worry they were charged for nothing.
+    var chargeNote: String {
+        "The build stopped as soon as \(provider.displayName) refused it, so nothing more was spent. "
+        + "Anything already built is kept — after fixing this, tap “Resume” to continue from the last checkpoint."
+    }
+}
+
 /// Elapsed time as m:ss (or h:mm:ss), for counters that must be honest.
 enum ElapsedText {
     static func format(_ seconds: TimeInterval) -> String {
