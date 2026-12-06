@@ -33,8 +33,9 @@ from .llm import LLMClient
 from .memory import Memory
 from .models import BuildJob, JobState
 from .provider_errors import ProviderError
+from .xcode_project import LAYOUT_NOTE
 from .runtime import ConversationRuntime, RuntimeConfig
-from .session import Session
+from .session import Session, is_internal
 from .streaming import EventBus
 from .tools import ToolRegistry
 from .tools.base import default_registry
@@ -217,6 +218,7 @@ class SwarmOrchestrator:
 
             await self._run_agent(INTEGRATOR, session, events,
                                    prompt=self._integrator_prompt(job))
+            await self._ensure_xcode_project(session, events)
             await self._pin_bundle_id(session, events)
             await self._ensure_privacy_manifest(session, events)
             await self._checkpoint(session, events, "after-integrator")
@@ -243,7 +245,7 @@ class SwarmOrchestrator:
             workspace_rel = str(session.workspace)
             file_count = sum(
                 1 for p in session.workspace.rglob("*")
-                if p.is_file() and ".git" not in p.parts and ".codegenie" not in p.parts
+                if p.is_file() and not is_internal(p.relative_to(session.workspace))
             )
             session.job.workspace = workspace_rel
             session.job.summary = (
@@ -369,6 +371,9 @@ class SwarmOrchestrator:
                 text=briefing,
             )
         full_system = (briefing + "\n\n" + blueprint.system_prompt) if briefing else blueprint.system_prompt
+        # Every agent follows one folder layout, so the server can write
+        # the Xcode project from it (xcode_project.py).
+        full_system += "\n\n" + LAYOUT_NOTE
         if not self.has_apple_toolchain:
             # Last, so it overrides any "run xcodebuild until green" in the
             # role prompt above.
@@ -636,6 +641,7 @@ class SwarmOrchestrator:
             if "after-integrator" not in done:
                 await self._run_agent(INTEGRATOR, session, events,
                                        prompt=self._integrator_prompt(job))
+                await self._ensure_xcode_project(session, events)
                 await self._pin_bundle_id(session, events)
                 await self._ensure_privacy_manifest(session, events)
                 await self._checkpoint(session, events, "after-integrator")
@@ -657,7 +663,7 @@ class SwarmOrchestrator:
             workspace_rel = str(session.workspace)
             file_count = sum(
                 1 for p in session.workspace.rglob("*")
-                if p.is_file() and ".git" not in p.parts and ".codegenie" not in p.parts
+                if p.is_file() and not is_internal(p.relative_to(session.workspace))
             )
             session.job.workspace = workspace_rel
             session.job.summary = (
@@ -826,6 +832,30 @@ class SwarmOrchestrator:
             await watch(poller_cfg, events)
         except Exception as exc:  # noqa: BLE001
             await events.emit("testflight.status", state="POLL_ERROR", detail=str(exc))
+
+    async def _ensure_xcode_project(self, session: Session, events) -> None:
+        """Write the Xcode project the person opens on their Mac.
+
+        Agents write source only; without this a finished build had no
+        project file at all, so step 2 of the guide ("Open it in Xcode")
+        was impossible. See xcode_project.py.
+        """
+        import re
+
+        from .xcode_project import ensure_xcode_project
+
+        workspace = session.sandbox.policy.workspace
+        # The app always sends one; this mirrors its own fallback
+        # (AppBundleID.make) for builds started some other way.
+        slug = re.sub(r"[^a-z0-9]", "", session.job.spec.title.lower()) or "app"
+        bundle_id = (session.job.spec.bundle_id or "").strip() or f"com.codegenie.{slug}"
+        project = ensure_xcode_project(workspace, bundle_id)
+        if project is None:
+            return
+        await events.emit("log", agent="Integrator",
+                          line=f"Wrote {project.name} — open it on your Mac to build and run the app.")
+        self.memory.note_decision(session.job.id, "integration",
+                                  f"Generated {project.name} from the app folders (Xcode 16 format).")
 
     async def _pin_bundle_id(self, session: Session, events) -> None:
         """Force the assembled project onto the bundle ID the phone will

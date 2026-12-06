@@ -1,0 +1,48 @@
+# End-to-end walkthrough: build a tip-calculator app
+
+Runs the **real server** and drives it with the **same requests the iPhone
+app sends**, step by step, for a tip-calculator app. A stand-in for the AI
+provider (`tip_llm.py`) writes a real app (logic, screen, app entry, unit
+and UI tests), so no Anthropic credit is needed. It does not ship: the
+Dockerfile copies only `genie_swarm/`.
+
+```bash
+cd backend
+python -m venv .venv && . .venv/bin/activate
+pip install -r genie_swarm/requirements.txt "uvicorn[standard]"
+python -I e2e/serve.py "$PWD" 8096 &        # real server + stand-in AI
+python e2e/phone.py 8096 /tmp/tipper-e2e     # the "phone"
+kill %1
+```
+
+It checks, over real HTTP and through the middleware:
+
+1. server reachable · 2. start a build · 3. live agent progress ·
+4. pause lands, no AI calls while paused, keepalives during silence ·
+5. reconnect while paused (told it's paused, progress replayed) ·
+6. continue · 7. connection drop + reconnect mid-build · 8. all 8 agents,
+"succeeded", cost updates · 9. status · 10. file list (app files only) ·
+11. open a file · 12. download .zip — **with an openable Xcode project**,
+icon slot, privacy manifest inside the app, no internal files ·
+13. quality check · 14. release readiness · 15. project memory ·
+16. eight reconnects in a row (the old stream lock-out) · 17. every agent
+told there's no Xcode, no Mac-only tools, Settings' model used ·
+18. out of credit (Anthropic's real error) · 19. coach out of credit / with
+credit · 20. resume after topping up · 21. cancel · 22. stream for a build
+the server no longer has · 23. nothing left running.
+
+## The step only a Mac can do
+
+The download lands in `/tmp/tipper-e2e/export`. On a Mac with Xcode 16+:
+
+```bash
+cd /tmp/tipper-e2e/export
+xcodebuild -project Tipper.xcodeproj -scheme Tipper \
+  -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project Tipper.xcodeproj -scheme Tipper \
+  -destination 'platform=iOS Simulator,name=iPhone 16' test
+```
+
+That proves the server-written project builds and its tests run. Steps that
+need the phone itself (tapping through the UI, the App Store guide) are in
+the app, not here.

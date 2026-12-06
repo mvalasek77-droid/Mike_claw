@@ -25,6 +25,18 @@ class Checkpoint:
     files_snapshot: dict[str, str]
 
 
+def is_internal(rel: Path) -> bool:
+    """True for CodeGenie's own bookkeeping inside a workspace — the
+    checkpoint copies under `.codegenie/`, the session file, and git
+    data — as opposed to the app being built. Checkpoints, the file list
+    and the download all skip these, so they agree on what "the app" is.
+    """
+    parts = rel.parts
+    if not parts:
+        return False
+    return parts[0] in {".codegenie", ".genie-session.json"} or ".git" in parts
+
+
 @dataclass
 class Session:
     job: BuildJob
@@ -169,7 +181,11 @@ class Session:
     def checkpoint(self, label: str) -> Checkpoint:
         snapshot: dict[str, str] = {}
         for p in self.workspace.rglob("*"):
-            if p.is_file() and p.stat().st_size < 256_000 and ".git" not in p.parts:
+            # Never copy earlier checkpoints into this one: they live under
+            # .codegenie/, and including them nested every snapshot inside
+            # the next, roughly doubling storage at each checkpoint.
+            if (p.is_file() and p.stat().st_size < 256_000
+                    and not is_internal(p.relative_to(self.workspace))):
                 try:
                     snapshot[str(p.relative_to(self.workspace))] = p.read_text(
                         encoding="utf-8", errors="replace"

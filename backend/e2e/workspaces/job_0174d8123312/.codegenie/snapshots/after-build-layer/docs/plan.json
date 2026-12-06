@@ -1,0 +1,16 @@
+{
+  "app": "Tipper",
+  "screens": [
+    "ContentView"
+  ],
+  "models": [
+    "TipCalculator"
+  ],
+  "files": [
+    "Tipper/Models/TipCalculator.swift",
+    "Tipper/Views/ContentView.swift",
+    "Tipper/TipperApp.swift",
+    "TipperTests/TipCalculatorTests.swift",
+    "TipperUITests/TipperUITests.swift"
+  ]
+}

@@ -1,0 +1,291 @@
+"""Drive the real server the way the iPhone app does, step by step, for a
+tip-calculator app. Prints PASS/FAIL per step with what it saw."""
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+import httpx2 as httpx
+
+PORT = int(sys.argv[1])
+ROOT = f"http://127.0.0.1:{PORT}"
+API = f"{ROOT}/api/coding/swarm"
+OUT = Path(sys.argv[2])
+results: list[tuple[str, bool, str]] = []
+
+
+def check(step: str, ok: bool, detail: str = "") -> bool:
+    results.append((step, ok, detail))
+    print(f"{'PASS' if ok else 'FAIL'}  {step}" + (f"  — {detail}" if detail else ""), flush=True)
+    return ok
+
+
+class Stream:
+    """One SSE connection, like SwarmClient.consumeStreamOnce."""
+
+    def __init__(self, client: httpx.AsyncClient, job_id: str, name: str):
+        self.client, self.job_id, self.name = client, job_id, name
+        self.events: list[dict] = []
+        self.keepalives = 0
+        self.status: int | None = None
+        self.done = asyncio.Event()
+        self.task: asyncio.Task | None = None
+
+    async def _run(self):
+        async with self.client.stream("GET", f"{API}/{self.job_id}/stream",
+                                      headers={"Accept": "text/event-stream"}, timeout=None) as r:
+            self.status = r.status_code
+            if r.status_code != 200:
+                self.done.set()
+                return
+            async for line in r.aiter_lines():
+                if line.startswith(": keepalive"):
+                    self.keepalives += 1
+                elif line.startswith("data: "):
+                    ev = json.loads(line[6:])
+                    ev["_t"] = time.monotonic()
+                    self.events.append(ev)
+                    if ev["type"] == "done":
+                        break
+        self.done.set()
+
+    def start(self):
+        self.task = asyncio.create_task(self._run())
+        return self
+
+    async def close(self):
+        if self.task and not self.task.done():
+            self.task.cancel()
+            try:
+                await self.task
+            except BaseException:
+                pass
+
+    def of(self, typ: str) -> list[dict]:
+        return [e for e in self.events if e["type"] == typ]
+
+    def states(self) -> list[str]:
+        return [e["payload"].get("state") for e in self.of("job.state")]
+
+    async def wait_for(self, pred, timeout: float) -> bool:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if any(pred(e) for e in self.events):
+                return True
+            if self.done.is_set():
+                return any(pred(e) for e in self.events)
+            await asyncio.sleep(0.05)
+        return False
+
+
+def build_body(title: str, prompt: str) -> dict:
+    # Same shape as SwarmClient.startBuild.
+    return {
+        "spec": {"title": title, "prompt": prompt, "raw_prompt": prompt, "category": "Finance",
+                 "style": "Liquid Glass", "target_ios": "17.0", "bundle_id": "com.e2e.tipper",
+                 "features": ["Bill entry", "Tip presets", "Split between people"]},
+        "parallel": True, "skip_tests": False,
+        "default_model": "claude-sonnet-5-5", "cost_cap_usd": 5.0,
+    }
+
+
+async def main():
+    async with httpx.AsyncClient(timeout=30) as c:
+        # 1. The app's server check.
+        r = await c.get(f"{API}/health")
+        check("1  Server reachable (/health)", r.status_code == 200 and r.json().get("ok"), r.text)
+
+        # 2. Build tab → describe → Build.
+        r = await c.post(f"{API}/build", json=build_body(
+            "Tipper", "A tip calculator: enter the bill, pick a tip, split it between friends."))
+        job = r.json().get("job_id")
+        check("2  Start a build (POST /build)", r.status_code == 200 and bool(job), f"job {job}")
+
+        # 3. Live progress.
+        a = Stream(c, job, "A").start()
+        got = await a.wait_for(lambda e: e["type"] == "agent.finished", 30)
+        names = [e["agent"] for e in a.of("agent.started")]
+        check("3  Live progress: agents start and finish", got,
+              f"first agents: {names[:3]}; states so far {a.states()}")
+
+        # 4. Pause mid-build.
+        r = await c.post(f"{API}/{job}/pause")
+        paused = await a.wait_for(lambda e: e["type"] == "job.state" and e["payload"].get("state") == "paused", 10)
+        calls_at_pause = len((await c.get(f"{ROOT}/_e2e/calls")).json())
+        ka_before = a.keepalives
+        await asyncio.sleep(5)
+        calls_after = len((await c.get(f"{ROOT}/_e2e/calls")).json())
+        check("4a Pause lands (job.state paused)", r.status_code == 200 and paused)
+        check("4b No AI calls while paused", calls_after == calls_at_pause,
+              f"{calls_at_pause} calls at pause, {calls_after} five seconds later")
+        check("4c Keepalives keep the connection alive while quiet", a.keepalives > ka_before,
+              f"{a.keepalives - ka_before} keepalives in 5s of silence")
+
+        # 5. Phone reconnects while paused.
+        b = Stream(c, job, "B").start()
+        await b.wait_for(lambda e: e["type"] == "job.state", 5)
+        first_state = (b.states() or [None])[0]
+        replayed = len(b.of("agent.started"))
+        await b.close()
+        check("5  Reconnect while paused: told it's paused, progress replayed",
+              first_state == "paused" and replayed >= 1,
+              f"first status {first_state!r}, {replayed} agent start(s) replayed")
+
+        # 6. Continue.
+        r = await c.post(f"{API}/{job}/continue")
+        resumed = await a.wait_for(lambda e: e["type"] == "job.state" and e["payload"].get("state") == "resumed", 10)
+        check("6  Continue resumes the build", r.status_code == 200 and resumed)
+
+        # 7. Connection drops mid-build, phone reconnects.
+        await a.wait_for(lambda e: e["type"] == "agent.finished" and "Designer" in (e.get("agent") or ""), 30)
+        finished_before_drop = {e["agent"] for e in a.of("agent.finished")}
+        await a.close()
+        await asyncio.sleep(1.5)
+        cstream = Stream(c, job, "C").start()
+        await cstream.wait_for(lambda e: e["type"] == "job.state", 5)
+        replayed_finished = {e["agent"] for e in cstream.of("agent.finished")}
+        check("7  Drop + reconnect mid-build: finished agents replayed",
+              finished_before_drop <= replayed_finished,
+              f"{len(finished_before_drop)} finished before drop, {len(replayed_finished)} replayed")
+
+        # 8. Build completes.
+        await asyncio.wait_for(cstream.done.wait(), 120)
+        all_done = {e["agent"] for e in cstream.of("agent.finished")}
+        states = cstream.states()
+        check("8a All 8 agents finished", len(all_done) == 8, ", ".join(sorted(all_done)))
+        check("8b Final status 'succeeded' then 'done'", "succeeded" in states and bool(cstream.of("done")),
+              f"statuses seen: {states}")
+        check("8c Cost updates reported", bool(cstream.of("cost.update")),
+              f"last: {cstream.of('cost.update')[-1]['payload'] if cstream.of('cost.update') else None}")
+
+        # 9-11. What was built.
+        r = await c.get(f"{API}/{job}/status")
+        st = r.json()
+        check("9  Status endpoint: succeeded with a summary",
+              st.get("state") == "succeeded" and bool(st.get("summary")), st.get("summary", ""))
+        r = await c.get(f"{API}/{job}/files")
+        files = r.json().get("files", [])
+        want = {"docs/plan.json", "Tipper/Models/TipCalculator.swift", "Tipper/Views/ContentView.swift",
+                "Tipper/TipperApp.swift", "TipperTests/TipCalculatorTests.swift", "TipperUITests/TipperUITests.swift"}
+        check("10 'See what was built': every file listed", want <= set(files),
+              f"{len(files)} files: {[f for f in files if f.endswith('.swift')]}")
+        r = await c.get(f"{API}/{job}/file", params={"path": "Tipper/Models/TipCalculator.swift"})
+        check("11 Open a file", r.status_code == 200 and "struct TipCalculator" in r.text, f"{len(r.text)} chars")
+
+        # 12. Download the project.
+        r = await c.get(f"{API}/{job}/export", timeout=60)
+        ok_zip = r.status_code == 200
+        names_in_zip = []
+        if ok_zip:
+            zf = zipfile.ZipFile(io.BytesIO(r.content))
+            names_in_zip = zf.namelist()
+            (OUT / "export").mkdir(parents=True, exist_ok=True)
+            zf.extractall(OUT / "export")
+        check("12 Download the project (.zip)", ok_zip and any(n.endswith("TipCalculator.swift") for n in names_in_zip),
+              f"{len(r.content)} bytes, {len(names_in_zip)} entries")
+        need = {"Tipper.xcodeproj/project.pbxproj", "Tipper/PrivacyInfo.xcprivacy",
+                "Tipper/Assets.xcassets/AppIcon.appiconset/Contents.json"}
+        internal = [n for n in names_in_zip if n.startswith((".codegenie", ".genie-session"))]
+        check("12b Download opens in Xcode: project, icon slot, privacy manifest inside the app; no internal files",
+              need <= set(names_in_zip) and not internal,
+              f"missing {sorted(need - set(names_in_zip))}; internal {internal[:3]}")
+
+        # 13-14. Quality check and release readiness.
+        r = await c.post(f"{API}/{job}/perfection", json={"probes": 10000}, timeout=60)
+        pj = r.json() if r.status_code == 200 else {}
+        check("13 Quality check runs", r.status_code == 200,
+              f"keys {sorted(pj)[:8]}; score {pj.get('score')}; {len(pj.get('findings', []))} findings")
+        r = await c.post(f"{API}/{job}/release-readiness", json={}, timeout=60)
+        check("14 Release readiness runs", r.status_code == 200, r.text[:160])
+
+        # 15. Memory.
+        r = await c.get(f"{API}/memory/projects", params={"limit": 5})
+        mem = r.json()
+        items = mem.get("projects", mem) if isinstance(mem, dict) else mem
+        hit = [p for p in items if p.get("job_id") == job]
+        check("15 Build recorded in project memory as succeeded", bool(hit) and hit[0].get("succeeded"),
+              json.dumps(hit[0])[:160] if hit else r.text[:160])
+
+        # 16. The stream lock-out bug: many reconnects through the real middleware.
+        codes = []
+        for i in range(8):
+            s = Stream(c, job, f"R{i}").start()
+            await asyncio.wait_for(s.done.wait(), 10)
+            codes.append(s.status)
+        check("16 Eight reconnects in a row all accepted (no lock-out)", all(x == 200 for x in codes), f"{codes}")
+
+        # 17. What each agent was told and given.
+        calls = (await c.get(f"{ROOT}/_e2e/calls")).json()
+        agent_calls = [x for x in calls if x["role"] not in ("Coach", "?")]
+        told = all(x["no_toolchain_note"] for x in agent_calls)
+        mac_tools = {"xcodebuild", "swiftlint", "simctl", "testflight_upload"}
+        leaked = sorted({t for x in agent_calls for t in x["tools"]} & mac_tools)
+        models = sorted({x["model"] for x in agent_calls})
+        missing = sorted({x["role"] for x in agent_calls if not x["no_toolchain_note"]})
+        check("17a Every agent told the server has no Xcode", told,
+              f"{len(agent_calls)} agent calls; missing for: {missing}")
+        check("17b No Mac-only tools handed to agents", not leaked, f"leaked: {leaked}")
+        check("17c Settings' model used for every agent", models == ["claude-sonnet-5-5"], f"{models}")
+
+        # 18. Out of credit.
+        await c.post(f"{ROOT}/_e2e/credit/empty")
+        r = await c.post(f"{API}/build", json=build_body("Tipper Broke", "Same tip app"))
+        broke = r.json()["job_id"]
+        d = Stream(c, broke, "D").start()
+        await asyncio.wait_for(d.done.wait(), 30)
+        failed = [e["payload"] for e in d.of("job.state") if e["payload"].get("state") == "failed"]
+        fp = failed[-1] if failed else {}
+        check("18 Out of credit: failure says so, with code and provider",
+              fp.get("error_code") == "out_of_credits" and fp.get("provider") == "anthropic",
+              f"{fp}")
+
+        # 19. Coach while out of credit, then with credit.
+        coach = {"question": "How do I create my app's record?", "step_number": 5,
+                 "step_title": "Create the app's record at Apple", "app_name": "Tipper"}
+        r = await c.post(f"{API}/asc/coach", json=coach)
+        check("19a Coach while out of credit: 402 with out_of_credits",
+              r.status_code == 402 and r.json().get("error_code") == "out_of_credits", f"{r.status_code} {r.text[:120]}")
+        await c.post(f"{ROOT}/_e2e/credit/ok")
+        r = await c.post(f"{API}/asc/coach", json=coach)
+        check("19b Coach answers once there's credit", r.status_code == 200 and bool(r.json().get("answer")),
+              (r.json().get("answer") or r.text)[:100])
+
+        # 20. Resume the failed build after topping up (failure screen → Resume).
+        r = await c.post(f"{API}/{broke}/resume")
+        e = Stream(c, broke, "E").start()
+        try:
+            await asyncio.wait_for(e.done.wait(), 120)
+        except asyncio.TimeoutError:
+            pass
+        check("20 Resume after topping up finishes the build",
+              r.status_code == 200 and "succeeded" in e.states(),
+              f"resume HTTP {r.status_code} {r.text[:80]}; statuses {e.states()}")
+
+        # 21. Start over (new build) and cancel it.
+        r = await c.post(f"{API}/build", json=build_body("Tipper Cancel", "Same tip app"))
+        cj = r.json()["job_id"]
+        f = Stream(c, cj, "F").start()
+        await f.wait_for(lambda ev: ev["type"] == "agent.started", 15)
+        r = await c.post(f"{API}/{cj}/cancel")
+        await asyncio.wait_for(f.done.wait(), 15)
+        check("21 Cancel a running build", r.status_code == 200 and "cancelled" in f.states(), f"statuses {f.states()}")
+
+        # 22. A build the server doesn't have (old saved build after a restart).
+        r = await c.get(f"{API}/job_doesnotexist/stream")
+        check("22 Stream for a build the server doesn't have → 404 (app: 'no longer exists')",
+              r.status_code == 404, str(r.status_code))
+
+        r = await c.get(f"{API}/health")
+        check("23 Nothing left running", r.json().get("active_jobs") == 0, r.text)
+
+    passed = sum(ok for _, ok, _ in results)
+    print(f"\n{passed}/{len(results)} steps passed")
+    (OUT / "results.json").write_text(json.dumps(results, indent=2))
+
+
+asyncio.run(main())

@@ -43,7 +43,7 @@ from .models import (
 from .orchestrator import ShipConfig, SwarmConfig, SwarmOrchestrator
 from .perfection import run_perfection_matrix
 from .release_readiness import run_release_readiness
-from .session import Session
+from .session import Session, is_internal
 from .streaming import EventBus
 
 
@@ -320,7 +320,7 @@ async def list_files(job_id: str):
     files = sorted(
         str(p.relative_to(ws))
         for p in ws.rglob("*")
-        if p.is_file() and ".git" not in p.parts
+        if p.is_file() and not is_internal(p.relative_to(ws))
     )
     return {"files": files}
 
@@ -686,9 +686,7 @@ async def export_workspace(job_id: str):
                 # Skip our own metadata + anything inside .codegenie
                 # so secrets in Memory don't leak with the export.
                 rel = path.relative_to(workspace)
-                if rel.parts and rel.parts[0] in {".codegenie", ".genie-session.json"}:
-                    continue
-                if ".git" in rel.parts:
+                if is_internal(rel):
                     continue
                 zf.write(path, arcname=str(rel))
         buf.seek(0)

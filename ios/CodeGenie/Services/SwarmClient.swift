@@ -493,7 +493,11 @@ final class SwarmClient: ObservableObject {
                 // retrying the same call cannot fix it.
                 if case .http(let r) = error,
                    let http = r as? HTTPURLResponse,
-                   (400..<500).contains(http.statusCode) {
+                   (400..<500).contains(http.statusCode),
+                   // 429 = too many streams open right now. That clears
+                   // when one closes, so wait and retry like a dropped
+                   // connection instead of failing the build screen.
+                   http.statusCode != 429 {
                     // 404 on a job's stream: the server doesn't know this
                     // job. Builds live only in server memory, so this is
                     // what an old saved build looks like after a restart
