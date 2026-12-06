@@ -217,7 +217,7 @@ struct SettingsView: View {
     private var appleDevBlock: some View {
         navTile(
             title: "Apple Developer",
-            subtitle: creds.hasAppleDevCreds ? "Connected — TestFlight upload enabled" : "Connect to enable signing & TestFlight",
+            subtitle: creds.hasAppleDevCreds ? "Connected — CodeGenie can check your app's TestFlight and review status" : "Connect to see your app's TestFlight and review status here",
             icon: "applelogo",
             tint: creds.hasAppleDevCreds ? LiquidGlass.success : LiquidGlass.accent
         ) { showAppleDev = true }
@@ -231,8 +231,8 @@ struct SettingsView: View {
 
     /// Power-user disclosure. Off by default — first-time users see
     /// a simple Settings surface. Flipping it reveals every advanced
-    /// block (cost cap, per-agent routing, custom agents, Apple
-    /// Developer setup, Pair-your-Mac, Admin).
+    /// block (build server, cost cap, per-agent routing, custom agents,
+    /// Admin).
     private var modeBlock: some View {
         GlassCard(title: "Power user mode", icon: "wand.and.rays", tint: LiquidGlass.accentSecondary) {
             VStack(alignment: .leading, spacing: 8) {
@@ -245,7 +245,7 @@ struct SettingsView: View {
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white)
                         Text(userMode.isPower
-                             ? "Cost cap, per-agent routing, custom agents, Apple Developer setup, Pair Mac, Admin."
+                             ? "Build server, cost cap, per-agent routing, custom agents, Admin."
                              : "Just build apps. The advanced surface is one tap away when you want it.")
                             .font(.system(size: 12, weight: .regular, design: .rounded))
                             .foregroundStyle(.white.opacity(0.7))
@@ -579,19 +579,23 @@ struct SettingsView: View {
         }
     }
 
+    /// Real numbers only: the chosen model's prices, what your builds
+    /// actually cost (from the server's cost events), and the total so far.
     private var estimatorBlock: some View {
         let model = ModelCatalogue.model(id: creds.preferredModelID) ?? ModelCatalogue.fallback
-        let cost = model.estimatedBuildCostUSD()
-        let buildsPer10 = max(1, Int((10.0 / cost).rounded(.down)))
-        return GlassCard(title: "Cost estimator", icon: "dollarsign.circle.fill", tint: LiquidGlass.success) {
+        let summary = BuildCostSummary(pastSpends: JobCostLog.shared.recentSpends(), capUSD: creds.costCapUSD)
+        let total = JobCostLog.shared.totalUSD
+        return GlassCard(title: "What builds cost", icon: "dollarsign.circle.fill", tint: LiquidGlass.success) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(String(format: "$%.3f", cost))
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                    Text(summary.headline)
+                        .font(.system(size: summary.hasHistory ? 32 : 22, weight: .bold, design: .rounded))
                         .foregroundStyle(LiquidGlass.primaryText)
                         .contentTransition(.numericText())
-                    Text("per build").font(.system(size: 13, weight: .regular, design: .rounded))
-                        .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
+                    if summary.hasHistory {
+                        Text("per build").font(.system(size: 13, weight: .regular, design: .rounded))
+                            .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
+                    }
                     Spacer()
                     Text(model.displayName)
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -599,9 +603,19 @@ struct SettingsView: View {
                         .background(.white.opacity(0.08), in: Capsule())
                         .foregroundStyle(LiquidGlass.primaryText)
                 }
-                Text("≈ \(buildsPer10) builds for $10. Based on a typical 120k input + 40k output tokens per app.")
+                Text(summary.basis)
+                    .font(.system(size: 12, weight: .regular, design: .rounded))
+                    .foregroundStyle(LiquidGlass.primaryText.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(BuildCostSummary.ratesLine(for: model) + ".")
                     .font(.system(size: 12, weight: .regular, design: .rounded))
                     .foregroundStyle(LiquidGlass.primaryText.opacity(0.6))
+                    .fixedSize(horizontal: false, vertical: true)
+                if total > 0 {
+                    Text("Spent on builds so far: \(BuildCostSummary.money(total)).")
+                        .font(.system(size: 12, weight: .regular, design: .rounded))
+                        .foregroundStyle(LiquidGlass.primaryText.opacity(0.6))
+                }
             }
         }
     }

@@ -120,7 +120,7 @@ struct GitHubSetupView: View {
                     explainerRow(
                         icon: "checkmark.shield.fill",
                         title: "Optional — your app still ships without it",
-                        body: "CodeGenie can build and submit to TestFlight without GitHub. We recommend it as a backup so a year of work isn't on one Mac."
+                        body: "You can build in CodeGenie and submit from Xcode without GitHub. We recommend it as a backup so a year of work isn't on one Mac."
                     )
                 }
             }

@@ -57,7 +57,7 @@ struct BuildScreen: View {
         var body: String {
             switch self {
             case .pipeline:
-                "Your app is built by a team of eight AI specialists working in order — Architect plans the structure, Coder writes Swift, Designer makes it look good, Integrator wires everything together, then Unit Tester, UI Tester, Reviewer, and Security Auditor sign off. The list shows where they are right now."
+                "Your app is written by a team of eight AI specialists, mostly one after another: Architect plans the structure, Coder writes the Swift, Designer does the screens, Integrator wires it together. Then Unit Tester and UI Tester write tests, and Code Reviewer and Security Auditor read the code for problems. Nothing is compiled or run on CodeGenie's server — that first happens when you open the project in Xcode on your Mac, which is where the tests run too."
             case .bitdrop:
                 "A small built-in puzzle game so you have something to do while the AI works. It's optional and has no effect on your build — it only passes the time."
             case .perfection:
@@ -395,11 +395,18 @@ struct BuildScreen: View {
     private var stageList: some View {
         GlassCard(title: "Pipeline", icon: "list.bullet.rectangle", tint: LiquidGlass.accent) {
             VStack(alignment: .leading, spacing: 8) {
-                jargonTip("Each row is one of the 8 AI agents working on your app — architect, coder, designer, tester. They run in order; the green dot is the current step.") {
+                jargonTip("Each row is one of the 8 AI agents working on your app. A tick means that agent has finished; the spinner shows who's working now.") {
                     jargonHelp = .pipeline
                 }
-                ForEach(BuildJob.Stage.allCases.filter { $0 != .failed && $0 != .shipping }, id: \.self) { s in
-                    PipelineRow(stage: s, current: stage)
+                if useRemote {
+                    ForEach(AgentProgress.standardAgents, id: \.self) { name in
+                        AgentRow(name: name, state: stage.isTerminalSuccess ? .done : agents.state(of: name))
+                    }
+                } else {
+                    // Offline builder used by the UI tests only.
+                    ForEach(BuildJob.Stage.allCases.filter { $0 != .failed && $0 != .shipping }, id: \.self) { s in
+                        PipelineRow(stage: s, current: stage)
+                    }
                 }
             }
         }
@@ -1204,5 +1211,39 @@ private struct PipelineRow: View {
                 ProgressView().tint(LiquidGlass.primaryText).scaleEffect(0.7)
             }
         }
+    }
+}
+
+/// One of the eight agents, with its real status from the server's
+/// agent.started / agent.finished events.
+private struct AgentRow: View {
+    let name: String
+    let state: AgentProgress.AgentState
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(state == .waiting ? Color.white.opacity(0.1) : LiquidGlass.accent.opacity(0.25))
+                    .frame(width: 26, height: 26)
+                switch state {
+                case .done:
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(LiquidGlass.success)
+                case .working:
+                    Circle().stroke(LiquidGlass.accent, lineWidth: 2).frame(width: 14, height: 14)
+                case .waiting:
+                    Circle().fill(.white.opacity(0.4)).frame(width: 6, height: 6)
+                }
+            }
+            Text(name)
+                .font(.system(size: 13, weight: state == .working ? .semibold : .regular, design: .rounded))
+                .foregroundStyle(state == .waiting ? LiquidGlass.primaryText.opacity(0.5) : LiquidGlass.primaryText)
+            Spacer()
+            if state == .working {
+                ProgressView().tint(LiquidGlass.primaryText).scaleEffect(0.7)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(name), \(state == .done ? "finished" : state == .working ? "working" : "waiting")")
     }
 }

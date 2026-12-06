@@ -50,6 +50,15 @@ final class JobCostLog: ObservableObject {
     /// Total across all known jobs — useful for an aggregate display.
     var totalUSD: Double { spends.values.reduce(0) { $0 + $1.usd } }
 
+    /// What recent builds actually cost, most recent first — the honest
+    /// basis for "what will this cost?" instead of an invented estimate.
+    func recentSpends(limit: Int = 10) -> [Double] {
+        spends.values
+            .sorted { $0.updatedAt > $1.updatedAt }
+            .prefix(limit)
+            .map(\.usd)
+    }
+
     func reset() {
         spends.removeAll()
         persist()

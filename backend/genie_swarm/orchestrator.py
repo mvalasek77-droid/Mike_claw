@@ -17,6 +17,7 @@ Inspirations:
 from __future__ import annotations
 
 import asyncio
+import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -63,6 +64,22 @@ def _bootstrap_registry() -> ToolRegistry:
     return default_registry
 
 
+# Tools that only work on a Mac with Xcode. On a host without it they
+# would only ever return "executable not found", so agents don't get them.
+MAC_ONLY_TOOLS = frozenset({"xcodebuild", "swiftlint", "simctl", "testflight_upload"})
+
+NO_TOOLCHAIN_NOTE = (
+    "IMPORTANT — about this build server: it runs Linux. There is no Xcode, "
+    "Swift compiler, iOS Simulator, simctl or swiftlint here, so nothing can "
+    "be compiled, run, tested or linted on it. If anything above tells you to "
+    "run xcodebuild, swift build, simctl or swiftlint, don't — it will fail. "
+    "Instead, check work by reading the code carefully. Write tests the person "
+    "will run in Xcode on their Mac. Never claim that code compiled, that tests "
+    "passed, or that you saw the app run: say what you wrote and what you "
+    "checked by reading."
+)
+
+
 def _failure_payload(exc: BaseException) -> dict:
     """What a failed job.state event says about why it failed.
 
@@ -93,6 +110,11 @@ class SwarmConfig:
     # Unit Tester reports failures. 0 disables retries (the test layer
     # still runs, but failing tests don't loop).
     max_retries: int = 3
+    # Whether this host can compile and run iOS code (Xcode on PATH).
+    # None = detect. The hosted server is Linux: no Xcode, Swift
+    # compiler, simulator or swiftlint, so nothing can be built or run
+    # here — agents are told so instead of looping on missing tools.
+    apple_toolchain: bool | None = None
     # Crash recovery: if an agent throws unexpectedly, restore from
     # the latest checkpoint and retry up to this many times before
     # giving up. Distinct from `max_retries` (which loops on red
@@ -151,6 +173,11 @@ class SwarmOrchestrator:
         self.llm = llm
         self.bus = bus
         self.config = config or SwarmConfig()
+        self.has_apple_toolchain = (
+            self.config.apple_toolchain
+            if self.config.apple_toolchain is not None
+            else shutil.which("xcodebuild") is not None
+        )
         self.tools = _bootstrap_registry()
         self.memory = Memory(self.config.workspace_root)
         # One meter per orchestrator instance. The /build route makes a
@@ -342,6 +369,10 @@ class SwarmOrchestrator:
                 text=briefing,
             )
         full_system = (briefing + "\n\n" + blueprint.system_prompt) if briefing else blueprint.system_prompt
+        if not self.has_apple_toolchain:
+            # Last, so it overrides any "run xcodebuild until green" in the
+            # role prompt above.
+            full_system += "\n\n" + NO_TOOLCHAIN_NOTE
         # Per-agent model override beats blueprint default.
         model = self.config.model_overrides.get(
             blueprint.role.value, self.config.default_model or blueprint.model
@@ -350,7 +381,7 @@ class SwarmOrchestrator:
             agent_name=blueprint.title,
             system_prompt=full_system,
             llm=self.llm,
-            tools=blueprint.tools(self.tools),
+            tools=self._tools_for(blueprint),
             sandbox=session.sandbox,
             events=events,
             config=RuntimeConfig(
@@ -475,7 +506,12 @@ class SwarmOrchestrator:
             prompt=self._test_prompt(UNIT_TESTER, session.job),
         )
         attempts = 0
-        while attempts < self.config.max_retries and self._unit_tests_failed(unit_run):
+        # Without Xcode the tests were written, not run, so there is no
+        # red/green result to loop on. Re-running Coder + Integrator on a
+        # guess would spend the person's credits for nothing.
+        while (self.has_apple_toolchain
+               and attempts < self.config.max_retries
+               and self._unit_tests_failed(unit_run)):
             attempts += 1
             await events.emit(
                 "retry.attempt", agent=UNIT_TESTER.title,
@@ -506,6 +542,17 @@ class SwarmOrchestrator:
         else:
             for bp in remaining:
                 await self._run_agent(bp, session, events, prompt=self._test_prompt(bp, session.job))
+
+    def _tools_for(self, blueprint: AgentBlueprint) -> ToolRegistry:
+        """The agent's tools, minus Mac-only ones on a host without Xcode."""
+        tools = blueprint.tools(self.tools)
+        if self.has_apple_toolchain:
+            return tools
+        usable = ToolRegistry()
+        for tool in tools.all():
+            if tool.name not in MAC_ONLY_TOOLS:
+                usable.register(tool)
+        return usable
 
     @staticmethod
     def _unit_tests_failed(run) -> bool:
@@ -1002,6 +1049,11 @@ class SwarmOrchestrator:
     def _test_prompt(self, bp: AgentBlueprint, job: BuildJob) -> str:
         s = self._spec_block(job)
         if bp.role == AgentRole.unit_tester:
+            if not self.has_apple_toolchain:
+                return (f"{s}\nWrite XCTest coverage. You cannot run it on this server, "
+                        "so check each test by reading it against the code. End by saying "
+                        "plainly that the tests were written but not run, and that they run "
+                        "in Xcode on the person's Mac (Product > Test).")
             return f"{s}\nWrite XCTest coverage. Run xcodebuild test until green."
         if bp.role == AgentRole.ui_tester:
             return f"{s}\nDrive simctl, capture screenshots, write XCUITests for the golden paths."

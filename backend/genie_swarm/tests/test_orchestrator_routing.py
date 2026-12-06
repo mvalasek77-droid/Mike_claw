@@ -108,6 +108,7 @@ async def test_retry_loop_runs_until_tests_pass(tmp_path: Path, recorded_llm):
     config = SwarmConfig(
         workspace_root=tmp_path / "ws",
         parallel_build=False, parallel_test=False, max_retries=3,
+        apple_toolchain=True,  # the red/green loop only exists where tests can run
     )
     orch = SwarmOrchestrator(llm=recorded_llm, bus=bus, config=config)
 
@@ -172,6 +173,7 @@ async def test_retry_loop_gives_up_after_max_attempts(tmp_path: Path, recorded_l
     config = SwarmConfig(
         workspace_root=tmp_path / "ws",
         parallel_build=False, parallel_test=False, max_retries=3,
+        apple_toolchain=True,  # the red/green loop only exists where tests can run
     )
     orch = SwarmOrchestrator(llm=recorded_llm, bus=bus, config=config)
 
@@ -244,3 +246,44 @@ async def test_default_model_applies_where_no_override_exists(tmp_path: Path, re
     assert by_agent["reviewer"] == "claude-opus-5-5"
     assert by_agent["architect"] == "claude-sonnet-5-5"
     assert by_agent["coder"] == "claude-sonnet-5-5"
+
+
+@pytest.mark.asyncio
+async def test_without_xcode_agents_are_told_and_mac_tools_withheld(tmp_path: Path):
+    """The hosted server is Linux. Agents must not be handed xcodebuild /
+    swiftlint / simctl (they'd only fail) and must be told nothing can be
+    compiled or run there, so they don't claim it was."""
+    from genie_swarm.agents.base import REVIEWER, UI_TESTER
+    from genie_swarm.orchestrator import MAC_ONLY_TOOLS, NO_TOOLCHAIN_NOTE
+
+    bus = EventBus()
+    linux = SwarmOrchestrator(llm=None, bus=bus, config=SwarmConfig(
+        workspace_root=tmp_path / "a", apple_toolchain=False))
+    mac = SwarmOrchestrator(llm=None, bus=bus, config=SwarmConfig(
+        workspace_root=tmp_path / "b", apple_toolchain=True))
+
+    for bp in (UI_TESTER, REVIEWER):
+        linux_names = {t.name for t in linux._tools_for(bp).all()}
+        mac_names = {t.name for t in mac._tools_for(bp).all()}
+        assert not (linux_names & MAC_ONLY_TOOLS), bp.title
+        assert mac_names & MAC_ONLY_TOOLS, f"{bp.title} keeps its Mac tools on a Mac"
+
+    from genie_swarm.agents.base import UNIT_TESTER
+    job = BuildJob(spec=AppSpec(title="T", prompt="p"))
+    assert "Run xcodebuild test until green" not in linux._test_prompt(UNIT_TESTER, job)
+    assert "written but not run" in linux._test_prompt(UNIT_TESTER, job)
+    assert "Never claim that code compiled" in NO_TOOLCHAIN_NOTE
+
+
+def test_app_agent_list_matches_server_titles():
+    """The app's Pipeline card matches agent events by title. If a title
+    changes here and not in the app, that agent's row never lights up."""
+    import json
+    import re
+    from genie_swarm.agents import ALL_AGENTS
+
+    swift = (Path(__file__).resolve().parents[3] / "ios/CodeGenie/Models/Models.swift").read_text(encoding="utf-8")
+    m = re.search(r"static let standardAgents: \[String\] = \[(.*?)\]", swift)
+    assert m, "standardAgents not found in Models.swift"
+    app_titles = json.loads("[" + m.group(1) + "]")
+    assert app_titles == [bp.title for bp in ALL_AGENTS]

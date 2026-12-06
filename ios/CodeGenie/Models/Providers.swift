@@ -76,9 +76,25 @@ struct AIModel: Identifiable, Hashable, Codable {
     var isPremium: Bool { creditsPerBuild > 1 }
 }
 
+extension ModelCatalogue {
+    /// How the price of a set of per-agent model choices compares with
+    /// running every agent on `baseline`, assuming each agent does the
+    /// same amount of work either way. The ratio doesn't depend on how
+    /// many tokens a build really uses, which no one can know up front —
+    /// so unlike a dollar "projection" it's honest. 1.0 = same price.
+    static func relativeCost(of models: [AIModel], comparedWith baseline: AIModel) -> Double {
+        guard !models.isEmpty else { return 1 }
+        let chosen = models.reduce(0.0) { $0 + $1.estimatedBuildCostUSD() }
+        let all = baseline.estimatedBuildCostUSD() * Double(models.count)
+        return all > 0 ? chosen / all : 1
+    }
+}
+
 extension AIModel {
-    /// Estimate cost for one CodeGenie build, given a typical token mix.
-    /// Build telemetry shows ~120k input + 40k output tokens per app.
+    /// Cost of an illustrative token mix (3 parts input to 1 part
+    /// output). Only for comparing models' prices with each other — it
+    /// is NOT a prediction of what a build costs; real builds vary a lot
+    /// and the app shows their actual spend instead.
     func estimatedBuildCostUSD(inputTokens: Int = 120_000, outputTokens: Int = 40_000) -> Double {
         let m = 1_000_000.0
         return (Double(inputTokens) / m) * inputUSDPerMTok

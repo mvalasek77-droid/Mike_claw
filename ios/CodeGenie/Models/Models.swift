@@ -133,8 +133,8 @@ struct BuildJob: Identifiable, Hashable, Codable {
             case .generatingUI: "Drawing your interface in SwiftUI with Liquid Glass."
             case .wiringLogic:  "Connecting models, services, and persistence."
             case .linting:      "Polishing animations, accessibility, and dark mode."
-            case .buildingIPA:  "Turning the code into an app your iPhone can install."
-            case .readyForTest: "Open the preview to try it live."
+            case .buildingIPA:  "Packaging the app. This happens in Xcode on your Mac, not on CodeGenie's server."
+            case .readyForTest: "Written. Next, open it in Xcode on your Mac and run it for the first time."
             case .shipping:     "Ready to send to Apple."
             case .failed:       "We hit a build error — let's diagnose."
             }
@@ -174,6 +174,19 @@ struct BuildJob: Identifiable, Hashable, Codable {
 struct AgentProgress: Equatable {
     /// The standard swarm: four build agents, then four test agents.
     static let standardAgentCount = 8
+
+    /// The server's agent titles, in the order they run. Must match
+    /// `title=` in backend/genie_swarm/agents/base.py exactly — that's
+    /// the name each agent.started / agent.finished event carries.
+    static let standardAgents: [String] = ["🏗️ Architect", "💻 Coder", "🎨 Designer", "🔗 Integrator", "🧪 Unit Tester", "📱 UI Tester", "👁️ Code Reviewer", "🔒 Security Auditor"]
+
+    enum AgentState: Equatable { case waiting, working, done }
+
+    func state(of agent: String) -> AgentState {
+        if finished.contains(agent) { return .done }
+        if running.contains(agent) { return .working }
+        return .waiting
+    }
 
     private(set) var finished: Set<String> = []
     private(set) var running: [String] = []
@@ -300,6 +313,70 @@ struct ProviderProblem: Equatable {
     var chargeNote: String {
         "The build stopped as soon as \(provider.displayName) refused it, so nothing more was spent. "
         + "Anything already built is kept — after fixing this, tap “Resume” to continue from the last checkpoint."
+    }
+}
+
+/// What can honestly be said about a build's cost before it runs.
+///
+/// There is no reliable per-build prediction: a build makes many model
+/// calls and how many depends on the app. So instead of an invented
+/// figure, this offers the model's real prices, what this person's own
+/// past builds actually cost (from the server's cost events), and the
+/// cap that bounds this one.
+struct BuildCostSummary: Equatable {
+    /// Real spends of recent builds, most recent first. Zeros dropped.
+    let pastSpends: [Double]
+    let capUSD: Double?
+
+    init(pastSpends: [Double], capUSD: Double?) {
+        self.pastSpends = pastSpends.filter { $0 > 0 }
+        self.capUSD = capUSD
+    }
+
+    var hasHistory: Bool { !pastSpends.isEmpty }
+
+    /// The middle of what past builds cost — less thrown by one runaway
+    /// or one that stopped early than an average.
+    var typicalUSD: Double? {
+        guard hasHistory else { return nil }
+        let sorted = pastSpends.sorted()
+        let mid = sorted.count / 2
+        return sorted.count.isMultiple(of: 2) ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
+    }
+
+    /// "About $1.20" from real history, or "Billed by usage" without it.
+    var headline: String {
+        guard let typical = typicalUSD else { return "Billed by usage" }
+        return "About \(Self.money(typical))"
+    }
+
+    /// Where the headline comes from, in plain words.
+    var basis: String {
+        guard hasHistory else {
+            return "There's no reliable way to predict a build's cost before it runs — it depends on how much the agents need to do."
+        }
+        let n = pastSpends.count
+        if n == 1 { return "What your last build cost." }
+        let lo = pastSpends.min()!, hi = pastSpends.max()!
+        return "The middle of your last \(n) builds, which ranged from \(Self.money(lo)) to \(Self.money(hi))."
+    }
+
+    var capLine: String {
+        guard let cap = capUSD else {
+            return "No cost cap is set, so nothing stops a build early. You can set one in Settings → Build cost cap."
+        }
+        return "Your cost cap stops a build if it reaches \(Self.money(cap))."
+    }
+
+    static func money(_ usd: Double) -> String { String(format: "$%.2f", usd) }
+
+    /// "$2 per million tokens in, $10 out" — the provider's real prices.
+    static func ratesLine(for model: AIModel) -> String {
+        "\(model.displayName): \(price(model.inputUSDPerMTok)) per million tokens in, \(price(model.outputUSDPerMTok)) out"
+    }
+
+    private static func price(_ v: Double) -> String {
+        v.rounded() == v ? String(format: "$%.0f", v) : String(format: "$%.2f", v)
     }
 }
 

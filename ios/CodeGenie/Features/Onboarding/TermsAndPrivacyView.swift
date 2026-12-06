@@ -69,7 +69,6 @@ struct TermsAndPrivacyView: View {
                 bullet("You own the apps you create with CodeGenie. We don't claim any rights to your code or your business.")
                 bullet("CodeGenie is a tool, not a guarantee. We don't promise Apple will approve every build — App Review is Apple's call.")
                 bullet("Don't use CodeGenie to build apps that violate Apple's App Store Review Guidelines (no harassment, no scraping, no malware, no copycats).")
-                bullet("If you cancel a paid plan, you keep access until the period ends. No refunds for partial months.")
                 bullet("CodeGenie is provided 'as is'. Bugs happen — back up your code with GitHub (we'll help you set that up).")
                 Link(destination: URL(string: "https://codegenie.app/terms")!) {
                     Label("Read the full terms", systemImage: "arrow.up.right.square")
@@ -84,9 +83,9 @@ struct TermsAndPrivacyView: View {
     private var privacyCard: some View {
         GlassCard(title: "Privacy", icon: "lock.shield.fill", tint: LiquidGlass.success) {
             VStack(alignment: .leading, spacing: 8) {
-                bullet("Your API keys, GitHub token, and Apple credentials stay in the iOS Keychain on this device. We never see them.")
-                bullet("Your app descriptions go to the AI provider you chose (Anthropic, OpenAI) so they can generate code. They have their own privacy policies — we don't store the prompts.")
-                bullet("Your app's code and build history are kept on the build server so you can come back to them. Your Apple signing happens in Xcode on your own Mac and never passes through CodeGenie.")
+                bullet("Your keys are stored in this iPhone's Keychain. Your Anthropic or OpenAI key is sent to the build server with each build, over an encrypted connection, used for that build, and not stored there. Your GitHub token is sent the same way only when you back up to GitHub. Your App Store Connect key never leaves this iPhone.")
+                bullet("Your app description is sent to the AI provider you chose (Anthropic or OpenAI) so it can write the code — they have their own privacy policies — and it's kept on the build server with that build.")
+                bullet("Your app's code and build history live on the build server only while it's running: a server restart clears them. Download your project or back it up to GitHub to keep it. Apple signing happens in Xcode on your own Mac and never passes through CodeGenie.")
                 bullet("Telemetry (build success rate, average time) is on-device only — toggleable in Settings → Build telemetry.")
                 bullet("We don't sell data. We don't track you across apps. There are no third-party analytics SDKs.")
                 Link(destination: URL(string: "https://codegenie.app/privacy")!) {
@@ -102,8 +101,8 @@ struct TermsAndPrivacyView: View {
     private var costsCard: some View {
         GlassCard(title: "Costs you should know about", icon: "dollarsign.circle.fill", tint: LiquidGlass.warning) {
             VStack(alignment: .leading, spacing: 8) {
-                bullet("**AI usage**: you add your own Anthropic or OpenAI API key and pay them directly for what each build uses — typically well under a dollar with the default model. CodeGenie shows an estimate before every build.")
-                bullet("**Apple Developer Program**: $99 USD per year. Required only if you want to ship your app to the App Store or TestFlight. Optional for previewing on your own iPhone.")
+                bullet("**AI usage**: you add your own Anthropic or OpenAI API key and pay them directly for what each build uses. A build makes many AI calls, so it can cost several dollars, and the amount varies by app and model. CodeGenie shows each build's actual spend and what your past builds cost.")
+                bullet("**Apple Developer Program**: $99 USD per year. Needed for TestFlight and the App Store. Not needed to run the app on your own iPhone from Xcode — a free Apple ID works, for 7 days at a time.")
                 bullet("**The App Store itself**: free to publish to. Apple takes a 15-30% cut only if you charge users for the app or sell in-app purchases.")
                 bullet("**GitHub**: free. We'll walk you through signup if you don't already have an account.")
                 bullet("You can set a hard spending cap in Settings → Build cost cap. We default it to $5 to protect you from runaway bills.")

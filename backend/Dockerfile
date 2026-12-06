@@ -17,6 +17,13 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# git: "Back up to GitHub" commits and pushes the workspace with the git
+# CLI. The slim base image has no git, so without this every backup
+# failed on the hosted server.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first so this layer caches across code changes.
 COPY genie_swarm/requirements.txt /app/genie_swarm/requirements.txt
 RUN pip install --no-cache-dir -r genie_swarm/requirements.txt "uvicorn[standard]>=0.29"

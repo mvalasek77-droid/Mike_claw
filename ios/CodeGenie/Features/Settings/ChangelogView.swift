@@ -8,34 +8,26 @@ import SwiftUI
 /// (refactors, dependency bumps, test additions) lives in the git log;
 /// this list is reserved for things a user can feel.
 struct ChangelogView: View {
+    /// Only things that work in this version, in words a person can
+    /// check. When a feature changes or goes away, change it here too —
+    /// release notes that describe removed features are worse than none.
     private let entries: [ChangelogEntry] = [
         .init(
-            version: "0.2.0",
-            date: "May 2026",
+            version: "0.1.0",
+            date: "First version",
             highlights: [
-                "Side-by-side build comparison: long-press any project to diff two backend jobs file-by-file with an inline hunk view per file.",
-                "Archived workspace browser: Settings → Admin lists every rotated-out job and re-extracts in a tap.",
-                "FTS5 ranking across both facts and reasoning decisions in Memory — multi-word queries finally rank by relevance.",
-                "TestFlight upload streams progress lines through the transcript and a live header strip.",
-                "Per-job spend pill on every project card.",
-                "Settings → Build cost cap + Snapshot storage cap, both enforced backend-side with clean halt + lift-cap-and-resume.",
-                "Pause / continue any running build between agents.",
-                "Forked jobs are tappable: open the live transcript of a fork without burning new tokens.",
+                "Describe an app in plain words. A team of eight AI agents writes the Xcode project on CodeGenie's server, using your own Anthropic or OpenAI key.",
+                "Live progress while it builds: which agent is working, for how long, and each step it takes.",
+                "Pause and continue a build; restart or resume a failed or interrupted one from the Apps tab.",
+                "A build cost cap, and what each build spent shown on its card.",
+                "Clear messages when your AI account is out of credits or your key is rejected, with a button that goes where it's fixed.",
+                "A quality check that reads the finished project for common App Store rejection causes.",
+                "A step-by-step guide from Xcode on your Mac through TestFlight to App Review, with an AI coach on every step.",
+                "A test plan to work through on your own iPhone before you submit.",
+                "Download the project as a .zip, or back it up to your GitHub.",
+                "Your API keys stay in this iPhone's Keychain. They're sent with each build over an encrypted connection and never stored on CodeGenie's servers.",
             ]
         ),
-        .init(
-            version: "0.1.0",
-            date: "May 2026",
-            highlights: [
-                "First public branch. Liquid Glass theme, 7-step cartoon tutorial, BitDrop game, build screen with live transcript, App Store Connect walkthrough.",
-                "Settings: LLM cost comparison, BYOK API keys, subscription pairing, hosted credits, per-agent model routing.",
-                "Pair-your-Mac flow with Bonjour discovery + QR code scanner.",
-                "Apple Developer onboarding (Team ID + ASC API key or Apple ID + app-specific password) — Keychain-stored.",
-                "Submit-to-App-Store from the build's success screen now actually uploads + polls TestFlight processing status.",
-                "Download workspace as a zip from any green build.",
-                "On-device telemetry (opt-in) tracking success rate, average retries, average time-to-green.",
-            ]
-        )
     ]
 
     var body: some View {

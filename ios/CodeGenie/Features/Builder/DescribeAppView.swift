@@ -36,9 +36,10 @@ struct DescribeAppView: View {
         }
     }
 
-    private var estimatedCost: Double {
-        let model = ModelCatalogue.model(id: creds.preferredModelID) ?? ModelCatalogue.fallback
-        return model.estimatedBuildCostUSD()
+    /// Real prices, what past builds actually cost, and the cap — not an
+    /// invented per-build figure (see BuildCostSummary for why).
+    private var costSummary: BuildCostSummary {
+        BuildCostSummary(pastSpends: JobCostLog.shared.recentSpends(), capUSD: creds.costCapUSD)
     }
 
     private var neededProvider: AIProvider {
@@ -247,12 +248,12 @@ struct DescribeAppView: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(blocked ? LiquidGlass.warning : LiquidGlass.success)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(blocked ? "Can't build yet" : "Estimated cost · \(String(format: "$%.2f", estimatedCost))")
+                    Text(blocked ? "Can't build yet" : "Cost · \(costSummary.headline)")
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(LiquidGlass.primaryText)
                     Text(blocked
                          ? preflight.message
-                         : "with \(model.displayName). Real cost depends on complexity — you can cap it.")
+                         : "\(BuildCostSummary.ratesLine(for: model)). \(costSummary.capLine)")
                         .font(.system(size: 11, weight: .regular, design: .rounded))
                         .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
                 }
@@ -262,9 +263,9 @@ struct DescribeAppView: View {
         }
     }
 
-    /// Pre-build confirmation sheet. Shows estimated cost, the model
-    /// that'll be used, the current cap, and explains in plain English
-    /// what happens next so the user knows what they're agreeing to.
+    /// Pre-build confirmation sheet. Shows what past builds really cost,
+    /// the model's real prices and the current cap, so the person knows
+    /// what they're agreeing to without being shown an invented figure.
     private var costConfirmSheet: some View {
         let model = ModelCatalogue.model(id: creds.preferredModelID) ?? ModelCatalogue.fallback
         let cap = creds.costCapUSD
@@ -277,13 +278,13 @@ struct DescribeAppView: View {
                         .foregroundStyle(LiquidGlass.success)
                         .padding(.top, 12)
                     VStack(spacing: 6) {
-                        Text("This build will cost about")
+                        Text(costSummary.hasHistory ? "Your builds usually cost" : "What this costs")
                             .font(.system(size: 14, weight: .regular, design: .rounded))
                             .foregroundStyle(LiquidGlass.primaryText.opacity(0.75))
-                        Text(String(format: "$%.2f", estimatedCost))
-                            .font(.system(size: 38, weight: .bold, design: .rounded))
+                        Text(costSummary.headline)
+                            .font(.system(size: costSummary.hasHistory ? 38 : 28, weight: .bold, design: .rounded))
                             .foregroundStyle(LiquidGlass.primaryText)
-                        Text("using \(model.displayName). Final cost depends on how complex your app turns out.")
+                        Text("\(costSummary.basis) Your \(model.provider.displayName) account is charged for what this build uses — \(BuildCostSummary.ratesLine(for: model)).")
                             .font(.system(size: 12, weight: .regular, design: .rounded))
                             .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
                             .multilineTextAlignment(.center)

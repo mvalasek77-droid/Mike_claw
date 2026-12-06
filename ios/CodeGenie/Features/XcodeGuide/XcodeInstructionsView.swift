@@ -1,5 +1,12 @@
 import SwiftUI
 
+/// The Mac half of making an app, at a glance.
+///
+/// CodeGenie writes the Xcode project on its server; everything that
+/// compiles, runs, signs or uploads it happens in Xcode on the person's
+/// Mac. This is the short overview — the submission guide walks through
+/// each step screen by screen, with an AI coach — so every line here
+/// must match what that guide actually asks them to do.
 struct XcodeStep: Identifiable, Hashable {
     let id = UUID()
     let number: Int
@@ -7,56 +14,34 @@ struct XcodeStep: Identifiable, Hashable {
     let summary: String
     let detail: String
     let icon: String
-    let timestamp: String  // mirrors the YouTube reference
 }
 
 extension XcodeStep {
     static let all: [XcodeStep] = [
-        .init(number: 1, title: "Setup",
-              summary: "Mac + Xcode installed",
-              detail: "You need a Mac running macOS 14+ and Xcode 16+ from the App Store. Open Xcode once and accept the license (a Terminal prompt will appear). Sign in with your Apple ID under Xcode → Settings → Accounts so signing works.",
-              icon: "macbook",
-              timestamp: "0:35 – 1:08"),
-        .init(number: 2, title: "Project init",
-              summary: "Create a new Xcode project",
-              detail: "Xcode → File → New → Project → iOS → App. Pick SwiftUI + Swift, set a Product Name and Organization Identifier (reverse-DNS like com.you.app). Save the folder somewhere you can find later — CodeGenie uses ~/code by default.",
-              icon: "folder.fill.badge.plus",
-              timestamp: "1:08 – 2:09"),
-        .init(number: 3, title: "Link the AI",
-              summary: "Connect Cursor / Claude / Codex",
-              detail: "Open the project folder in your AI tool of choice. CodeGenie does this for you over a remote build socket — but if you're driving Xcode by hand, drag the project folder onto Cursor and let it index.",
-              icon: "cursorarrow.rays",
-              timestamp: "3:02 – 3:48"),
-        .init(number: 4, title: "Train the AI",
-              summary: "Feed it Apple's HIG + SwiftUI docs",
-              detail: "Paste Apple's Human Interface Guidelines, the SwiftUI cheat-sheet, and the Liquid Glass overview into the AI's context. CodeGenie ships these as a system prompt so every build follows Apple's standards.",
-              icon: "books.vertical.fill",
-              timestamp: "4:00 – 5:24"),
-        .init(number: 5, title: "Build with prompts",
-              summary: "Iteratively refine UI + logic",
-              detail: "Describe the app in plain English, then ask for tweaks. CodeGenie streams diffs you can preview before applying. AI can hallucinate — always read the diff before merging.",
-              icon: "wand.and.stars",
-              timestamp: "5:24 – 8:12"),
-        .init(number: 6, title: "Generate icon",
-              summary: "ChatGPT image model + grid fix",
-              detail: "Use ChatGPT's image tool (replaces the older DALL·E flow) for the 1024×1024 source. CodeGenie auto-generates every required size and removes the alpha channel — a common App Store rejection.",
-              icon: "app.gift.fill",
-              timestamp: "9:00 – 10:34"),
-        .init(number: 7, title: "Run the simulator",
-              summary: "Try the app on virtual iPhone",
-              detail: "Pick an iPhone scheme in Xcode and press ⌘R. The Simulator app opens on your Mac running your app. CodeGenie can open the project in Xcode for you from a finished build.",
-              icon: "display",
-              timestamp: "8:12 – 9:00"),
-        .init(number: 8, title: "Deploy to your iPhone",
-              summary: "Plug in, sign, run",
-              detail: "Connect your iPhone, trust the computer, pick your device as run target. With a free Apple ID the app is signed for 7 days. With the $99/yr Developer Program you get one year + App Store distribution.",
-              icon: "iphone.gen3",
-              timestamp: "11:10 – 12:12"),
-        .init(number: 9, title: "App Store Connect",
-              summary: "Archive → Upload → Submit",
-              detail: "Product → Archive in Xcode, then Distribute App → App Store Connect. CodeGenie's ASC walkthrough opens Safari on your Mac and types the metadata for you, screenshot by screenshot.",
-              icon: "paperplane.fill",
-              timestamp: "12:20 – 12:45")
+        .init(number: 1, title: "Install Xcode",
+              summary: "Free, from the Mac App Store",
+              detail: "You need a Mac. Get Xcode from the Mac App Store — it's free and a large download, so give it a while. Open it once and accept the license; if it offers to install extra components, let it.",
+              icon: "macbook"),
+        .init(number: 2, title: "Get the project onto your Mac",
+              summary: "Download it, or pull it from GitHub",
+              detail: "Your finished build's Xcode project lives on CodeGenie's server. The submission guide's first step shows how to get it to your Mac: download it as a .zip and send it over with AirDrop or Files, or back it up to GitHub and download it there. Double-click the .zip on the Mac to unpack it.",
+              icon: "arrow.down.doc.fill"),
+        .init(number: 3, title: "Open it and sign in",
+              summary: "One account, one checkbox",
+              detail: "Double-click the .xcodeproj file. In Xcode, go to Settings → Accounts and add your Apple ID. Then select the project, open Signing & Capabilities, tick \"Automatically manage signing\", and choose your team.",
+              icon: "person.badge.key.fill"),
+        .init(number: 4, title: "Run it in the Simulator",
+              summary: "The first time anyone sees it run",
+              detail: "Pick an iPhone in the bar at the top of the window and press ⌘R. This is the first time the code is compiled at all, so a few errors are normal — the guide's coach can explain what an error means and what to change.",
+              icon: "display"),
+        .init(number: 5, title: "Run it on your own iPhone",
+              summary: "Plug in, trust, run",
+              detail: "Connect your iPhone with a cable and tap Trust. On the iPhone, turn on Developer Mode (Settings → Privacy & Security). Choose your iPhone at the top of Xcode and press ⌘R. With a free Apple ID the app keeps working for 7 days; with the paid Apple Developer Program it's a year.",
+              icon: "iphone.gen3"),
+        .init(number: 6, title: "Upload to Apple",
+              summary: "Archive, then Distribute",
+              detail: "This needs the Apple Developer Program ($99 a year) and an app record in App Store Connect. Choose \"Any iOS Device\" at the top, then Product → Archive, then Distribute App → App Store Connect. From there it goes to TestFlight and, when you're ready, App Review — the guide covers every screen.",
+              icon: "paperplane.fill"),
     ]
 }
 
@@ -95,15 +80,16 @@ struct XcodeInstructionsView: View {
             }
             .padding(.top, 12)
             .padding(.trailing, 16)
+            .accessibilityLabel("Close")
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Xcode in your pocket")
+            Text("Xcode, step by step")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(LiquidGlass.primaryText)
-            Text("Every step the YouTube tutorial covers — annotated, automated where we can, manual where you want control.")
+            Text("What you'll do on your Mac to turn CodeGenie's project into an app on your iPhone. The submission guide walks through each step in detail, with an AI coach.")
                 .font(.system(size: 15, weight: .regular, design: .rounded))
                 .foregroundStyle(LiquidGlass.primaryText.opacity(0.75))
         }
@@ -116,7 +102,7 @@ struct XcodeInstructionsView: View {
                 Image(systemName: "exclamationmark.bubble.fill")
                     .font(.system(size: 18))
                     .foregroundStyle(LiquidGlass.warning)
-                Text("AI can make mistakes. CodeGenie shows you the diff before applying anything, runs SwiftLint + SwiftFormat, and re-builds in the simulator before you ship.")
+                Text("AI wrote this code and nothing has compiled it yet. The first time it runs is in Xcode on your Mac, so expect to fix a few things there — the guide's coach can help you read any error.")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(LiquidGlass.primaryText.opacity(0.85))
                     .lineSpacing(2)
@@ -126,14 +112,14 @@ struct XcodeInstructionsView: View {
     }
 
     private var cheatSheet: some View {
-        GlassCard(title: "Pocket cheat-sheet", icon: "command", tint: LiquidGlass.accent) {
+        GlassCard(title: "Xcode shortcuts", icon: "command", tint: LiquidGlass.accent) {
             VStack(alignment: .leading, spacing: 6) {
-                cheat("⌘R", "Run on simulator / device")
-                cheat("⌘B", "Build (no run)")
+                cheat("⌘R", "Run on the Simulator or your iPhone")
+                cheat("⌘B", "Build without running")
+                cheat("⌘U", "Run the tests")
                 cheat("⌘.", "Stop the running app")
                 cheat("⌘⇧K", "Clean build folder")
-                cheat("⌘⌥⇧K", "Hard clean + DerivedData")
-                cheat("⌘⇧Y", "Toggle debug area")
+                cheat("⌘⇧Y", "Show or hide the debug area")
             }
         }
     }
@@ -151,6 +137,7 @@ struct XcodeInstructionsView: View {
                 .foregroundStyle(LiquidGlass.primaryText.opacity(0.8))
             Spacer()
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -184,6 +171,7 @@ private struct StepCard: View {
                         Image(systemName: step.icon)
                             .font(.system(size: 22))
                             .foregroundStyle(LiquidGlass.primaryText.opacity(0.7))
+                            .accessibilityHidden(true)
                     }
 
                     if isExpanded {
@@ -193,20 +181,13 @@ private struct StepCard: View {
                             .foregroundStyle(LiquidGlass.primaryText.opacity(0.85))
                             .lineSpacing(3)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        HStack(spacing: 10) {
-                            Label(step.timestamp, systemImage: "play.rectangle.fill")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundStyle(LiquidGlass.primaryText.opacity(0.7))
-                                .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(.white.opacity(0.06), in: Capsule())
-                            Spacer()
-                        }
                     }
                 }
                 .padding(16)
             }
         }
         .buttonStyle(.plain)
+        .accessibilityHint(isExpanded ? "Collapses this step" : "Shows the details for this step")
     }
 }
 

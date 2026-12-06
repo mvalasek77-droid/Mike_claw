@@ -60,22 +60,32 @@ struct AgentRoutingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// How these choices compare in price with the default model on every
+    /// agent. A ratio, because a dollar "projection" would need a token
+    /// count no one knows before the build runs.
     private var costEstimate: some View {
-        let total = agents.reduce(0.0) { sum, agent in
-            let id = creds.agentModels[agent.role] ?? creds.preferredModelID
-            let model = ModelCatalogue.model(id: id) ?? ModelCatalogue.fallback
-            return sum + model.estimatedBuildCostUSD(inputTokens: 30_000, outputTokens: 10_000)
+        let baseline = ModelCatalogue.model(id: creds.preferredModelID) ?? ModelCatalogue.fallback
+        let chosen = agents.map { agent in
+            ModelCatalogue.model(id: creds.agentModels[agent.role] ?? creds.preferredModelID) ?? ModelCatalogue.fallback
         }
-        return GlassCard(title: "Projected cost per build", icon: "dollarsign.circle.fill", tint: LiquidGlass.success) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(String(format: "$%.3f", total))
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(LiquidGlass.primaryText)
-                    .contentTransition(.numericText())
-                Text("for all 8 agents combined")
-                    .font(.system(size: 13, weight: .regular, design: .rounded))
-                    .foregroundStyle(LiquidGlass.primaryText.opacity(0.7))
-                Spacer()
+        let ratio = ModelCatalogue.relativeCost(of: chosen, comparedWith: baseline)
+        let headline = abs(ratio - 1) < 0.005 ? "Same price" : String(format: "%.1f×", ratio)
+        return GlassCard(title: "Price compared with the default", icon: "dollarsign.circle.fill", tint: LiquidGlass.success) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(headline)
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .foregroundStyle(LiquidGlass.primaryText)
+                        .contentTransition(.numericText())
+                    Text(abs(ratio - 1) < 0.005 ? "as \(baseline.displayName) on every agent" : "the cost of \(baseline.displayName) on every agent")
+                        .font(.system(size: 13, weight: .regular, design: .rounded))
+                        .foregroundStyle(LiquidGlass.primaryText.opacity(0.7))
+                    Spacer()
+                }
+                Text("For the same amount of work. What a build really costs depends on the app — each one's actual spend shows on its card in the Apps tab.")
+                    .font(.system(size: 12, weight: .regular, design: .rounded))
+                    .foregroundStyle(LiquidGlass.primaryText.opacity(0.6))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

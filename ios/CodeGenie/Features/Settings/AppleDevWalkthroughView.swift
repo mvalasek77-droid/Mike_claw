@@ -2,14 +2,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Four-step, hand-holding walkthrough for users who have never set up
-/// an Apple Developer account. The existing `AppleDevSetupView` is the
-/// power-user form (one screen, all fields). This wraps that form in
-/// plain-English context so a first-timer understands what they're
-/// signing up for, why they need both an Apple Developer account AND an
-/// App Store Connect API key, and exactly what to click.
+/// an Apple Developer account, in plain English: what they're signing
+/// up for, why they need both an Apple Developer account AND an App
+/// Store Connect API key, and exactly what to click.
 ///
-/// On completion, secrets land in the Keychain via the same
-/// `Credentials` setters the power-user form uses — no duplicate state.
+/// On completion, secrets land in the Keychain via the `Credentials`
+/// setters — no duplicate state.
 struct AppleDevWalkthroughView: View {
     @StateObject private var creds = Credentials.shared
     @Environment(\.dismiss) private var dismiss
@@ -91,7 +89,7 @@ struct AppleDevWalkthroughView: View {
         switch step {
         case 0: "What you need to ship to the App Store."
         case 1: "Two Apple websites, one for each job."
-        case 2: "Generate the key CodeGenie will use to upload."
+        case 2: "Generate the key CodeGenie uses to check on your app at Apple."
         default: "Paste it below — it stays in your iOS Keychain."
         }
     }
@@ -127,7 +125,7 @@ struct AppleDevWalkthroughView: View {
                     explainerRow(
                         icon: "clock.fill",
                         title: "Approval takes 24–48 hours",
-                        body: "Apple reviews each new account. While you wait, CodeGenie can keep building and previewing on your phone."
+                        body: "Apple reviews each new account. While you wait, you can keep building apps in CodeGenie and reading through what it made."
                     )
                 }
             }
@@ -226,7 +224,7 @@ struct AppleDevWalkthroughView: View {
     private var keyGenStep: some View {
         VStack(spacing: 14) {
             GlassCard(title: "Why a key?", icon: "key.fill", tint: LiquidGlass.accentSecondary) {
-                Text("So CodeGenie can upload finished builds without prompting you for your Apple ID password every single time. The key is revocable — delete it from ASC any time and uploads stop.")
+                Text("So CodeGenie can ask Apple, from this phone, whether your upload has finished processing and where your app is in review — instead of you refreshing App Store Connect. You still upload from Xcode on your Mac; the key doesn't upload anything. It's revocable: delete it in App Store Connect any time and the status checks stop.")
                     .font(.system(size: 13, weight: .regular, design: .rounded))
                     .foregroundStyle(LiquidGlass.primaryText.opacity(0.85))
             }
@@ -251,7 +249,7 @@ struct AppleDevWalkthroughView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     walkRow(num: 1, body: "Tap **Generate API Key** (or the **+** if you've used it before).")
                     walkRow(num: 2, body: "Name it `CodeGenie`.")
-                    walkRow(num: 3, body: "Set Access to **App Manager**. If signing later fails with a permissions message, make a new key with **Admin** access instead — some accounts need it to create signing certificates.")
+                    walkRow(num: 3, body: "Set Access to **App Manager**. That's enough to read your app's build and review status.")
                     walkRow(num: 4, body: "Tap Generate. The page now shows the **Issuer ID** at the top and your new key in the list.")
                     walkRow(num: 5, body: "Copy the **Key ID** (10 characters, e.g. `ABCDEFGH12`).")
                     walkRow(num: 6, body: "Tap **Download API Key** — you can only download the `.p8` file once. On an iPhone it goes to the Files app, in Downloads.")
@@ -356,7 +354,7 @@ struct AppleDevWalkthroughView: View {
             .opacity(allCredentialsUsable ? 1 : 0.5)
 
             if saved {
-                Label("Stored in this iPhone's Keychain. It goes to your Mac when you upload, and nowhere else.", systemImage: "lock.shield.fill")
+                Label("Stored in this iPhone's Keychain. It's used only to ask Apple about your app's status, straight from this phone — it never goes to CodeGenie's servers.", systemImage: "lock.shield.fill")
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(LiquidGlass.success)
                     .fixedSize(horizontal: false, vertical: true)
