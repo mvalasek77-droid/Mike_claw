@@ -163,6 +163,77 @@ struct BuildJob: Identifiable, Hashable, Codable {
     }
 }
 
+/// Real progress for a server build, read from the agents' own start and
+/// finish events.
+///
+/// The server's coarse `job.state` changes only a few times per build, and
+/// its first step ("planning") is a single agent that can make dozens of
+/// model calls — minutes of work. A bar driven by `job.state` alone sits at
+/// 5% long enough to look frozen while the build is busy. This counts the
+/// agents that have actually finished instead.
+struct AgentProgress: Equatable {
+    /// The standard swarm: four build agents, then four test agents.
+    static let standardAgentCount = 8
+
+    private(set) var finished: Set<String> = []
+    private(set) var running: [String] = []
+    private var startedAt: [String: Date] = [:]
+
+    mutating func agentStarted(_ name: String, at date: Date = .now) {
+        if !running.contains(name) { running.append(name) }
+        // A retry re-announces the same agent; keep its first start time
+        // so the elapsed counter doesn't jump back to zero.
+        if startedAt[name] == nil { startedAt[name] = date }
+    }
+
+    mutating func agentFinished(_ name: String) {
+        running.removeAll { $0 == name }
+        startedAt[name] = nil
+        finished.insert(name)
+    }
+
+    /// 5% before any agent finishes, rising evenly to 95% as the eight
+    /// agents finish. The last 5% belongs to the server saying it's done.
+    /// Extra (custom) agents can't push it past 95%.
+    var fraction: Double {
+        let done = min(finished.count, Self.standardAgentCount)
+        return 0.05 + 0.90 * Double(done) / Double(Self.standardAgentCount)
+    }
+
+    /// When the longest-running current agent started, for an honest
+    /// "working for 1:12" counter. Nil when nothing is running.
+    var currentSince: Date? { running.compactMap { startedAt[$0] }.min() }
+
+    /// "🏗️ Architect is working", or "💻 Coder and 🎨 Designer are working"
+    /// when two run in parallel. Nil before the first agent starts.
+    var statusLine: String? {
+        switch running.count {
+        case 0: return nil
+        case 1: return "\(running[0]) is working"
+        default:
+            let head = running.dropLast().joined(separator: ", ")
+            return "\(head) and \(running.last!) are working"
+        }
+    }
+
+    /// "Agent 3 of 8", counting the one in progress.
+    var countLine: String {
+        let current = min(finished.count + max(running.count, 1), Self.standardAgentCount)
+        return "Agent \(current) of \(Self.standardAgentCount)"
+    }
+}
+
+/// Elapsed time as m:ss (or h:mm:ss), for counters that must be honest.
+enum ElapsedText {
+    static func format(_ seconds: TimeInterval) -> String {
+        let s = max(0, Int(seconds))
+        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        return h > 0
+            ? String(format: "%d:%02d:%02d", h, m, sec)
+            : String(format: "%d:%02d", m, sec)
+    }
+}
+
 struct AppStoreMetadata: Codable, Hashable {
     var name: String
     var subtitle: String

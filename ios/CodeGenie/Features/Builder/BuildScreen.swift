@@ -19,6 +19,8 @@ struct BuildScreen: View {
     /// starts a fresh build instead of re-attaching to one that failed —
     /// or that the server no longer has.
     @State private var attachID: String?
+    /// Which agents have started and finished, from the server's events.
+    @State private var agents = AgentProgress()
 
     @State private var stage: BuildJob.Stage = .planning
     @State private var displayedLog: [LogLine] = []
@@ -299,11 +301,20 @@ struct BuildScreen: View {
     private var progressBlock: some View {
         GlassSurface(tier: .deep) {
             VStack(spacing: 14) {
-                ProgressOrb(progress: stage.progress, label: stage.label, subtitle: stage.humanCopy)
+                TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                    ProgressOrb(progress: displayedProgress, label: stage.label,
+                                subtitle: progressSubtitle(now: context.date))
+                }
                 HStack(spacing: 8) {
-                    StatPill(label: "ETA",   value: etaString,   icon: "timer")
+                    // Real elapsed time. There is no honest ETA: a build's
+                    // length depends on the model and the app, so we don't
+                    // invent one.
+                    TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                        StatPill(label: "Elapsed",
+                                 value: ElapsedText.format(context.date.timeIntervalSince(startedAt)),
+                                 icon: "timer")
+                    }
                     StatPill(label: "Score", value: "\(game.score)", icon: "star.fill")
-                    StatPill(label: "Boost", value: "\(Int(game.buildBoost * 100))%", icon: "bolt.fill")
                     if useRemote {
                         CostBadge(tracker: costs)
                         RetryBadge(tracker: costs)
@@ -792,6 +803,7 @@ struct BuildScreen: View {
             // fail the same way again.
             stage = .planning
             attachID = nil
+            agents = AgentProgress()
         }
         Telemetry.shared.recordBuildStarted()
         if useRemote {
@@ -836,8 +848,20 @@ struct BuildScreen: View {
             }
             swarm.openStream(jobID: id) { event in
                 Task { @MainActor in
-                    // Mirror backend stage into the local UI, append to the
-                    // simulated log so users see continuity.
+                    // The agents' own start/finish events are the real
+                    // progress signal: job.state changes only a few times,
+                    // and "planning" alone is minutes of one agent's work.
+                    if event.type == "agent.started", let name = event.agent {
+                        agents.agentStarted(name)
+                        push(.accent, formattedTime(), "▶ \(name) started")
+                    } else if event.type == "agent.finished", let name = event.agent {
+                        agents.agentFinished(name)
+                        let ms = (event.payload["duration_ms"] as? Int) ?? 0
+                        let tools = (event.payload["tool_calls"] as? Int) ?? 0
+                        push(.ok, formattedTime(),
+                             "✓ \(name) finished in \(ElapsedText.format(Double(ms) / 1000)) · \(tools) step\(tools == 1 ? "" : "s")")
+                    }
+                    // Mirror backend stage into the local UI.
                     if event.type == "job.state",
                        let s = event.payload["state"] as? String {
                         // Only states that represent real forward progress
@@ -855,8 +879,16 @@ struct BuildScreen: View {
                         default:          mapped = nil
                         }
                         if let mapped {
+                            // The server now says why a build stopped; show
+                            // that instead of the generic "something tripped".
+                            if mapped == .failed, let why = event.payload["error"] as? String, !why.isEmpty {
+                                startFailure = "The build stopped on the server: \(why)"
+                            }
                             Motion.run(.spring(response: 0.5, dampingFraction: 0.85)) { stage = mapped }
-                            appendLog(for: mapped)
+                            // Real status only — the canned lines in
+                            // appendLog(for:) belong to the offline test
+                            // builder, not to a real build.
+                            push(mapped == .failed ? .err : .info, formattedTime(), "status: \(s)")
                             if mapped == .readyForTest {
                                 session.clearResumeRecord()
                                 startPerfectionIfNeeded(jobID: id)
@@ -1054,10 +1086,24 @@ struct BuildScreen: View {
         displayedLog.append(LogLine(time: time, text: text, tone: tone))
     }
 
-    private var etaString: String {
-        let remaining = max(0, 1 - stage.progress)
-        let secs = Int(remaining * 18)
-        return secs == 0 ? "done" : "\(secs)s"
+    /// For a real build, the bar follows finished agents, so it moves
+    /// during the long "planning" step instead of sitting at 5%. Terminal
+    /// states keep their own value.
+    private var displayedProgress: Double {
+        guard useRemote, stage != .failed, !stage.isTerminalSuccess else { return stage.progress }
+        return max(stage.progress, agents.fraction)
+    }
+
+    /// Who is working right now and for how long, when we know; otherwise
+    /// the stage's own description.
+    private func progressSubtitle(now: Date) -> String {
+        guard useRemote, stage != .failed, !stage.isTerminalSuccess,
+              let status = agents.statusLine else { return stage.humanCopy }
+        var line = "\(agents.countLine) · \(status)"
+        if let since = agents.currentSince {
+            line += " for \(ElapsedText.format(now.timeIntervalSince(since)))"
+        }
+        return line
     }
 
     private struct LogLine: Identifiable {
