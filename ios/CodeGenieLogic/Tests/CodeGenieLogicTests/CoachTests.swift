@@ -269,6 +269,7 @@ final class SubmissionChecklistTests: XCTestCase {
         let store = Set(SubmissionChecklist.items(forAppStore: true).map(\.id))
         XCTAssertTrue(beta.isStrictSubset(of: store))
         XCTAssertFalse(beta.contains("screenshots_real"))
+        XCTAssertTrue(beta.contains("icon_ready"), "Apple rejects a TestFlight upload with no icon")
     }
 
     func testEveryGroupHasSomethingInTheStoreScope() {

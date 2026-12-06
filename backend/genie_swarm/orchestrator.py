@@ -392,6 +392,7 @@ class SwarmOrchestrator:
             # A pause lands before the agent's next model call, not only
             # once the whole agent has finished.
             before_step=lambda: self._await_unpaused(session.job.id, events, blueprint.title),
+            on_usage=lambda usage: self._record_usage(model, blueprint.title, usage, events),
             config=RuntimeConfig(
                 model=model,
                 max_steps=self.config.runtime.max_steps,
@@ -402,23 +403,31 @@ class SwarmOrchestrator:
         )
         run = await runtime.run(user=prompt, transcript=session.transcript)
         session.transcript = run.transcript
-        # Tally usage against the cost meter. The runtime's usage map
-        # is the same shape as the agent.finished event payload —
-        # `input_tokens` and `output_tokens` keys, both ints.
-        in_tok = int(run.usage.get("input_tokens", 0))
-        out_tok = int(run.usage.get("output_tokens", 0))
-        if in_tok or out_tok:
-            try:
-                self.cost.record(model=model, input_tokens=in_tok, output_tokens=out_tok)
-            except BudgetExceeded as exc:
-                await events.emit(
-                    "cost.cap_hit", agent=blueprint.title,
-                    spent_usd=round(exc.spent, 5),
-                    cap_usd=round(exc.cap, 5),
-                )
-                raise
-            await events.emit("cost.update", agent=blueprint.title, **self.cost.snapshot())
         return run
+
+    async def _record_usage(self, model: str, agent_title: str, usage: dict, events) -> None:
+        """Count one model call's spend, then tell the phone.
+
+        Per call, not per agent: one agent can make dozens of calls, and
+        counting only when it finished meant the cost cap couldn't stop a
+        runaway agent and the app showed $0 spent until it was done."""
+        in_tok = int(usage.get("input_tokens", 0) or 0)
+        out_tok = int(usage.get("output_tokens", 0) or 0)
+        write_tok = int(usage.get("cache_creation_input_tokens", 0) or 0)
+        read_tok = int(usage.get("cache_read_input_tokens", 0) or 0)
+        if not (in_tok or out_tok or write_tok or read_tok):
+            return
+        try:
+            self.cost.record(model=model, input_tokens=in_tok, output_tokens=out_tok,
+                             cache_write_tokens=write_tok, cache_read_tokens=read_tok)
+        except BudgetExceeded as exc:
+            await events.emit(
+                "cost.cap_hit", agent=agent_title,
+                spent_usd=round(exc.spent, 5),
+                cap_usd=round(exc.cap, 5),
+            )
+            raise
+        await events.emit("cost.update", agent=agent_title, **self.cost.snapshot())
 
     async def _checkpoint(self, session: Session, events, label: str) -> None:
         """Wrap `session.checkpoint(label)` with the workspace-size

@@ -431,7 +431,7 @@ extension ASCCoach {
                     .init(text: "In the menu bar choose Xcode, then Settings, then the Accounts tab. Click the + at the bottom left, choose Apple Account, and sign in with the Apple ID that's in the Developer Program."),
                     .init(text: "You should now see a window with a list of files on the left and your app's name at the top. That's your project, open."),
                 ],
-                watchOut: "Double-clicking the folder itself opens nothing useful — it has to be the .xcodeproj file inside it. If Xcode says the project was made with a newer version, update Xcode from the App Store first.",
+                watchOut: "Double-clicking the folder itself opens nothing useful — it has to be the .xcodeproj file inside it. You need Xcode 16 or later: if Xcode says the project was made with a newer version, update Xcode from the App Store first.",
                 timeEstimate: "10 minutes, plus the Xcode download"
             )
 
@@ -491,6 +491,9 @@ extension ASCCoach {
                 plainTitle: "Send your app to Apple",
                 whatThisIs: "An archive is the finished, sealed version of your app — the exact thing people will install. Xcode makes it, signs it with your name, and uploads it to the record you just created. You're not submitting for review yet; this only makes it available for you to install and test.",
                 doThis: [
+                    .init(text: "First, your app icon — Apple rejects an upload without one. You need a PNG exactly 1024 by 1024 pixels, square corners, no transparency. Any image app can make one; step 12 has the rules if Apple complains."),
+                    .init(text: "No icon yet? Keynote is free on every Mac: open it, choose Document, then Slide Size, then Custom Slide Size, and enter 1024 by 1024. Design on that one slide with a filled background, then choose File, Export To, Images, and pick PNG."),
+                    .init(text: "In Xcode's left sidebar, open your app's folder and click Assets, then AppIcon. Drag your PNG onto the empty square. CodeGenie's project already has that slot waiting."),
                     .init(text: "In Xcode, click the device in the bar at the top again. This time choose Any iOS Device (arm64), at the top of the list."),
                     .init(text: "In the menu bar choose Product, then Archive. If Archive is greyed out, a simulator is still selected — repeat the line above."),
                     .init(text: "Wait a few minutes. When it finishes, a window called Organizer opens with your archive selected."),
@@ -498,7 +501,7 @@ extension ASCCoach {
                     .init(text: "Choose App Store Connect, then click Distribute. On older Xcode versions: choose App Store Connect, Next, Upload, then keep clicking Next and finally Upload."),
                     .init(text: "Wait for the green tick and \"Upload successful\" or \"App upload complete\"."),
                 ],
-                watchOut: "\"No suitable application records were found\" means the bundle ID in Xcode doesn't match the record from step 5 — compare them character by character. \"The bundle version must be higher\" means you've uploaded this build number before: in Xcode, under the General tab, raise Build by one and archive again.",
+                watchOut: "\"Missing required icon\" or an icon error means the AppIcon square is empty or the image has transparency — fix it in Assets and archive again. \"No suitable application records were found\" means the bundle ID in Xcode doesn't match the record from step 5 — compare them character by character. \"The bundle version must be higher\" means you've uploaded this build number before: in Xcode, under the General tab, raise Build by one and archive again.",
                 timeEstimate: "10 to 15 minutes, mostly waiting"
             )
 
@@ -582,16 +585,15 @@ extension ASCCoach {
 
         case 12:
             return Walkthrough(
-                plainTitle: "Make your app icon",
-                whatThisIs: "The App Store needs one large, perfectly square icon. Apple's rules on this are strict and automatic — a wrong file is rejected before a human ever sees it.",
+                plainTitle: "Check your app icon",
+                whatThisIs: "Your App Store icon comes from the build you uploaded — you added it in Xcode back in step 6. This step just confirms it looks right on your store page before anyone else sees it.",
                 doThis: [
-                    .init(text: "You need a PNG that is exactly 1024 by 1024 pixels."),
-                    .init(text: "No transparency. Every pixel filled — a transparent background is an instant rejection."),
-                    .init(text: "Don't round the corners yourself. Apple rounds them for you."),
-                    .init(text: "In App Store Connect, open your app's version page and drag the file onto the App Icon slot if one is shown. Otherwise the icon comes from the build you uploaded."),
+                    .init(text: "In App Store Connect, open your app, then the version page under iOS App. The build section shows the icon Apple took from your upload."),
+                    .init(text: "Check it's your icon, square, with nothing transparent showing through. Apple rounds the corners itself."),
+                    .init(text: "Happy with it? Mark this done. Want a different icon? Replace it in Xcode (Assets, then AppIcon), raise Build by one under the General tab, then archive and upload again as in step 6."),
                 ],
-                watchOut: "Icons exported from screenshots or design tools often carry a hidden transparency layer. If Apple rejects it for that, re-export it flattened onto a solid background.",
-                timeEstimate: "10 minutes"
+                watchOut: "Icons exported from screenshots or design tools often carry a hidden transparency layer, which Apple rejects. Re-export it flattened onto a solid background.",
+                timeEstimate: "2 minutes"
             )
 
         case 13:

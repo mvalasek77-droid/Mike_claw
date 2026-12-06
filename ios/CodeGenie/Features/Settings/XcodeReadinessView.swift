@@ -70,7 +70,7 @@ struct XcodeReadinessView: View {
                 explainerRow(
                     icon: "gift.fill",
                     title: "Free",
-                    body: "Xcode is free from the Mac App Store. No subscription, no trial, no account beyond the Apple ID you already use."
+                    body: "Xcode is free from the Mac App Store. You need Xcode 16 or later, which needs a recent macOS. No subscription, no trial, no account beyond the Apple ID you already use."
                 )
             }
         }

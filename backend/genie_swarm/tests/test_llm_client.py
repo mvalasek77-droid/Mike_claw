@@ -133,5 +133,5 @@ async def test_runtime_reports_a_refusal_instead_of_passing_it_off_as_done(
     await asyncio.wait_for(task, timeout=5)
     assert "declined" in run.final_message.content
     assert any(e.type == "error" and "declined" in e.payload["message"] for e in seen)
-    assert recorded_llm.calls[0]["effort"] == "high"
+    assert recorded_llm.calls[0]["effort"] == "medium"
     assert recorded_llm.calls[0]["max_tokens"] >= 16000

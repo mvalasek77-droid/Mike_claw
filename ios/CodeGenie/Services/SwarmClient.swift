@@ -802,6 +802,40 @@ final class SwarmClient: ObservableObject {
     }
 }
 
+/// The finished Xcode project, kept on this iPhone.
+///
+/// The build server keeps workspaces only until it restarts, and every
+/// deploy restarts it. A project that lived only there could vanish
+/// between a paid build and the guide's "send it to your Mac" step,
+/// leaving nothing to download. So the phone takes its own copy the
+/// moment a build succeeds, and the guide sends that copy.
+enum ProjectArchiveStore {
+    private static var folder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("Projects", isDirectory: true)
+    }
+
+    static func url(for jobID: UUID) -> URL {
+        folder.appendingPathComponent("\(jobID.uuidString).zip")
+    }
+
+    static func has(_ jobID: UUID) -> Bool {
+        FileManager.default.fileExists(atPath: url(for: jobID).path)
+    }
+
+    /// Keep a downloaded project as this app's copy, replacing any older one.
+    static func keep(_ downloaded: URL, for jobID: UUID) throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let dest = url(for: jobID)
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.copyItem(at: downloaded, to: dest)
+    }
+
+    static func remove(_ jobID: UUID) {
+        try? FileManager.default.removeItem(at: url(for: jobID))
+    }
+}
+
 // MARK: - Wire types
 
 /// Mirror of the backend's Pydantic `SwarmEvent`. We keep the iOS copy

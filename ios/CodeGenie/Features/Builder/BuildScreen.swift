@@ -944,6 +944,7 @@ struct BuildScreen: View {
                             if mapped == .readyForTest {
                                 session.clearResumeRecord()
                                 startPerfectionIfNeeded(jobID: id)
+                                keepProjectCopy(backendID: id)
                             }
                         }
                     }
@@ -1061,6 +1062,20 @@ struct BuildScreen: View {
         } catch {
             shipBanner = "Snapshot failed: \(error)"
             Haptics.error()
+        }
+    }
+
+    /// Save the finished project on this iPhone straight away, so the
+    /// guide can still send it to the Mac after the server restarts
+    /// (which clears its copy). Quiet: the guide fetches it again if this
+    /// didn't finish.
+    private func keepProjectCopy(backendID: String) {
+        let jobID = initialJob.id
+        Task {
+            guard let downloaded = try? await swarm.downloadExport(jobID: backendID) else { return }
+            if (try? ProjectArchiveStore.keep(downloaded, for: jobID)) != nil {
+                push(.ok, formattedTime(), "✓ project saved on this iPhone")
+            }
         }
     }
 

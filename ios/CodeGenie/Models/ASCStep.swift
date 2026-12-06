@@ -207,8 +207,8 @@ extension ASCStep {
 
         // ---- Part 3: Prepare the store page ----
         .init(number: 12, phase: .appStore,
-              title: "Prepare your 1024×1024 icon",
-              body: "Exactly 1024×1024, PNG, no transparency, no pre-rounded corners. Apple rejects anything else automatically.",
+              title: "Check your app icon",
+              body: "Your icon went in with the upload in step 6. Confirm the store page shows it the way you want before anyone else sees it.",
               action: .prepareAsset("icon-1024.png"), place: .phone),
 
         .init(number: 13, phase: .appStore,

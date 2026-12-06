@@ -370,16 +370,28 @@ struct AppStoreConnectGuideView: View {
     /// Pack the project on the server and bring it to the phone, so
     /// the share sheet has a real file to hand to AirDrop.
     private func prepareProject() async {
-        guard let backendID = session.backendJobIDs[job.id] else {
-            projectError = "This app's files aren't on the build server any more. Build it again from Home, then come back to this step."
-            Haptics.error()
-            return
-        }
         preparingProject = true
         projectError = nil
         defer { preparingProject = false }
+        // The copy saved on this iPhone when the build finished survives a
+        // server restart; the server's copy doesn't.
+        let kept = ProjectArchiveStore.has(job.id) ? ProjectArchiveStore.url(for: job.id) : nil
+        guard kept != nil || session.backendJobIDs[job.id] != nil else {
+            projectError = "This app's project isn't on this iPhone or the build server any more — the server clears builds when it restarts. Build it again from Home, then come back to this step."
+            Haptics.error()
+            return
+        }
         do {
-            let downloaded = try await swarm.downloadExport(jobID: backendID)
+            let downloaded: URL
+            if let kept {
+                let temp = FileManager.default.temporaryDirectory.appendingPathComponent("\(job.id.uuidString).zip")
+                try? FileManager.default.removeItem(at: temp)
+                try FileManager.default.copyItem(at: kept, to: temp)
+                downloaded = temp
+            } else {
+                downloaded = try await swarm.downloadExport(jobID: session.backendJobIDs[job.id]!)
+                try? ProjectArchiveStore.keep(downloaded, for: job.id)
+            }
             // A readable name, since this is what appears on the Mac.
             let name = job.description.title
                 .components(separatedBy: CharacterSet.alphanumerics.inverted)
@@ -1603,7 +1615,7 @@ struct AppStoreConnectGuideView: View {
                         .foregroundStyle(LiquidGlass.primaryText.opacity(0.65))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                markDoneButton(step, title: "I've got this ready")
+                markDoneButton(step, title: asset == "screenshots" ? "I've got this ready" : "The icon looks right")
 
             case .wait(let detail):
                 waitActions(step, detail: detail)

@@ -112,6 +112,11 @@ class AnthropicClient(LLMClient):
         }
         if kwargs.get("tools"):
             request["tools"] = kwargs["tools"]
+        # Automatic prompt caching. Every step of every agent resends the
+        # system prompt and the whole conversation so far; cached, that
+        # repeated prefix is billed at a fraction of the input price
+        # instead of in full on every call.
+        request["cache_control"] = {"type": "ephemeral"}
         # Current Claude models reject sampling parameters and run
         # adaptive thinking by default; effort is the depth control.
         if kwargs.get("effort"):
@@ -145,6 +150,10 @@ class AnthropicClient(LLMClient):
             usage={
                 "input_tokens": getattr(ans.usage, "input_tokens", 0),
                 "output_tokens": getattr(ans.usage, "output_tokens", 0),
+                # Cached input is reported separately from input_tokens and
+                # must be paid for too, or the cost cap under-counts.
+                "cache_creation_input_tokens": getattr(ans.usage, "cache_creation_input_tokens", 0) or 0,
+                "cache_read_input_tokens": getattr(ans.usage, "cache_read_input_tokens", 0) or 0,
             },
             provider_blocks=[b.model_dump(exclude_none=True) for b in ans.content],
         )

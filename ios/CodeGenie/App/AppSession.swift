@@ -148,6 +148,7 @@ final class AppSession: ObservableObject {
     /// Remove a job from the gallery (user swipe-to-delete from Apps tab).
     func deleteJob(_ job: BuildJob) {
         recentJobs.removeAll { $0.id == job.id }
+        ProjectArchiveStore.remove(job.id)
         // Home's "resume your build" prompt must not keep offering an app
         // that's been removed.
         if let backendID = backendJobIDs[job.id], pendingResume?.backendID == backendID {

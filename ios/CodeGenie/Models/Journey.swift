@@ -266,7 +266,7 @@ extension Journey {
             body: "Apple only lets iPhone apps be packaged on a Mac. CodeGenie sends the project to yours and tells you exactly what to click in Xcode — about six buttons — until the real app is on your Home Screen.",
             youDo: "Follow eight short steps, mostly on your Mac.",
             takes: "About an hour the first time",
-            needs: "A Mac, the free Xcode app, and Apple's Developer Program ($99 a year)."
+            needs: "A Mac, the free Xcode app (version 16 or later), Apple's Developer Program ($99 a year), and a square 1024×1024 image for your app icon."
         ),
         TourStop(
             milestone: .test,
@@ -279,7 +279,7 @@ extension Journey {
         TourStop(
             milestone: .store,
             title: "Prepare your App Store page",
-            body: "Icon, screenshots, description, privacy answers. CodeGenie drafts what it can, checks every field against Apple's limits, and shows you where each one goes.",
+            body: "Screenshots, description, privacy answers, and a last look at your icon. CodeGenie drafts what it can, checks every field against Apple's limits, and shows you where each one goes.",
             youDo: "Check the drafts and paste them into Apple's website.",
             takes: "An hour or two",
             needs: "A web page for support and one for your privacy policy. Simple ones are fine."

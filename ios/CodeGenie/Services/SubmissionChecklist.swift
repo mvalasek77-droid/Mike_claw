@@ -108,7 +108,9 @@ enum SubmissionChecklist {
             // never auto-satisfied. It is a human check, and saying so
             // is better than looking like one CodeGenie verifies.
             autoKey: nil,
-            appStoreOnly: true
+            // Needed for TestFlight too: Apple rejects any upload with no
+            // icon, so this can't wait for the App Store checklist.
+            appStoreOnly: false
         ),
         .init(
             id: "screenshots_real",

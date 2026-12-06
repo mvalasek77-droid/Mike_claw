@@ -44,6 +44,10 @@ class BudgetExceeded(Exception):
         self.cap = cap
 
 
+CACHE_WRITE_MULTIPLIER = 1.25
+CACHE_READ_MULTIPLIER = 0.1
+
+
 @dataclass
 class CostMeter:
     cap_usd: float | None = None
@@ -51,15 +55,36 @@ class CostMeter:
 
     input_tokens: int = 0
     output_tokens: int = 0
+    cache_write_tokens: int = 0
+    cache_read_tokens: int = 0
     spend_usd: float = 0.0
 
-    def record(self, *, model: str, input_tokens: int, output_tokens: int) -> None:
-        """Add an agent run's usage. Raises `BudgetExceeded` if the
+    def record(
+        self,
+        *,
+        model: str,
+        input_tokens: int,
+        output_tokens: int,
+        cache_write_tokens: int = 0,
+        cache_read_tokens: int = 0,
+    ) -> None:
+        """Add usage from one model call. Raises `BudgetExceeded` if the
         running total now exceeds the cap — callers should handle that
-        and emit a `cost.cap_hit` event before re-raising or stopping."""
+        and emit a `cost.cap_hit` event before re-raising or stopping.
+
+        Cached input is priced at Anthropic's multipliers: writes 1.25x
+        the input price, reads 0.1x. Current models bill reads lower
+        than that, so the meter errs high — the safe side for a cap."""
         prices = self.prices or DEFAULT_PRICES
         ip, op = prices.get(canonical_model(model), _FALLBACK_PRICE)
-        delta = (input_tokens / 1_000_000.0) * ip + (output_tokens / 1_000_000.0) * op
+        delta = (
+            (input_tokens / 1_000_000.0) * ip
+            + (max(0, cache_write_tokens) / 1_000_000.0) * ip * CACHE_WRITE_MULTIPLIER
+            + (max(0, cache_read_tokens) / 1_000_000.0) * ip * CACHE_READ_MULTIPLIER
+            + (output_tokens / 1_000_000.0) * op
+        )
+        self.cache_write_tokens += max(0, cache_write_tokens)
+        self.cache_read_tokens += max(0, cache_read_tokens)
 
         self.input_tokens += max(0, input_tokens)
         self.output_tokens += max(0, output_tokens)

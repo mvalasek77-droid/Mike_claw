@@ -20,7 +20,7 @@ extension XcodeStep {
     static let all: [XcodeStep] = [
         .init(number: 1, title: "Install Xcode",
               summary: "Free, from the Mac App Store",
-              detail: "You need a Mac. Get Xcode from the Mac App Store — it's free and a large download, so give it a while. Open it once and accept the license; if it offers to install extra components, let it.",
+              detail: "You need a Mac. Get Xcode from the Mac App Store — it's free and a large download, so give it a while. You need Xcode 16 or later; an older one can't open the project. Open it once and accept the license; if it offers to install extra components, let it.",
               icon: "macbook"),
         .init(number: 2, title: "Get the project onto your Mac",
               summary: "Download it, or pull it from GitHub",
@@ -40,7 +40,7 @@ extension XcodeStep {
               icon: "iphone.gen3"),
         .init(number: 6, title: "Upload to Apple",
               summary: "Archive, then Distribute",
-              detail: "This needs the Apple Developer Program ($99 a year) and an app record in App Store Connect. Choose \"Any iOS Device\" at the top, then Product → Archive, then Distribute App → App Store Connect. From there it goes to TestFlight and, when you're ready, App Review — the guide covers every screen.",
+              detail: "This needs the Apple Developer Program ($99 a year) and an app record in App Store Connect. First add your app icon: a 1024×1024 PNG with no transparency, dragged onto Assets → AppIcon — Apple rejects an upload without one. Then choose \"Any iOS Device\" at the top, Product → Archive, then Distribute App → App Store Connect. From there it goes to TestFlight and, when you're ready, App Review — the guide covers every screen.",
               icon: "paperplane.fill"),
     ]
 }

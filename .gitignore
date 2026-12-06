@@ -14,3 +14,6 @@ codegenie-*-check.png
 venv/
 .claude/
 .build/
+
+# End-to-end walkthrough run artifacts
+backend/e2e/workspaces/

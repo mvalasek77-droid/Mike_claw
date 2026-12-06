@@ -32,7 +32,10 @@ class RuntimeConfig:
     # Thinking tokens count against this ceiling, so it has to leave
     # room for reasoning as well as the reply.
     max_tokens: int = 16000
-    effort: str = "high"
+    # Anthropic's recommended starting point for agentic coding and
+    # multi-step tool use on current models. "high" spent far more
+    # thinking tokens (billed as output) on every step of every agent.
+    effort: str = "medium"
 
 
 @dataclass
@@ -59,12 +62,16 @@ class ConversationRuntime:
         events: EventStream,
         config: RuntimeConfig | None = None,
         before_step: Callable[[], Awaitable[None]] | None = None,
+        on_usage: Callable[[dict], Awaitable[None]] | None = None,
     ) -> None:
         self.agent = agent_name
         # Awaited before every model call — where a pause takes effect.
         # One agent can make dozens of calls over many minutes, so pausing
         # only between agents meant a pause could take ten minutes to land.
         self.before_step = before_step
+        # Called with each model call's usage, so spend is counted (and the
+        # cost cap enforced) per call — not once the whole agent is done.
+        self.on_usage = on_usage
         self.system = system_prompt
         self.llm = llm
         self.tools = tools
@@ -85,8 +92,10 @@ class ConversationRuntime:
             if self.before_step is not None:
                 await self.before_step()
             response = await self._call_llm(msgs)
-            usage["input_tokens"]  += response.usage.get("input_tokens", 0)
-            usage["output_tokens"] += response.usage.get("output_tokens", 0)
+            for key, value in response.usage.items():
+                usage[key] = usage.get(key, 0) + (value or 0)
+            if self.on_usage is not None:
+                await self.on_usage(response.usage)
 
             # Append the assistant turn (text + any tool requests).
             assistant_msg = Message(
