@@ -6,6 +6,31 @@
 > submitting, confirm with Mike whether the version should release
 > automatically or manually after approval.
 
+## Latest: Terms of Use link missing (Dec 9, 2026)
+
+Automated rejection: the subscriptions need "a functional link to the Terms
+of Use (EULA) in the app metadata". This is metadata only. The paywall in
+build 7 already links Terms of Service and Privacy Policy (Guideline 3.1.2),
+so **no new build is needed**.
+
+Fix, in App Store Connect:
+1. **Apps → BoxCall → iOS App 1.0 → Description.** Replace it with
+   `appstore/description.txt` (3,960 of 4,000 characters). The new
+   SUBSCRIPTIONS section at the end has Apple's standard EULA link:
+   `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
+2. **Do this for every localization** listed in the version's language
+   menu, not just English (U.S.).
+3. **App Information → Privacy Policy URL:** make sure it's filled in and
+   the page opens.
+4. Leave the **License Agreement** under App Information as Apple's
+   standard one; there's no custom EULA.
+5. **Save**, then resubmit. Check the submission still lists iOS 1.0 (7)
+   and all three subscriptions before clicking Resubmit.
+
+Optional reply: "Added a link to Apple's standard Terms of Use (EULA) to the
+App Description for every localization. The app's paywall also links Terms
+and Privacy Policy. Thank you."
+
 ## The rejection
 
 - **Submission:** BoxCall 1.0 (build 7), reviewed Nov 25, 2026

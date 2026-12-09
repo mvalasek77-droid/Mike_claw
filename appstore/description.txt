@@ -40,4 +40,8 @@ Upcoming releases from the Box Office Mojo and The Numbers release calendars, re
 PRIVACY
 Everything stays on your device: no BoxCall server, no analytics, no ad networks, no tracking. Optional Sign in with Apple sets your trader name.
 
+SUBSCRIPTIONS
+Payment is charged to your Apple Account at confirmation. Subscriptions renew monthly unless cancelled at least 24 hours before the period ends; manage or cancel in your App Store account settings.
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Age 13+.
