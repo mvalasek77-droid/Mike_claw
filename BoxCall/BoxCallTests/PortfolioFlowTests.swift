@@ -249,10 +249,14 @@ final class PortfolioFlowTests: XCTestCase {
     }
 
     @MainActor
+    /// A contract on a film still trading, cheap enough that ten of them fit
+    /// in a fresh 1,000 RC account. The catalog is live, so the first Call
+    /// can be a deep in-the-money strike on a big film that costs 100+ RC.
     private func tradableContract(_ side: ContractSide) throws -> Contract {
         let market = MarketService.shared
         for movie in market.movies where movie.isTradingOpen {
-            if let contract = market.chain(for: movie.id).first(where: { $0.side == side && $0.premium > 0 }) {
+            if let contract = market.chain(for: movie.id)
+                .first(where: { $0.side == side && $0.premium > 0 && $0.premium <= 50 }) {
                 return contract
             }
         }
