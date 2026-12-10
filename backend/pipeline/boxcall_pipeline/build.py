@@ -433,9 +433,11 @@ def collect_released(seed: list[dict], now: dt.datetime) -> list[tuple[str, dt.d
 # An earlier opening this close before a listed date is the same release
 # going wide; further back, the listing is a re-release.
 REISSUE_AFTER_DAYS = 60
-# Re-releases of recent hits open at a small fraction of the original
-# (an IMAX or anniversary run months later: typically $3-10M).
-REISSUE_OPENING_FACTOR = 0.10
+# Re-releases open at a small fraction of a first run: Interstellar's
+# 10th-anniversary IMAX run did $4.4M, and a re-issue only months after
+# opening does less (Spider-Man: Brand New Day's Dec 2026 run didn't
+# register as an opening at all). 4% puts a $65M film near $2.6M.
+REISSUE_OPENING_FACTOR = 0.04
 REISSUE_LABEL = " (Re-release)"
 
 

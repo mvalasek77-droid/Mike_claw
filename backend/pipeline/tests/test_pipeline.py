@@ -764,8 +764,8 @@ class TestAlreadyReleasedFilms:
         odyssey = by_id["sched_the-odyssey"]
         assert odyssey["title"] == "The Odyssey (Re-release)"
         assert odyssey["isRerelease"] is True and odyssey["originalReleaseDate"] == "2026-07-17"
-        assert odyssey["estimatedOpeningMillions"] == 7.0
-        assert by_id["sched_spider-man-brand-new-day"]["estimatedOpeningMillions"] == 7.2
+        assert odyssey["estimatedOpeningMillions"] == 2.8
+        assert by_id["sched_spider-man-brand-new-day"]["estimatedOpeningMillions"] == 2.9
         assert by_id["sched_dune"]["title"] == "Dune: Part Three"
         assert by_id["sched_dune"]["estimatedOpeningMillions"] == 90.0
 
@@ -782,7 +782,7 @@ class TestAlreadyReleasedFilms:
         label_rerelease(movie)
         label_rerelease(movie)  # idempotent
         assert movie["title"] == "Project Hail Mary (Re-release)"
-        assert movie["estimatedOpeningMillions"] == 1.2
+        assert movie["estimatedOpeningMillions"] == 1.0
 
     def test_seed_entries_in_the_past_count_as_released(self, monkeypatch):
         from boxcall_pipeline import build as build_module
