@@ -240,22 +240,31 @@ def build(
             movie["estimatedOpeningMillions"] = schedule.estimate_opening(
                 baseline, views.get(movie["id"]), movie["title"])
 
-    # --- Box office actuals -----------------------------------------
-    previous = load_previous_actuals(previous_actuals_path)
-    # Match against the bundled seed too: it keeps films that already opened.
-    actuals_data = collect_actuals(movies + load_seed(seed_path), now, previous)
-    added = max(len(actuals_data) - len(previous), 0)
-    source_status["boxoffice"] = f"ok ({len(actuals_data)} openings on file, {added} new this run)"
-
+    # --- Earlier openings ---------------------------------------------
     # A film that already opened is either a limited release now going
     # wide (its opening is history: not listed) or, months later, a
     # re-release: listed, labeled, and projected far lower.
+    previous = load_previous_actuals(previous_actuals_path)
     released = collect_released(load_seed(seed_path), now)
     source_status["released"] = f"{len(released)} films released in the past year on file"
-    openings = dict(actuals_data)
-    for index, (title, date) in enumerate(released):
-        openings[f"released:{index}"] = {"title": title, "weekendOf": date.isoformat()}
-    movies, dropped, reissued = apply_earlier_openings(movies, openings)
+    released_openings = {f"released:{i}": {"title": title, "weekendOf": date.isoformat()}
+                         for i, (title, date) in enumerate(released)}
+    movies, dropped, reissued = apply_earlier_openings(movies, {**previous, **released_openings})
+
+    # --- Box office actuals -----------------------------------------
+    # Re-releases are remembered past their date (the calendars drop a film
+    # once it opens) so their weekend can still be matched and settled.
+    rereleases = pending_rereleases(load_previous_rereleases(previous_actuals_path),
+                                    movies, now.date())
+    # Match against the bundled seed too: it keeps films that already opened.
+    actuals_data = collect_actuals(movies + load_seed(seed_path), now, previous,
+                                   rereleases=rereleases)
+    added = max(len(actuals_data) - len(previous), 0)
+    source_status["boxoffice"] = f"ok ({len(actuals_data)} openings on file, {added} new this run)"
+
+    # Openings found this run can reveal more limited releases.
+    movies, dropped_now, _ = apply_earlier_openings(movies, {**actuals_data, **released_openings})
+    dropped += dropped_now
     if dropped:
         source_status["schedule"] += f"; {dropped} already opened (limited), not listed"
     if reissued:
@@ -287,6 +296,8 @@ def build(
             "version": SCHEMA_VERSION,
             "generatedAt": iso(now),
             "actuals": actuals_data,
+            # Re-releases still waiting for their weekend's number.
+            "rereleases": rereleases,
         },
     )
     return manifest
@@ -340,6 +351,7 @@ def collect_actuals(
     previous: dict[str, dict] | None = None,
     *,
     keep_days: int = 180,
+    rereleases: dict[str, dict] | None = None,
 ) -> dict[str, dict]:
     """Every opening weekend seen so far, keyed by catalog id when known.
 
@@ -369,6 +381,27 @@ def collect_actuals(
     published = {(title_key(v.get("title", "")), v.get("weekendOf")) for v in actuals.values()}
 
     for result in results:
+        # A re-release's weekend is usually reported as a later week of the
+        # original run, so it counts whether or not the chart calls it an
+        # opening. It settles under the re-release's own id and title.
+        match = _match_rerelease(result, rereleases or {})
+        if match:
+            release_id, info = match
+            already = any(v.get("isRerelease") and v.get("title") == info["title"]
+                          and v.get("weekendOf") == result.weekend_of for v in actuals.values())
+            if not already:
+                key = release_id if release_id not in actuals else f"{release_id}:{result.weekend_of}"
+                actuals[key] = {
+                    "title": info["title"],
+                    "domesticOpeningMillions": result.gross_millions,
+                    "isOpeningWeekend": True,
+                    "isRerelease": True,
+                    "isEstimate": result.is_estimate,
+                    "weekendOf": result.weekend_of,
+                    "source": result.source,
+                    "reportedAt": iso(now),
+                }
+            continue
         if not result.is_opening_weekend:
             continue
         key_title = title_key(result.title)
@@ -393,6 +426,62 @@ def collect_actuals(
 
     cutoff = (now - dt.timedelta(days=keep_days)).date().isoformat()
     return {k: v for k, v in actuals.items() if (v.get("weekendOf") or "9999") >= cutoff}
+
+
+# Chart notes that aren't part of a film's title: "(Re-release)",
+# "2026 Re-release", "(IMAX)", "[Brand New]".
+_TITLE_NOTES = re.compile(r"\([^)]*\)|\[[^\]]*\]|\b(?:\d{4}\s+)?re-?release\b|\bimax\b",
+                          re.IGNORECASE)
+
+
+def base_title_key(title: str) -> str:
+    """title_key without labels and chart notes, so "The Odyssey (Re-release)"
+    and a chart's "The Odyssey 2026 Re-release" both read "the odyssey"."""
+    return title_key(_TITLE_NOTES.sub(" ", title))
+
+
+def load_previous_rereleases(path: pathlib.Path | None) -> dict[str, dict]:
+    if not path or not path.exists():
+        return {}
+    try:
+        pending = json.loads(path.read_text()).get("rereleases", {})
+        return pending if isinstance(pending, dict) else {}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return {}
+
+
+# Re-releases labeled before the pipeline remembered them past their date.
+# Each drops out on its own `keep_days` after its weekend.
+EARLIER_REISSUES: dict[str, dict] = {
+    "sched_spider-man-brand-new-day": {"title": "Spider-Man: Brand New Day (Re-release)",
+                                       "releaseDate": "2026-12-04"},
+}
+
+
+def pending_rereleases(previous: dict[str, dict], movies: list[dict], today: dt.date,
+                       *, keep_days: int = 10) -> dict[str, dict]:
+    """Re-releases whose weekend may still need a number: every one listed
+    now, plus earlier ones until `keep_days` after their date."""
+    cutoff = (today - dt.timedelta(days=keep_days)).isoformat()
+    out = {k: v for k, v in {**EARLIER_REISSUES, **(previous or {})}.items()
+           if isinstance(v, dict) and v.get("title") and (v.get("releaseDate") or "") >= cutoff}
+    for movie in movies:
+        if movie.get("isRerelease"):
+            out[movie["id"]] = {"title": movie["title"], "releaseDate": movie["releaseDate"][:10]}
+    return out
+
+
+def _match_rerelease(result, rereleases: dict[str, dict]) -> tuple[str, dict] | None:
+    """The pending re-release a chart row reports on: same film, and the
+    row's weekend is the re-release's own."""
+    key = base_title_key(result.title)
+    if not key or not result.weekend_of:
+        return None
+    for release_id, info in rereleases.items():
+        if base_title_key(info.get("title", "")) == key and \
+                _opens_that_weekend({"releaseDate": info.get("releaseDate", "")}, result.weekend_of):
+            return release_id, info
+    return None
 
 
 def _opens_that_weekend(movie: dict, weekend_of: str) -> bool:

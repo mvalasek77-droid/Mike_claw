@@ -807,6 +807,66 @@ class TestAlreadyReleasedFilms:
         assert "isRerelease" not in by_title["The Anniversary"]
 
 
+class TestRereleaseSettlement:
+    """A re-release's weekend is usually charted as a later week of the
+    original run; it still has to settle the re-release's market."""
+    NOW = dt.datetime(2026, 12, 13, 20, tzinfo=dt.timezone.utc)
+    PENDING = {"sched_the-odyssey": {"title": "The Odyssey (Re-release)", "releaseDate": "2026-12-11"}}
+
+    def _collect(self, monkeypatch, results, previous=None, rereleases=None):
+        from boxcall_pipeline import build as build_module
+        monkeypatch.setattr(boxoffice, "fetch_actuals", lambda client, today=None: results)
+        return build_module.collect_actuals([], self.NOW, previous,
+                                            rereleases=self.PENDING if rereleases is None else rereleases)
+
+    def _row(self, title, gross, *, opening=False, weekend="2026-12-11"):
+        return boxoffice.OpeningResult(title, gross, opening, "boxofficemojo", weekend, True)
+
+    def test_a_later_week_of_the_original_run_settles_the_rerelease(self, monkeypatch):
+        actuals = self._collect(monkeypatch, [self._row("The Odyssey", 2.4)])
+        entry = actuals["sched_the-odyssey"]
+        assert entry["title"] == "The Odyssey (Re-release)"
+        assert entry["domesticOpeningMillions"] == 2.4
+        assert entry["isOpeningWeekend"] is True and entry["isRerelease"] is True
+        assert entry["weekendOf"] == "2026-12-11"
+
+    def test_a_chart_row_labeled_as_a_rerelease_also_matches(self, monkeypatch):
+        actuals = self._collect(monkeypatch, [self._row("The Odyssey 2026 Re-release", 2.1, opening=True)])
+        assert actuals["sched_the-odyssey"]["domesticOpeningMillions"] == 2.1
+        assert "title:the-odyssey-2026-re-release" not in actuals
+
+    def test_another_weekend_of_the_same_film_does_not_settle_it(self, monkeypatch):
+        actuals = self._collect(monkeypatch, [self._row("The Odyssey", 9.0, weekend="2026-11-27")])
+        assert actuals == {}
+
+    def test_the_first_number_published_is_kept(self, monkeypatch):
+        first = self._collect(monkeypatch, [self._row("The Odyssey", 2.4)])
+        again = self._collect(monkeypatch, [self._row("The Odyssey", 2.6)], previous=first)
+        assert again["sched_the-odyssey"]["domesticOpeningMillions"] == 2.4
+
+    def test_other_films_openings_are_unaffected(self, monkeypatch):
+        actuals = self._collect(monkeypatch, [self._row("Dune: Part Three", 90.0, opening=True,
+                                                         weekend="2026-12-18")])
+        assert actuals["title:dune-part-three"]["domesticOpeningMillions"] == 90.0
+
+    def test_rereleases_are_remembered_after_they_leave_the_catalog(self):
+        from boxcall_pipeline.build import pending_rereleases
+        listed = [{"id": "sched_project-hail-mary", "title": "Project Hail Mary (Re-release)",
+                   "releaseDate": "2026-12-11", "isRerelease": True},
+                  {"id": "sched_dune", "title": "Dune: Part Three", "releaseDate": "2026-12-18"}]
+        pending = pending_rereleases(self.PENDING, listed, dt.date(2026, 12, 12))
+        assert set(pending) >= {"sched_the-odyssey", "sched_project-hail-mary"}
+        assert "sched_dune" not in pending
+        later = pending_rereleases(pending, [], dt.date(2026, 12, 30))
+        assert "sched_the-odyssey" not in later and "sched_project-hail-mary" not in later
+
+    def test_chart_notes_are_ignored_when_matching_titles(self):
+        from boxcall_pipeline.build import base_title_key
+        for title in ["The Odyssey (Re-release)", "The Odyssey 2026 Re-release",
+                      "The Odyssey (IMAX)", "THE ODYSSEY"]:
+            assert base_title_key(title) == "the odyssey"
+
+
 class TestMergeCatalog:
     def test_one_entry_per_title_first_source_wins_later_fill_gaps(self):
         from boxcall_pipeline.build import merge_catalog
