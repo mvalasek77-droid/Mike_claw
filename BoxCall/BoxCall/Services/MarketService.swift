@@ -152,6 +152,21 @@ final class MarketService: ObservableObject {
                     trailerQuery: r.trailerQuery ?? existing.trailerQuery,
                     criticScore: r.criticScore ?? existing.criticScore,
                     tradeProjection: r.tradeProjection ?? existing.tradeProjection)
+                // A film listed as a new opening that turns out to be a
+                // re-release (the feed adds " (Re-release)" and projects a
+                // fraction of the original) is re-priced from the feed, or
+                // its market stays centred on a first-run opening it can't
+                // reach. Held contracts are kept listed at the new price.
+                if r.isRerelease,
+                   existing.consensusOpeningMillions > r.consensusOpeningMillions * 3,
+                   let listed = byId[id] {
+                    let repriced = listed.with(consensusOpeningMillions: r.consensusOpeningMillions,
+                                               impliedVolPct: r.impliedVolPct)
+                    byId[id] = repriced
+                    chainsById[id] = generateChain(for: repriced)
+                    history = history.filter { !$0.key.hasPrefix(id + "_") }
+                    consensusHistory.removeValue(forKey: id)
+                }
                 // The studio moved a film someone holds: move its reminder.
                 if r.releaseDate != existing.releaseDate, heldMovieIds.contains(id),
                    let moved = byId[id] {

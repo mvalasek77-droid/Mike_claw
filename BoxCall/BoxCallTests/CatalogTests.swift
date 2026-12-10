@@ -107,4 +107,10 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(moved.director, film.director)
         XCTAssertEqual(moved.consensusOpeningMillions, film.consensusOpeningMillions)
     }
+
+    func testRereleaseIsReadFromTheFeedsTitleLabel() {
+        XCTAssertTrue(movie("sched_the-odyssey", "The Odyssey (Re-release)", on: day(2026, 12, 11)).isRerelease)
+        XCTAssertFalse(movie("sched_the-odyssey", "The Odyssey", on: day(2026, 7, 17)).isRerelease)
+        XCTAssertFalse(movie("m_rerelease", "Re-release Party", on: day(2026, 12, 11)).isRerelease)
+    }
 }

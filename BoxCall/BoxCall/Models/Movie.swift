@@ -72,6 +72,12 @@ struct Movie: Identifiable, Codable, Hashable {
         return cal.dateComponents([.day], from: start, to: end).day ?? 0
     }
 
+    /// The data feed marks a re-release by appending this to the title
+    /// (backend/pipeline build.py `REISSUE_LABEL`).
+    static let rereleaseSuffix = " (Re-release)"
+
+    var isRerelease: Bool { title.hasSuffix(Movie.rereleaseSuffix) }
+
     var isSettled: Bool {
         Date() > releaseDate.addingTimeInterval(3 * 86400)
     }
