@@ -14,20 +14,27 @@ build 7 already links Terms of Service and Privacy Policy (Guideline 3.1.2),
 so **no new build is needed**.
 
 Fix, in App Store Connect:
-1. **Apps → BoxCall → iOS App 1.0 → Description.** Replace it with
-   `appstore/description.txt` (3,960 of 4,000 characters). The new
-   SUBSCRIPTIONS section at the end has Apple's standard EULA link:
-   `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
-2. **Do this for every localization** listed in the version's language
-   menu, not just English (U.S.).
-3. **App Information → Privacy Policy URL:** make sure it's filled in and
-   the page opens.
-4. Leave the **License Agreement** under App Information as Apple's
-   standard one; there's no custom EULA.
-5. **Save**, then resubmit. Check the submission still lists iOS 1.0 (7)
-   and all three subscriptions before clicking Resubmit.
+1. **Apps → BoxCall → iOS App 1.0 → Description.** Edit the live text in
+   place. Don't paste `appstore/description.txt`: that file is an older,
+   longer draft, not the live listing. Add this just above the
+   "not a betting app / 13+" line:
+   ```
+   SUBSCRIPTIONS
+   Payment is charged to your Apple Account at confirmation. Subscriptions renew monthly unless cancelled at least 24 hours before the period ends; manage or cancel in your App Store account settings.
+   Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+   ```
+   **Done Dec 9** (en-US is the only localization). The privacy link was
+   added inline too.
+2. **App Information:** Privacy Policy URL is set (`boxcall-privacy.html`,
+   HTTP 200). The License Agreement stays Apple's standard one. **Done.**
+3. **Resubmit.** Submission `d19b57e9` holds iOS 1.0 (7), the three
+   subscriptions and the group. Resubmit stays greyed out while the version
+   item reads REJECTED. **Last time, waiting didn't flip it. Clicking
+   "Update Review" on the rejected iOS 1.0 item turned it to Ready for
+   Review.** Do that, then click Resubmit and check that all items read
+   Waiting for Review.
 
-Optional reply: "Added a link to Apple's standard Terms of Use (EULA) to the
+Reply (**sent Dec 9**): "Added a link to Apple's standard Terms of Use (EULA) to the
 App Description for every localization. The app's paywall also links Terms
 and Privacy Policy. Thank you."
 
