@@ -158,7 +158,7 @@ final class MarketService: ObservableObject {
                 // its market stays centred on a first-run opening it can't
                 // reach. Held contracts are kept listed at the new price.
                 if r.isRerelease,
-                   existing.consensusOpeningMillions > r.consensusOpeningMillions * 3,
+                   existing.consensusOpeningMillions > r.consensusOpeningMillions * 2,
                    let listed = byId[id] {
                     let repriced = listed.with(consensusOpeningMillions: r.consensusOpeningMillions,
                                                impliedVolPct: r.impliedVolPct)
