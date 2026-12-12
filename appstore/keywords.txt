@@ -1,1 +1,1 @@
-prediction,film,cinema,fantasy,game,call,put,options,leaderboard,critics,hollywood,tracker,trailer
+movies,box office,prediction,trading,social,fantasy,options,films,weekend,game

@@ -1,3 +1,9 @@
+> **Live listing (checked Dec 12, 2026):** name `BoxCall`, subtitle empty,
+> keywords as in `keywords.txt`. `app_name.txt`, `subtitle.txt` and
+> `keywords.txt` match the store. `description.txt` is an older, longer
+> draft, not the live description. Check App Store Connect before pasting
+> anything from it.
+
 # App Store metadata
 
 Everything App Store Connect needs.
