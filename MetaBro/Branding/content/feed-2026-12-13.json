@@ -1,90 +1,27 @@
 {
-  "generated_for": "2026-12-13T00",
+  "generated_for": "2026-12-13T03",
   "posts": [
     {
-      "community": null,
-      "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 92,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 16
-        },
-        {
-          "kind": "strong",
-          "count": 33
-        },
-        {
-          "kind": "like",
-          "count": 30
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "11b12ba1-243f-e1d0-bb78-e6d1fbc14641",
-      "author": {
-        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
-        "handle": "@newbro",
-        "display_name": "Sam",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
-        "bro_cred": 40
-      },
-      "image_url": null,
-      "comment_count": 117,
-      "created_at": "2026-12-12T21:36:01+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 37,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 25
-        },
-        {
-          "kind": "respect",
-          "count": 31
-        },
-        {
-          "kind": "lol",
-          "count": 37
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "a8645590-9fa9-8868-985f-99f77d9ac460",
-      "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
-      },
-      "image_url": null,
-      "comment_count": 87,
-      "created_at": "2026-12-12T21:24:01+00:00",
-      "my_vote": 0
-    },
-    {
       "community": {
-        "id": "e6e12bde-c99f-f89a-5f96-3cfdd3839629",
-        "name": "Stoic Bros",
-        "slug": "philosophy",
-        "member_count": 22300,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/philosophy.png",
+        "id": "369ccbe1-980c-cd6b-4b8b-e6cb2c492438",
+        "name": "Grill Masters",
+        "slug": "bbq",
+        "member_count": 96400,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
         "is_joined": true
       },
-      "title": "Memento mori \u2014 keeps me grounded",
-      "body": "Read a page of Marcus Aurelius every morning. Recommend it.",
-      "score": 83,
+      "title": "Low and slow brisket \u2014 14 hours",
+      "body": "Wrapped at 165, pulled at 203. Bark was unreal. AMA.",
+      "score": 227,
       "reactions": [],
       "my_reaction": null,
-      "awards": [],
-      "id": "8152f2fa-b3fe-e82b-59a4-4b694630b464",
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 1
+        }
+      ],
+      "id": "61df74ce-109b-5bf1-d4e2-3465088badf7",
       "author": {
         "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
         "handle": "@ironbro",
@@ -93,8 +30,8 @@
         "bro_cred": 4820
       },
       "image_url": null,
-      "comment_count": 22,
-      "created_at": "2026-12-12T20:14:01+00:00",
+      "comment_count": 14,
+      "created_at": "2026-12-13T01:14:55+00:00",
       "my_vote": 0
     },
     {
@@ -108,16 +45,46 @@
       },
       "title": "Memento mori \u2014 keeps me grounded",
       "body": "Read a page of Marcus Aurelius every morning. Recommend it.",
-      "score": 158,
+      "score": 298,
       "reactions": [],
       "my_reaction": null,
       "awards": [
         {
           "kind": "champ",
-          "count": 2
+          "count": 1
         }
       ],
-      "id": "f123589f-a9b6-f234-5a73-bcdaee8b302f",
+      "id": "9c6e7483-8b34-9426-f29b-44d9ba159176",
+      "author": {
+        "id": "88da342c-12c1-951a-f0bc-99247785f086",
+        "handle": "@theoknows",
+        "display_name": "Theo",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
+        "bro_cred": 1120
+      },
+      "image_url": null,
+      "comment_count": 8,
+      "created_at": "2026-12-13T02:36:55+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Anyone up for a sunrise hike this weekend?",
+      "score": 74,
+      "reactions": [
+        {
+          "kind": "strong",
+          "count": 33
+        },
+        {
+          "kind": "like",
+          "count": 6
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "7b438a68-f501-02b7-2ef6-9c7c78196a7a",
       "author": {
         "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
         "handle": "@newbro",
@@ -126,32 +93,89 @@
         "bro_cred": 40
       },
       "image_url": null,
-      "comment_count": 110,
-      "created_at": "2026-12-12T18:27:01+00:00",
+      "comment_count": 87,
+      "created_at": "2026-12-12T23:54:55+00:00",
       "my_vote": 0
     },
     {
       "community": null,
       "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 54,
+      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
+      "score": 47,
       "reactions": [
         {
-          "kind": "strong",
-          "count": 42
-        },
-        {
           "kind": "respect",
-          "count": 34
+          "count": 3
         },
         {
-          "kind": "lol",
-          "count": 28
+          "kind": "strong",
+          "count": 30
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "ed15958c-776e-624a-c31d-a73f4bd0e458",
+      "id": "e2366d35-576a-3f9b-61b7-c115d666eb6d",
+      "author": {
+        "id": "337023ca-f0d6-6b4b-335e-42aa37ae608b",
+        "handle": "@you",
+        "display_name": "You",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/you.png",
+        "bro_cred": 1280
+      },
+      "image_url": null,
+      "comment_count": 4,
+      "created_at": "2026-12-12T21:29:55+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "369ccbe1-980c-cd6b-4b8b-e6cb2c492438",
+        "name": "Grill Masters",
+        "slug": "bbq",
+        "member_count": 96400,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
+        "is_joined": true
+      },
+      "title": "Best cheap smoker under $300?",
+      "body": "Looking to upgrade from the kettle. What are you bros running?",
+      "score": 275,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 1
+        }
+      ],
+      "id": "c1b0be12-9053-5d53-cada-1fc89be0427d",
+      "author": {
+        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
+        "handle": "@coachdave",
+        "display_name": "Dave",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
+        "bro_cred": 9300
+      },
+      "image_url": null,
+      "comment_count": 15,
+      "created_at": "2026-12-12T22:46:55+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
+        "name": "Dad Mode",
+        "slug": "fatherhood",
+        "member_count": 58700,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
+        "is_joined": true
+      },
+      "title": "First steps today",
+      "body": "Caught it on video. Did not expect to tear up. Worth every sleepless night.",
+      "score": 90,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [],
+      "id": "f317545a-2735-6877-6139-138e09e3528f",
       "author": {
         "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
         "handle": "@leobuilds",
@@ -160,36 +184,8 @@
         "bro_cred": 760
       },
       "image_url": null,
-      "comment_count": 104,
-      "created_at": "2026-12-12T21:14:01+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": {
-        "id": "22aca3d4-e132-fb9a-d97f-d6efb9771f45",
-        "name": "Iron Bro-hood",
-        "slug": "fitness",
-        "member_count": 182000,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fitness.png",
-        "is_joined": true
-      },
-      "title": "PSA: warm up your rotator cuffs, bros",
-      "body": "Saved my bench after years of nagging pain. Here's the routine.",
-      "score": 245,
-      "reactions": [],
-      "my_reaction": null,
-      "awards": [],
-      "id": "d4d16668-d78a-8ff9-45f9-aa8e2490db5a",
-      "author": {
-        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
-        "handle": "@coachmike",
-        "display_name": "Coach Mike",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
-        "bro_cred": 4200
-      },
-      "image_url": null,
-      "comment_count": 28,
-      "created_at": "2026-12-12T20:51:01+00:00",
+      "comment_count": 74,
+      "created_at": "2026-12-12T20:08:55+00:00",
       "my_vote": 0
     }
   ],
