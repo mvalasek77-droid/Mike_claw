@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Auction Baby</title>
+<meta name="description" content="Auction Baby — the dating app run like an auction house. Free on Google Play, or use it in your browser on iPhone. 18+.">
+<meta property="og:title" content="Auction Baby — bid what a date is worth">
+<meta property="og:description" content="Free on Google Play. On iPhone? Use it in your browser. 18+.">
+<meta property="og:image" content="https://mvalasek77-droid.github.io/Mike_claw/auctionbaby/app/marketing/og_card.png">
+<link rel="icon" href="./app/icons/icon-192.png">
+<style>
+  :root { --bg:#0d0b08; --ink:#f4efe6; --soft:#c9c0b0; --faint:#8b8478; --line:rgba(255,255,255,.1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    background: radial-gradient(900px 600px at 50% -10%, #2a2010 0%, var(--bg) 60%), var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { width: 100%; max-width: 400px; text-align: center; }
+  img.icon { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font: 800 34px/1.1 Georgia, "Times New Roman", serif; margin: 18px 0 6px; }
+  p { color: var(--soft); margin: 0 0 26px; }
+  a.btn { display: block; padding: 16px 18px; border-radius: 16px; font-weight: 800; text-decoration: none; margin-top: 12px; }
+  a.gold { background: linear-gradient(135deg, #f5d67b, #b8860b); color: #1a1407; }
+  a.ghost { border: 1px solid var(--line); color: var(--ink); }
+  .note { margin-top: 22px; color: var(--faint); font-size: 13px; }
+  .note a { color: var(--faint); }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="./app/icons/icon-192.png" alt="">
+  <h1>Auction Baby</h1>
+  <p>Bid what a date is worth.</p>
+  <a class="btn gold" id="play" href="https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android">Get it on Google Play</a>
+  <a class="btn ghost" href="./app/">Use it in your browser (iPhone &amp; computer)</a>
+  <div class="note">18+ only · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./child-safety.html">Child safety</a></div>
+</main>
+<script>
+  // Android phones go straight to the Play Store listing; everyone else sees both options.
+  // ?stay=1 keeps this page open (for checking it).
+  if (/Android/i.test(navigator.userAgent) && !/[?&]stay=1/.test(location.search)) {
+    location.replace(document.getElementById("play").href);
+  }
+</script>
+</body>
+</html>

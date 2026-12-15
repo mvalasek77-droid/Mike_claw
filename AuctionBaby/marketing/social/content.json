@@ -1,0 +1,1136 @@
+{
+ "videos": [
+  {
+   "id": "V01",
+   "slug": "what-would-you-spend",
+   "title": "What would you spend on a first date?",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.6,
+     "kicker": "Be honest",
+     "lines": [
+      "What would you",
+      "*spend* on a",
+      "first date?"
+     ]
+    },
+    {
+     "type": "prices",
+     "dur": 3.4,
+     "items": [
+      [
+       "$40",
+       "coffee & a walk"
+      ],
+      [
+       "$150",
+       "dinner for two"
+      ],
+      [
+       "$600",
+       "rooftop & a show"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.6,
+     "lines": [
+      "On Auction Baby,",
+      "you *bid* it."
+     ],
+     "sub": "She picks the date she likes."
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "What's a first date worth to you? 👀 On Auction Baby you don't swipe — you bid the budget for the date (dinner, drinks, the night) and she picks the offer she likes. Comment your number 👇\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #firstdate #dateideas #datingtips #singlelife #auctionbaby",
+   "tags_tt": "#datingapp #firstdate #auctionbaby #singles"
+  },
+  {
+   "id": "V02",
+   "slug": "swipe-vs-bid",
+   "title": "Swipe vs bid",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 3.4,
+     "kicker": "Other apps",
+     "stagger": 0.42,
+     "lines": [
+      "Swipe.",
+      "Swipe.",
+      "Swipe.",
+      "Match.",
+      "“hey”",
+      "…nothing."
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.6,
+     "kicker": "Auction Baby",
+     "lines": [
+      "One honest *bid*."
+     ],
+     "sub": "You name the date. She says yes."
+    },
+    {
+     "type": "phone",
+     "dur": 3.0,
+     "img": "bid_sheet.png",
+     "caption": "Bid what the date is worth"
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "Swiping is free. That's the problem. 😅 On Auction Baby every match starts with a real plan: he bids the budget for the date, she accepts the one she likes, and the chat opens.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #datingapps #swiping #firstdate #singlelife #auctionbaby",
+   "tags_tt": "#datingapp #swipe #auctionbaby #singles"
+  },
+  {
+   "id": "V03",
+   "slug": "how-it-works-10-seconds",
+   "title": "How it works in 10 seconds",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 1.6,
+     "lines": [
+      "How Auction Baby",
+      "works in *10 seconds*"
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 2.2,
+     "img": "floor_full.png",
+     "scroll": [
+      0,
+      2600
+     ],
+     "caption": "1 · Browse tonight's floor"
+    },
+    {
+     "type": "phone",
+     "dur": 2.0,
+     "img": "profile_full.png",
+     "scroll": [
+      0,
+      900
+     ],
+     "caption": "2 · Read her prompts"
+    },
+    {
+     "type": "phone",
+     "dur": 2.0,
+     "img": "bid_sheet.png",
+     "tap": [
+      390,
+      1600,
+      1.1
+     ],
+     "caption": "3 · Bid what the date is worth"
+    },
+    {
+     "type": "phone",
+     "dur": 1.8,
+     "img": "bid_placed.png",
+     "caption": "4 · She accepts — chat opens"
+    },
+    {
+     "type": "end",
+     "dur": 2.0
+    }
+   ],
+   "caption": "Auction Baby in 10 seconds ⏱️\n1. Browse tonight's floor\n2. Read her prompts\n3. Bid what the date is worth (it's the date budget — never a payment to her)\n4. She accepts → chat opens\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingapp #howitworks #firstdate #dateideas #newapp #auctionbaby",
+   "tags_tt": "#datingapp #newapp #auctionbaby #firstdate"
+  },
+  {
+   "id": "V04",
+   "slug": "pov-know-the-date",
+   "title": "POV: you know the date before you meet",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 3.4,
+     "kicker": "POV",
+     "lines": [
+      "You know exactly",
+      "what the first date",
+      "looks like — *before*",
+      "you meet."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 3.0,
+     "img": "chat.png",
+     "caption": "No more “so… what do you want to do?”"
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "POV: the first date is planned before the first message. 🍷 Every Auction Baby match starts with a bid — the plan and the budget, out in the open.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#pov #datingapp #firstdate #datenight #singlelife #auctionbaby",
+   "tags_tt": "#pov #datingapp #firstdate #auctionbaby"
+  },
+  {
+   "id": "V05",
+   "slug": "a-bid-is-not-a-payment",
+   "title": "A bid is not a payment",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.4,
+     "kicker": "Quick myth-bust",
+     "lines": [
+      "A bid is *not*",
+      "a payment."
+     ]
+    },
+    {
+     "type": "list",
+     "dur": 3.8,
+     "title": "It's the budget for the date:",
+     "items": [
+      "🍷  Dinner & drinks",
+      "🎟️  The show, the rooftop, the plan",
+      "🚫  Never money sent to her"
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.6,
+     "lines": [
+      "The app never moves",
+      "money between users."
+     ],
+     "sub": "Just honest intent."
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "The #1 question we get: “Do you pay her?” No. 🙅 A bid on Auction Baby is the budget you'll spend on the date itself — dinner, drinks, the evening. The app never sends money between users.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #firstdate #datingtips #mythbusting #auctionbaby",
+   "tags_tt": "#datingapp #mythbust #auctionbaby #firstdate"
+  },
+  {
+   "id": "V06",
+   "slug": "ladies-taken-out",
+   "title": "Ladies: get taken out, not swiped on",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.4,
+     "kicker": "Ladies",
+     "lines": [
+      "Get taken *out*,",
+      "not swiped on."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 3.0,
+     "img": "inbox.png",
+     "caption": "Bids come to you — with a note"
+    },
+    {
+     "type": "phone",
+     "dur": 2.4,
+     "img": "accepted.png",
+     "caption": "Accept the one you like"
+    },
+    {
+     "type": "text",
+     "dur": 2.4,
+     "lines": [
+      "His photo unlocks",
+      "when *you* say yes."
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "Ladies, you set the floor. 💅 Men bid on a date with you, each with a plan and a note. Accept the one you like — his photo unlocks when you do. Pass on the rest.\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingapp #datingforwomen #firstdate #singlewomen #auctionbaby",
+   "tags_tt": "#datingapp #girltalk #auctionbaby #singles"
+  },
+  {
+   "id": "V07",
+   "slug": "spot-the-copycat",
+   "title": "Spot the Copycat",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.6,
+     "kicker": "Game on",
+     "lines": [
+      "Some profiles",
+      "on the floor are",
+      "*AI Copycats*."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 2.4,
+     "img": "copycat_profile.png",
+     "caption": "Real… or Copycat?"
+    },
+    {
+     "type": "phone",
+     "dur": 2.6,
+     "img": "copycat_busted.png",
+     "caption": "Bid on one and you're busted"
+    },
+    {
+     "type": "text",
+     "dur": 2.2,
+     "lines": [
+      "It costs reputation,",
+      "never money."
+     ],
+     "sub": "Spot the fakes."
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Can you spot the Copycat? 🕵️ Auction Baby hides AI “Copycat” profiles on the floor as part of the game. Bid on one and you're busted — it costs reputation, never money.\n\nFree on Google Play — link in bio. 18+ · Profiles shown are AI-generated sample profiles.",
+   "tags_ig": "#datingapp #spotthefake #aigame #catfish #auctionbaby",
+   "tags_tt": "#datingapp #catfish #spotthefake #auctionbaby"
+  },
+  {
+   "id": "V08",
+   "slug": "green-flag-reservation",
+   "title": "Green flag: he makes the reservation",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.8,
+     "kicker": "Green flag 🟢",
+     "lines": [
+      "He makes the",
+      "reservation *before*",
+      "he asks."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 2.8,
+     "img": "profile_full.png",
+     "scroll": [
+      500,
+      1000
+     ],
+     "caption": "Her prompts tell you how to win"
+    },
+    {
+     "type": "text",
+     "dur": 1.8,
+     "lines": [
+      "Bid with a *plan*."
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Green flag: he shows up with a plan. 🟢 On Auction Baby every bid is a real date — the place, the vibe, the budget. Read her prompts and bid like you mean it.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#greenflag #datingapp #firstdate #datingtips #auctionbaby",
+   "tags_tt": "#greenflag #datingapp #auctionbaby #datingtips"
+  },
+  {
+   "id": "V09",
+   "slug": "3-bids-that-win",
+   "title": "3 bids that actually win",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "3 bids that",
+      "*actually* win"
+     ]
+    },
+    {
+     "type": "list",
+     "dur": 3.8,
+     "items": [
+      "1 · Quote her prompt",
+      "2 · Name the place & time",
+      "3 · Add a real note"
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 3.0,
+     "kicker": "Example note",
+     "lines": [
+      "“Rooftop on 5th,",
+      "Friday at 8 —",
+      "*you* pick dessert.”"
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "How to write a bid she actually accepts 📝\n1. Quote the prompt that caught your eye\n2. Name the place and the time\n3. Add a short, real note\nSave this for your next bid 🔖\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingtips #datingadvice #firstdate #datingapp #auctionbaby",
+   "tags_tt": "#datingtips #datingadvice #auctionbaby #firstdate"
+  },
+  {
+   "id": "V10",
+   "slug": "stop-sending-wyd",
+   "title": "Stop sending wyd",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "Stop sending",
+      "“*wyd*”"
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.6,
+     "lines": [
+      "Make an *offer*."
+     ],
+     "sub": "Dinner Friday. $150. Her call."
+    },
+    {
+     "type": "phone",
+     "dur": 2.8,
+     "img": "bid_sheet.png",
+     "caption": "Every bid comes with a plan"
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "“wyd” has never planned a single date. 😮‍💨 Make an offer instead: the place, the night, the budget. She picks the one she likes.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #wyd #datingtips #firstdate #auctionbaby",
+   "tags_tt": "#wyd #datingapp #auctionbaby #singles"
+  },
+  {
+   "id": "V11",
+   "slug": "gild-your-bid",
+   "title": "Gild your bid",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.2,
+     "kicker": "Pro move",
+     "lines": [
+      "*Gild* your bid."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 3.2,
+     "img": "bid_sheet.png",
+     "caption": "Pinned to the top of her inbox with a gold ribbon"
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Pro move: Gild your bid ✨ It pins your offer to the top of her inbox with a gold ribbon, so it's the first one she sees.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #protip #firstdate #auctionbaby #datingtips",
+   "tags_tt": "#protip #datingapp #auctionbaby"
+  },
+  {
+   "id": "V12",
+   "slug": "bid-insurance",
+   "title": "Bid Insurance",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.6,
+     "kicker": "Nervous?",
+     "lines": [
+      "*Bid Insurance.*"
+     ],
+     "sub": "If she passes, your Gavels come back."
+    },
+    {
+     "type": "phone",
+     "dur": 2.8,
+     "img": "bid_sheet.png",
+     "caption": "Shoot your shot. Keep your Gavels."
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Scared of rejection? 😬 Add Bid Insurance — if she passes, your Gavels come back. Shoot your shot.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #shootyourshot #rejection #auctionbaby",
+   "tags_tt": "#shootyourshot #datingapp #auctionbaby"
+  },
+  {
+   "id": "V13",
+   "slug": "going-once-going-twice",
+   "title": "Going once, going twice, SOLD",
+   "scenes": [
+    {
+     "type": "sold",
+     "dur": 3.8
+    },
+    {
+     "type": "text",
+     "dur": 2.4,
+     "lines": [
+      "The auction house",
+      "for *first dates*."
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "Going once… going twice… SOLD. 🔨 Auction Baby is the dating app run like an auction house: bid what a date is worth, and she picks the bid she likes.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #sold #auction #firstdate #auctionbaby",
+   "tags_tt": "#sold #datingapp #auctionbaby"
+  },
+  {
+   "id": "V14",
+   "slug": "date-ideas-by-budget",
+   "title": "Date ideas by budget",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 1.8,
+     "kicker": "Date ideas",
+     "lines": [
+      "By *budget*"
+     ]
+    },
+    {
+     "type": "prices",
+     "dur": 4.4,
+     "items": [
+      [
+       "$50",
+       "tacos + a sunset walk"
+      ],
+      [
+       "$150",
+       "omakase for two"
+      ],
+      [
+       "$300",
+       "jazz club + cocktails"
+      ],
+      [
+       "$1,000",
+       "a weekend in wine country"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "Pick one.",
+      "*Bid* it."
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "First-date ideas for every budget 💸 Which one are you bidding? Tell us below 👇\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#dateideas #datenight #firstdate #budgetdate #datingapp #auctionbaby",
+   "tags_tt": "#dateideas #datenight #auctionbaby #firstdate"
+  },
+  {
+   "id": "V15",
+   "slug": "set-your-starting-bid",
+   "title": "Set your starting bid",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.4,
+     "kicker": "On the floor",
+     "lines": [
+      "Set your",
+      "*starting bid*."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 3.0,
+     "img": "profile_full.png",
+     "caption": "Your floor shows on your profile"
+    },
+    {
+     "type": "phone",
+     "dur": 2.6,
+     "img": "inbox.png",
+     "caption": "Then choose from the bids"
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "You set the floor. 👑 On Auction Baby, women put a starting bid on their profile and choose from the offers that come in.\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingapp #knowyourworth #datingforwomen #auctionbaby",
+   "tags_tt": "#knowyourworth #datingapp #auctionbaby"
+  },
+  {
+   "id": "V16",
+   "slug": "what-is-a-first-date-worth",
+   "title": "What's a first date worth? Comment your letter",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 1.5,
+     "lines": [
+      "Real question:"
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.2,
+     "lines": [
+      "What's a first",
+      "date *worth*?"
+     ]
+    },
+    {
+     "type": "list",
+     "dur": 3.8,
+     "items": [
+      "A · Under $50",
+      "B · $50–$150",
+      "C · $150–$500",
+      "D · Money isn't the point"
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "Comment your",
+      "*letter* 👇"
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.2
+    }
+   ],
+   "caption": "Settle this in the comments 👇 What's a first date worth?\nA) under $50\nB) $50–$150\nC) $150–$500\nD) money isn't the point\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingdebate #firstdate #datingapp #hottake #auctionbaby",
+   "tags_tt": "#datingdebate #hottake #auctionbaby #firstdate"
+  },
+  {
+   "id": "V17",
+   "slug": "safety-first",
+   "title": "Dating, done safely",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.0,
+     "kicker": "Safety first",
+     "lines": [
+      "Dating, done",
+      "*safely*."
+     ]
+    },
+    {
+     "type": "list",
+     "dur": 4.4,
+     "items": [
+      "🔞  18+ only, checked at sign-up",
+      "⚑  Report & block on every profile",
+      "🛡️  Zero tolerance for abuse",
+      "📍  First date? Meet in public"
+     ]
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Safety isn't a feature, it's the floor. 🛡️ 18+ only, report & block on every profile and chat, and zero tolerance for abuse. First date? Meet somewhere public and tell a friend.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingsafety #safedating #datingapp #firstdate #auctionbaby",
+   "tags_tt": "#datingsafety #datingapp #auctionbaby"
+  },
+  {
+   "id": "V18",
+   "slug": "on-iphone",
+   "title": "Free on Google Play — iPhone? Use the web",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "Free on",
+      "*Google Play*."
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 2.8,
+     "kicker": "On iPhone?",
+     "lines": [
+      "Use it in your",
+      "*browser*."
+     ],
+     "sub": "The link in bio works on any phone."
+    },
+    {
+     "type": "end",
+     "dur": 2.6
+    }
+   ],
+   "caption": "Android: free on Google Play. iPhone: open it right in your browser — same app, no download. 📱 Link in bio works on both.\n\n18+",
+   "tags_ig": "#datingapp #android #iphone #newapp #auctionbaby",
+   "tags_tt": "#newapp #datingapp #auctionbaby"
+  },
+  {
+   "id": "V19",
+   "slug": "a-first-date-with-a-plan",
+   "title": "The first date with a plan",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.0,
+     "lines": [
+      "The first date",
+      "with a *plan*."
+     ]
+    },
+    {
+     "type": "text",
+     "dur": 3.2,
+     "stagger": 0.7,
+     "lines": [
+      "He named the plan.",
+      "She said yes.",
+      "Now it's a *date*."
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 2.8,
+     "img": "chat.png",
+     "caption": "Plan the night in the chat"
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "He named the plan. She said yes. Now it's a date. 🥂 That's the whole app.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datenight #firstdate #datingapp #relationshipgoals #auctionbaby",
+   "tags_tt": "#datenight #datingapp #auctionbaby"
+  },
+  {
+   "id": "V20",
+   "slug": "tonights-floor",
+   "title": "Tonight's floor",
+   "scenes": [
+    {
+     "type": "text",
+     "dur": 2.2,
+     "kicker": "Tonight's floor",
+     "lines": [
+      "Who's the",
+      "*Lot of the Day*?"
+     ]
+    },
+    {
+     "type": "phone",
+     "dur": 3.6,
+     "img": "floor_full.png",
+     "scroll": [
+      0,
+      5200
+     ],
+     "caption": "Browse tonight's floor"
+    },
+    {
+     "type": "end",
+     "dur": 2.4
+    }
+   ],
+   "caption": "Tonight's floor is open. 🔨 Browse, read the prompts, and bid on the date you'd actually go on.\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingapp #tonight #datenight #singles #auctionbaby",
+   "tags_tt": "#datingapp #singles #auctionbaby"
+  }
+ ],
+ "carousels": [
+  {
+   "id": "C01",
+   "slug": "how-it-works",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Swipe →",
+     "lines": [
+      "How",
+      "*Auction Baby*",
+      "works"
+     ]
+    },
+    {
+     "type": "phone",
+     "img": "floor_full.png",
+     "caption": "1 · Browse tonight's floor"
+    },
+    {
+     "type": "phone",
+     "img": "bid_sheet.png",
+     "caption": "2 · Bid what the date is worth"
+    },
+    {
+     "type": "phone",
+     "img": "accepted.png",
+     "caption": "3 · She accepts — the chat opens"
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "New here? Here's how Auction Baby works 👉 Browse the floor, bid the budget for the date (never a payment to her), and when she accepts, the chat opens.\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingapp #howitworks #firstdate #newapp #auctionbaby"
+  },
+  {
+   "id": "C02",
+   "slug": "first-date-safety",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Save this 🔖",
+     "lines": [
+      "First-date",
+      "*safety* checklist"
+     ]
+    },
+    {
+     "type": "text",
+     "kicker": "1",
+     "lines": [
+      "Meet somewhere",
+      "*public*."
+     ],
+     "sub": "A busy bar, café or restaurant — not a home."
+    },
+    {
+     "type": "text",
+     "kicker": "2",
+     "lines": [
+      "Tell a *friend*."
+     ],
+     "sub": "Where you'll be, who with, and when to check in."
+    },
+    {
+     "type": "text",
+     "kicker": "3",
+     "lines": [
+      "Never send",
+      "*money*."
+     ],
+     "sub": "Auction Baby never moves money between users. Anyone asking is a scam."
+    },
+    {
+     "type": "text",
+     "kicker": "4",
+     "lines": [
+      "Something off?",
+      "*Report & block.*"
+     ],
+     "sub": "On every profile and chat. We review reports within 24 hours."
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Save this before your next first date 🔖 Meet in public, tell a friend, never send money, and report anything that feels off — right from their profile or chat.\n\nAuction Baby — free on Google Play, link in bio. 18+",
+   "tags_ig": "#datingsafety #firstdate #safedating #datingtips #auctionbaby"
+  },
+  {
+   "id": "C03",
+   "slug": "date-ideas-by-budget",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Swipe →",
+     "lines": [
+      "First-date ideas",
+      "by *budget*"
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Around $50",
+     "items": [
+      "🌮  Tacos + a sunset walk",
+      "🎳  Bowling & milkshakes",
+      "🖼️  Free museum night"
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Around $150",
+     "items": [
+      "🍣  Omakase for two",
+      "🍷  Wine bar & small plates",
+      "🎭  Comedy club + late dinner"
+     ]
+    },
+    {
+     "type": "list",
+     "title": "$500 and up",
+     "items": [
+      "🎷  Jazz club + cocktails",
+      "🌆  Rooftop dinner & a show",
+      "🍇  A day in wine country"
+     ]
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Date ideas for every budget 💸 Which one would you bid? On Auction Baby, the bid IS the date budget.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#dateideas #datenight #firstdate #budgetdate #auctionbaby"
+  },
+  {
+   "id": "C04",
+   "slug": "bid-notes-that-win",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Swipe →",
+     "lines": [
+      "Bid notes",
+      "that *win*"
+     ]
+    },
+    {
+     "type": "text",
+     "kicker": "Rule 1",
+     "lines": [
+      "Quote her",
+      "*prompt*."
+     ],
+     "sub": "“You said ‘make the reservation and don't cancel it’ — booked.”"
+    },
+    {
+     "type": "text",
+     "kicker": "Rule 2",
+     "lines": [
+      "Name the place",
+      "& the *time*."
+     ],
+     "sub": "“Rooftop on 5th, Friday at 8.”"
+    },
+    {
+     "type": "text",
+     "kicker": "Rule 3",
+     "lines": [
+      "Keep it",
+      "*short*."
+     ],
+     "sub": "Two lines beat two paragraphs. Every time."
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "How to write a bid note she actually answers 📝 Quote her prompt, name the place and time, keep it short. Save this 🔖\n\nAuction Baby — free on Google Play, link in bio. 18+",
+   "tags_ig": "#datingtips #datingadvice #firstdate #datingapp #auctionbaby"
+  },
+  {
+   "id": "C05",
+   "slug": "swipe-vs-bid",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Swipe →",
+     "lines": [
+      "Swiping",
+      "vs *bidding*"
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Swiping",
+     "items": [
+      "😴  Endless matches",
+      "💬  “hey” … “wyd”",
+      "❓  Who's planning the date?"
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Bidding",
+     "items": [
+      "🎯  One honest offer",
+      "📍  The plan comes with it",
+      "✅  She picks the one she likes"
+     ]
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Swiping vs bidding — which one gets you an actual date? 🤔 Tell us in the comments.\n\nAuction Baby — free on Google Play, link in bio. 18+",
+   "tags_ig": "#datingapp #datingapps #swiping #firstdate #auctionbaby"
+  },
+  {
+   "id": "C06",
+   "slug": "auction-baby-decoded",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Swipe →",
+     "lines": [
+      "Auction Baby,",
+      "*decoded*"
+     ]
+    },
+    {
+     "type": "text",
+     "kicker": "Lot",
+     "lines": [
+      "A person on",
+      "the *floor*."
+     ],
+     "sub": "Lots set a starting bid and choose who to meet."
+    },
+    {
+     "type": "text",
+     "kicker": "Bid",
+     "lines": [
+      "The *date* budget."
+     ],
+     "sub": "Dinner, drinks, the evening — never a payment to anyone."
+    },
+    {
+     "type": "text",
+     "kicker": "Gild",
+     "lines": [
+      "Top of her",
+      "*inbox*."
+     ],
+     "sub": "A gold ribbon pins your bid first."
+    },
+    {
+     "type": "text",
+     "kicker": "Copycat",
+     "lines": [
+      "An *AI* profile."
+     ],
+     "sub": "Hidden on the floor as a game. Spot the fakes."
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Auction Baby, decoded 📖 Lot, Bid, Gild, Copycat — now you speak fluent auction house.\n\nFree on Google Play — link in bio. 18+",
+   "tags_ig": "#datingapp #glossary #newapp #auctionbaby"
+  },
+  {
+   "id": "C07",
+   "slug": "for-women-on-the-floor",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "For women",
+     "lines": [
+      "You're on",
+      "the *floor*."
+     ]
+    },
+    {
+     "type": "phone",
+     "img": "inbox.png",
+     "caption": "Bids come to you — each with a plan"
+    },
+    {
+     "type": "phone",
+     "img": "accepted.png",
+     "caption": "Accept the one you like"
+    },
+    {
+     "type": "text",
+     "lines": [
+      "His photo unlocks",
+      "when *you* say yes."
+     ],
+     "sub": "Pass on the rest. No hard feelings."
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Ladies, here's how it works for you 💅 Set your starting bid, read the offers and the notes, and accept the one you like.\n\nFree on Google Play — link in bio. 18+ · App preview shows sample profiles.",
+   "tags_ig": "#datingforwomen #datingapp #singlewomen #auctionbaby"
+  },
+  {
+   "id": "C08",
+   "slug": "spot-the-copycat",
+   "slides": [
+    {
+     "type": "text",
+     "kicker": "Game",
+     "lines": [
+      "Spot the",
+      "*Copycat*"
+     ]
+    },
+    {
+     "type": "phone",
+     "img": "copycat_profile.png",
+     "caption": "Real… or Copycat?"
+    },
+    {
+     "type": "phone",
+     "img": "copycat_busted.png",
+     "caption": "Busted!"
+    },
+    {
+     "type": "text",
+     "lines": [
+      "Costs reputation,",
+      "never *money*."
+     ],
+     "sub": "AI Copycats hide on the floor as part of the game."
+    },
+    {
+     "type": "end"
+    }
+   ],
+   "caption": "Think you can spot an AI profile? 🕵️ On Auction Baby, Copycats hide on the floor as part of the game. Bid on one and you're busted.\n\nFree on Google Play — link in bio. 18+ · Profiles shown are AI-generated sample profiles.",
+   "tags_ig": "#spotthefake #catfish #aigame #datingapp #auctionbaby"
+  }
+ ]
+}
