@@ -148,7 +148,7 @@ const waitImgs = page => page.evaluate(() => Promise.all([...document.images].ma
       await page.evaluate(t => renderAt(t), i / FPS);
       const buf = await page.screenshot({ type: "jpeg", quality: 92 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r));
-      if (i === Math.round(1.6 * FPS)) fs.writeFileSync(path.join(OUT, "videos", `${v.id}-${v.slug}-cover.jpg`), buf);
+      if (i === Math.round((v.cover ?? v.scenes[0].dur - 0.25) * FPS)) fs.writeFileSync(path.join(OUT, "videos", `${v.id}-${v.slug}-cover.jpg`), buf);
     }
     ff.stdin.end(); await done;
     console.log(`video ${v.id} ${total.toFixed(1)}s`);
