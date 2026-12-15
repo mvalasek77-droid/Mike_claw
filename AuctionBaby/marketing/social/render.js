@@ -75,7 +75,7 @@ function build(scenes, still){
         '<div class="word g" data-d="2.3" data-pop="1" style="top:calc(var(--gtop) + 350px);font-size:104px">SOLD!</div>';
     } else if(s.type==="end"){
       h='<div class="center endwrap">'+A('<img class="icon" src="/icon.png">',0)+A('<div class="name">Auction Baby</div>',0.2)+
-        A('<div class="tag">Bid what a date is worth.</div>',0.35)+A('<div class="pill">Free on Google Play</div>',0.55)+A('<div class="small">Link in bio · iPhone? Use it on the web · 18+</div>',0.7)+'</div>';
+        A('<div class="tag">Bid what a date is worth.</div>',0.35)+A('<div class="pill">Free on Google Play</div>',0.55)+A('<div class="small">Search “Auction Baby” on Google Play · 18+</div>',0.7)+'</div>';
     }
     el.innerHTML=h; st.appendChild(el);
     SC.push({s,el,start:t,dur:s.dur||3,img:el.querySelector(".screen img"),tap:el.querySelector(".tap")}); t+=s.dur||3;
