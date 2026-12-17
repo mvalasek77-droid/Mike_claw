@@ -1,92 +1,50 @@
 {
-  "generated_for": "2026-12-16T21",
+  "generated_for": "2026-12-17T00",
   "posts": [
     {
-      "community": null,
-      "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 68,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 27
-        },
-        {
-          "kind": "respect",
-          "count": 13
-        },
-        {
-          "kind": "lol",
-          "count": 7
-        }
-      ],
+      "community": {
+        "id": "369ccbe1-980c-cd6b-4b8b-e6cb2c492438",
+        "name": "Grill Masters",
+        "slug": "bbq",
+        "member_count": 96400,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
+        "is_joined": true
+      },
+      "title": "Low and slow brisket \u2014 14 hours",
+      "body": "Wrapped at 165, pulled at 203. Bark was unreal. AMA.",
+      "score": 220,
+      "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "13c48168-6428-8c28-e8f0-39c0bbe30dde",
+      "id": "9799f668-f555-ddc4-e117-f564bcb0293f",
       "author": {
-        "id": "88da342c-12c1-951a-f0bc-99247785f086",
-        "handle": "@theoknows",
-        "display_name": "Theo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
-        "bro_cred": 1120
+        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
+        "handle": "@coachmike",
+        "display_name": "Coach Mike",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
+        "bro_cred": 4200
       },
       "image_url": null,
-      "comment_count": 17,
-      "created_at": "2026-12-16T18:03:56+00:00",
+      "comment_count": 12,
+      "created_at": "2026-12-16T22:06:57+00:00",
       "my_vote": 0
     },
     {
-      "community": null,
-      "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 58,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 8
-        },
-        {
-          "kind": "strong",
-          "count": 34
-        },
-        {
-          "kind": "like",
-          "count": 23
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "7905037f-be6b-1125-3a44-ffa783b53fed",
-      "author": {
-        "id": "88da342c-12c1-951a-f0bc-99247785f086",
-        "handle": "@theoknows",
-        "display_name": "Theo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
-        "bro_cred": 1120
+      "community": {
+        "id": "e6e12bde-c99f-f89a-5f96-3cfdd3839629",
+        "name": "Stoic Bros",
+        "slug": "philosophy",
+        "member_count": 22300,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/philosophy.png",
+        "is_joined": true
       },
-      "image_url": null,
-      "comment_count": 107,
-      "created_at": "2026-12-16T19:36:56+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
-      "score": 62,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 9
-        },
-        {
-          "kind": "strong",
-          "count": 10
-        }
-      ],
+      "title": "Memento mori \u2014 keeps me grounded",
+      "body": "Read a page of Marcus Aurelius every morning. Recommend it.",
+      "score": 219,
+      "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "01768b76-fc2a-0e48-8ac7-b4130c6c61a0",
+      "id": "41f7d850-e358-d2dd-5c5d-3859eb6dc65f",
       "author": {
         "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
         "handle": "@rajlifts",
@@ -95,106 +53,136 @@
         "bro_cred": 3050
       },
       "image_url": null,
-      "comment_count": 82,
-      "created_at": "2026-12-16T20:01:56+00:00",
+      "comment_count": 11,
+      "created_at": "2026-12-16T23:13:57+00:00",
       "my_vote": 0
     },
     {
       "community": null,
       "title": null,
       "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 83,
+      "score": 75,
       "reactions": [
         {
           "kind": "respect",
-          "count": 27
-        },
-        {
-          "kind": "strong",
-          "count": 32
-        },
-        {
-          "kind": "like",
-          "count": 26
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "6963d53b-c8e7-a959-c910-f16d4cdda99b",
-      "author": {
-        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
-        "handle": "@leobuilds",
-        "display_name": "Leo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
-        "bro_cred": 760
-      },
-      "image_url": null,
-      "comment_count": 8,
-      "created_at": "2026-12-16T18:25:56+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 50,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 32
-        },
-        {
-          "kind": "strong",
-          "count": 11
-        },
-        {
-          "kind": "like",
-          "count": 18
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "2dedf972-3aab-3776-1152-d639ea1d97d5",
-      "author": {
-        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
-        "handle": "@leobuilds",
-        "display_name": "Leo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
-        "bro_cred": 760
-      },
-      "image_url": null,
-      "comment_count": 31,
-      "created_at": "2026-12-16T15:09:56+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Anyone up for a sunrise hike this weekend?",
-      "score": 74,
-      "reactions": [
-        {
-          "kind": "strong",
           "count": 19
         },
         {
+          "kind": "strong",
+          "count": 23
+        },
+        {
           "kind": "like",
-          "count": 22
+          "count": 3
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "80a4980b-9303-7230-976b-f201f75cb206",
+      "id": "792895a0-bcfc-97be-b14f-26af9f59e9c2",
       "author": {
-        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
-        "handle": "@leobuilds",
-        "display_name": "Leo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
-        "bro_cred": 760
+        "id": "337023ca-f0d6-6b4b-335e-42aa37ae608b",
+        "handle": "@you",
+        "display_name": "You",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/you.png",
+        "bro_cred": 1280
       },
       "image_url": null,
-      "comment_count": 9,
-      "created_at": "2026-12-16T16:09:56+00:00",
+      "comment_count": 20,
+      "created_at": "2026-12-16T19:18:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
+        "name": "Dad Mode",
+        "slug": "fatherhood",
+        "member_count": 58700,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
+        "is_joined": true
+      },
+      "title": "Tips for a 5am toddler?",
+      "body": "He's up before the sun. How do you bros keep your sanity?",
+      "score": 182,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 2
+        }
+      ],
+      "id": "064aacf7-debc-8c42-e353-d7c28250d8b5",
+      "author": {
+        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
+        "handle": "@rajlifts",
+        "display_name": "Raj",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
+        "bro_cred": 3050
+      },
+      "image_url": null,
+      "comment_count": 35,
+      "created_at": "2026-12-16T19:37:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "1e27fcd8-c8ff-7cac-af7b-60a88268cbe1",
+        "name": "Garage Gearheads",
+        "slug": "cars",
+        "member_count": 141200,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/cars.png",
+        "is_joined": true
+      },
+      "title": "Finally finished the brake job",
+      "body": "New rotors, pads, fresh fluid. Pedal feel is night and day.",
+      "score": 86,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 3
+        }
+      ],
+      "id": "618e8adb-f979-8e5b-fb8b-b47efb43d81f",
+      "author": {
+        "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
+        "handle": "@ironbro",
+        "display_name": "Marcus",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/ironbro.png",
+        "bro_cred": 4820
+      },
+      "image_url": null,
+      "comment_count": 54,
+      "created_at": "2026-12-16T18:51:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "1e27fcd8-c8ff-7cac-af7b-60a88268cbe1",
+        "name": "Garage Gearheads",
+        "slug": "cars",
+        "member_count": 141200,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/cars.png",
+        "is_joined": true
+      },
+      "title": "Detailing Sunday",
+      "body": "Clay bar, two-stage polish, ceramic. Paint looks wet. Worth it.",
+      "score": 293,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [],
+      "id": "d28579c3-2e42-099d-dd98-1ea227ac17fe",
+      "author": {
+        "id": "88da342c-12c1-951a-f0bc-99247785f086",
+        "handle": "@theoknows",
+        "display_name": "Theo",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
+        "bro_cred": 1120
+      },
+      "image_url": null,
+      "comment_count": 96,
+      "created_at": "2026-12-16T20:34:57+00:00",
       "my_vote": 0
     }
   ],
