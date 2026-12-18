@@ -1507,7 +1507,7 @@
     el.className = "tour";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "How Auction Baby works");
     el.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px";
-    const done = () => { el.remove(); S.tourDone = true; save(); };
+    const done = () => { el.remove(); S.tourDone = true; save(); setTimeout(() => showInvitePrompt(), 500); };
     const draw = () => {
       const [ic, title, body] = steps[i];
       const last = i === steps.length - 1;
@@ -1527,6 +1527,44 @@
       el.querySelector("[data-tour-next]").focus();
     };
     document.body.appendChild(el); draw();
+  }
+
+  // ================= INVITE A FRIEND =================
+  // Friends-of-users stick around longest, and a floor needs lots (women)
+  // before bidders have anything to do — so women get a one-time invite
+  // prompt after the tour plus a standing card on their bids screen. The Play
+  // link carries a referrer so Play Console can count installs from invites.
+  function inviteUrl(source) {
+    if (ANDROID_APP) return PLAY_URL + "&referrer=" + encodeURIComponent(`utm_source=invite&utm_medium=app&utm_campaign=${source}`);
+    return (window.AB_CONFIG && window.AB_CONFIG.SITE_URL) || location.href.split("#")[0];
+  }
+  function inviteFriend(source) {
+    const url = inviteUrl(source);
+    const text = S.role === "woman"
+      ? "I'm on Auction Baby: guys bid what they'd spend on a first date and you pick the one you like. Join me on the floor:"
+      : "Bid what a date is worth. Try Auction Baby:";
+    if (navigator.share) navigator.share({ title: "Auction Baby", text, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(() => toast("Invite copied — paste it to a friend.")).catch(() => toast(url));
+    else toast(url);
+  }
+  function showInvitePrompt() {
+    if (S.invitePromptShown || S.role !== "woman" || !S.registered || location.hash.includes("admin") || document.querySelector(".invite-prompt, .tour, .safety-notice")) return;
+    S.invitePromptShown = true; save();
+    const el = document.createElement("div");
+    el.className = "invite-prompt";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "inv-title");
+    el.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px";
+    el.innerHTML = `<div class="card" style="width:100%;max-width:420px;padding:22px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;background:var(--bg2);border:1px solid var(--line);backdrop-filter:none">
+      <div style="font-size:34px" aria-hidden="true">💌</div>
+      <h2 class="display" id="inv-title" style="font-size:22px;margin:10px 0 8px">Bring a friend to the floor</h2>
+      <div class="muted" style="font-size:15px;line-height:1.5">The floor is better with your friends on it. Invite a friend who deserves to be taken out — it's free.</div>
+      <button class="btn rose" data-inv-go style="width:100%;margin-top:18px">Invite a friend</button>
+      <button class="btn ghost" data-inv-later style="width:100%;margin-top:8px">Maybe later</button>
+    </div>`;
+    el.querySelector("[data-inv-go]").onclick = () => { el.remove(); inviteFriend("onboarding"); };
+    el.querySelector("[data-inv-later]").onclick = () => el.remove();
+    document.body.appendChild(el);
+    el.querySelector("[data-inv-go]").focus();
   }
 
   function copycatReveal(w) {
@@ -1596,6 +1634,11 @@
       <div class="faint" style="margin:-6px 0 14px">Men bidding for a date. Accept the one you like — his photo unlocks when you do.</div>
       <button class="btn ghost" data-go="browse" style="margin-bottom:14px;width:100%;justify-content:center">Browse the Floor ▸</button>
       ${profileCard}
+      <div class="card row" style="margin-bottom:14px;gap:12px">
+        <div style="font-size:26px" aria-hidden="true">💌</div>
+        <div class="grow"><div style="font-weight:800">Bring a friend to the floor</div><div class="faint">More women on the floor brings more men bidding.</div></div>
+        <button class="chip rose" data-invite style="flex:none">Invite</button>
+      </div>
       ${bids.length ? [...bids].sort((a, b) => (b.gilded ? 1 : 0) - (a.gilded ? 1 : 0)).map(b => `
         <div class="card" style="margin-bottom:12px${b.gilded ? ";border-color:rgba(230,184,0,.5);box-shadow:0 0 0 1px rgba(230,184,0,.15)" : ""}">
           <div class="row">${gradSm(b.hue, b.name)}<div class="grow">
@@ -1610,6 +1653,7 @@
     </div>${tabbar()}`;
     app.querySelectorAll("[data-accept]").forEach(x => x.onclick = () => acceptBid(x.dataset.accept));
     app.querySelectorAll("[data-decline]").forEach(x => x.onclick = () => declineBid(x.dataset.decline));
+    const inv = app.querySelector("[data-invite]"); if (inv) inv.onclick = () => inviteFriend("bids");
     wire();
   }
 
@@ -2112,13 +2156,7 @@
     $("#bugreport").onclick = bugReportSheet;
     $("#tour-again").onclick = () => showTour(true);
     $("#child-safety").onclick = () => window.open(CHILD_SAFETY_URL, "_blank");
-    $("#share-app").onclick = () => {
-      const url = ANDROID_APP ? PLAY_URL : (window.AB_CONFIG && window.AB_CONFIG.SITE_URL) || location.href.split("#")[0];
-      const data = { title: "Auction Baby", text: "Bid what a date is worth. Try Auction Baby:", url };
-      if (navigator.share) navigator.share(data).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Link copied — paste it anywhere.")).catch(() => toast(url));
-      else toast(url);
-    };
+    $("#share-app").onclick = () => inviteFriend("you");
     const rate = $("#rate-app"); if (rate) rate.onclick = () => window.open(PLAY_URL, "_blank");
     wire();
   }
