@@ -1052,6 +1052,166 @@
       "caption": "POV: you deleted the dating apps… again. 😮‍💨 Try one where he has to plan the date before you even say hi. Set your starting bid, read every offer and note, and say yes only to the date you want. The bid is the date budget — never a payment to you.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
       "tags_ig": "#seattle #seattlesingles #datingappfatigue #pov #datingforwomen #auctionbaby",
       "tags_tt": "#pov #datingapps #seattle #auctionbaby"
+    },
+    {
+      "id": "R01",
+      "slug": "which-date-gets-the-yes",
+      "title": "Which date gets the yes?",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.2,
+          "kicker": "Three guys bid on her",
+          "lines": [
+            "Which date",
+            "gets the *yes*?"
+          ]
+        },
+        {
+          "type": "prices",
+          "dur": 5.2,
+          "items": [
+            [
+              "1",
+              "$40 · Kerry Park sunset + thermos of cocoa"
+            ],
+            [
+              "2",
+              "$150 · Pike Place oysters + ferry at night"
+            ],
+            [
+              "3",
+              "$400 · Omakase, he picks you up"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "Comment *1, 2 or 3*."
+          ],
+          "sub": "Then send it to your bestie. See if she agrees."
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "On Auction Baby,",
+            "*she* decides."
+          ],
+          "sub": "The bid is the date budget. Never money to her."
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.9,
+      "caption": "Be honest… 1, 2 or 3? 👀 Drop your number, then send this to your bestie and see if she picks the same one. (Example bids, not real users.)\n\nOn Auction Baby, guys bid what they'd spend on your first date — the bid is the date budget, never money to you — and you say yes to the one you actually want.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
+      "tags_ig": "#seattle #seattlesingles #seattledating #firstdate #whichonewouldyoupick #auctionbaby",
+      "tags_tt": "#whichonewouldyoupick #firstdate #seattle #auctionbaby"
+    },
+    {
+      "id": "R02",
+      "slug": "send-to-your-bestie",
+      "title": "Send this to the friend who keeps getting 'hey'",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.4,
+          "kicker": "Send this to",
+          "lines": [
+            "the friend who",
+            "keeps getting *“hey”*"
+          ]
+        },
+        {
+          "type": "list",
+          "dur": 3.6,
+          "title": "She deserves:",
+          "items": [
+            "🍷  A man with a plan",
+            "📍  An actual place + time",
+            "✅  The final say"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "Set her",
+            "*starting bid* 👇"
+          ],
+          "sub": "Comment what her first date is worth"
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "Then send her",
+            "*this app*."
+          ]
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.9,
+      "caption": "Send this to the friend who keeps getting “hey” 😩 and comment what her first date is worth 👇\n\nOn Auction Baby, guys bid what they'd spend on the date (the bid is the date budget, never money to her) and she picks the one she likes. Get her on the floor — and come with her.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
+      "tags_ig": "#bestie #tagyourbestie #seattlesingles #seattle #datingappfatigue #auctionbaby",
+      "tags_tt": "#bestie #sendthistoyourbestie #seattle #auctionbaby"
+    },
+    {
+      "id": "R03",
+      "slug": "stitch-your-100-date",
+      "title": "Guys: what's your $100 first date in Seattle?",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.2,
+          "kicker": "Guys",
+          "lines": [
+            "You have *$100*.",
+            "Seattle. First date."
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "What's the *plan*?"
+          ],
+          "sub": "Stitch this. Women are judging."
+        },
+        {
+          "type": "list",
+          "dur": 3.6,
+          "title": "Best plans win on Auction Baby:",
+          "items": [
+            "💸  Bid = the date budget",
+            "📝  Your plan is your pitch",
+            "🔒  She says yes, then you meet"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "Ladies: rate",
+            "his plan *in the comments*."
+          ]
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.4,
+      "caption": "Guys: $100, Seattle, first date — what's your plan? Stitch this 🎬 Ladies, rate their plans in the comments 👇 Best one gets a shoutout.\n\nOn Auction Baby your bid is the date budget (never money sent to her) and your plan is your pitch. She picks.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
+      "tags_ig": "#seattle #seattledating #datenight #firstdateideas #seattlesingles #auctionbaby",
+      "tags_tt": "#stitch #firstdateideas #seattle #auctionbaby"
     }
   ],
   "carousels": [
