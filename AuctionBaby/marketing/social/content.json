@@ -1212,6 +1212,88 @@
       "caption": "Guys: $100, Seattle, first date — what's your plan? Stitch this 🎬 Ladies, rate their plans in the comments 👇 Best one gets a shoutout.\n\nOn Auction Baby your bid is the date budget (never money sent to her) and your plan is your pitch. She picks.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
       "tags_ig": "#seattle #seattledating #datenight #firstdateideas #seattlesingles #auctionbaby",
       "tags_tt": "#stitch #firstdateideas #seattle #auctionbaby"
+    },
+    {
+      "id": "VD01",
+      "slug": "seattle-valentines",
+      "title": "Seattle, single on Valentine's?",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.2,
+          "kicker": "Seattle · Feb 14",
+          "lines": [
+            "Single on",
+            "*Valentine's*?"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.0,
+          "lines": [
+            "Let them *bid*",
+            "on your date. 💘"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 1.8,
+          "kicker": "Be honest",
+          "lines": [
+            "Which Valentine's",
+            "date gets the *yes*?"
+          ]
+        },
+        {
+          "type": "prices",
+          "dur": 5.4,
+          "items": [
+            [
+              "1",
+              "$60 · Gas Works sunset picnic + hot chocolate"
+            ],
+            [
+              "2",
+              "$180 · Skyline dinner + dessert in Fremont"
+            ],
+            [
+              "3",
+              "$450 · Waterfront dinner + a night at the symphony"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "Comment *1, 2 or 3*."
+          ],
+          "sub": "Send this to your Valentine-less bestie 💌"
+        },
+        {
+          "type": "phone",
+          "dur": 2.6,
+          "img": "accepted.png",
+          "caption": "You pick. He plans Feb 14."
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "Don't spend Feb 14",
+            "*swiping*."
+          ],
+          "sub": "The bid is the date budget. Never money to her."
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.5,
+      "caption": "Seattle, single on Valentine's? 💘 Be honest: 1, 2 or 3? Drop your number and send this to your Valentine-less bestie. (Example bids, not real users.)\n\nOn Auction Baby, guys bid what they'd spend on your date — the bid is the date budget, never money to you — and you say yes to the one you want. Get on the floor before Feb 14.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
+      "tags_ig": "#valentinesday #seattle #seattlesingles #seattledating #singleonvalentines #galentines #auctionbaby",
+      "tags_tt": "#valentinesday #singleonvalentines #seattle #auctionbaby"
     }
   ],
   "carousels": [
