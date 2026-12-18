@@ -50,6 +50,24 @@ Pitch email (send it from your own address; most outlets list a tips or news inb
 - Late January: "Seattle's Valentine's floor opens Feb 1." Use a countdown in posts.
 - This is the best press window of the year for a dating app.
 
+### Founding-women Valentine's outreach (send around Feb 5)
+Send each message from your own phone, one person at a time, not as a group blast. The link includes tracking (`utm_source=founding_vday`), so installs from this outreach show up separately in Play Console under Traffic sources.
+
+**A. Women already on the app:**
+> Hey! Valentine's is next week 💘 and the Seattle floor is getting busy. Two quick favours: (1) refresh your profile and set your starting bid so you're near the top, and (2) send the app to one single friend who's sick of swiping. Guys bid what they'd spend on the date and you pick, never money to you, just the date budget. Here's the link to send her: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android&referrer=utm_source%3Dfounding_vday
+>
+> And if you'd repost our Valentine's video, I'd owe you one 🙏
+
+**B. Women you asked before who haven't joined yet:**
+> Hey! Quick one before Valentine's 💘 I'm getting the first Seattle women on Auction Baby before Feb 14. Guys bid what they'd spend on a first date with you, you pick the offer and the plan you like. It's free, 18+, and it's never money to you, just the date budget. Takes 2 minutes to set up: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android&referrer=utm_source%3Dfounding_vday
+>
+> Bring a friend, it's more fun with your bestie on the floor 😄
+
+**C. Follow-up (only if they said yes but haven't joined, after 2–3 days):**
+> No pressure at all! Just a reminder that the Valentine's floor is open till the 14th 💌 If anything in the app is confusing, tell me, I'm fixing things fast.
+
+**Rules:** every message is one-to-one, each person gets one follow-up at most, and nobody gets promises about matches, dates or how many men are on the app.
+
 ## What's already running
 - 20 posts are scheduled on Instagram and TikTok, all with Seattle hashtags.
 - Three Seattle-specific videos: S01 "Seattle, you're first" (Dec 21), S03 "Seattle ladies: set your price" (Dec 29), S02 "Seattle date ideas by budget" (Dec 30).
