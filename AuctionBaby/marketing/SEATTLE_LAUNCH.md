@@ -50,7 +50,7 @@ Pitch email (send it from your own address; most outlets list a tips or news inb
 - Late January: "Seattle's Valentine's floor opens Feb 1." Use a countdown in posts.
 - This is the best press window of the year for a dating app.
 
-### Founding-women Valentine's outreach (send around Feb 5)
+### Founding-women Valentine's outreach (send Feb 7–8, right after the Valentine's video posts)
 Send each message from your own phone, one person at a time, not as a group blast. The link includes tracking (`utm_source=founding_vday`), so installs from this outreach show up separately in Play Console under Traffic sources.
 
 **A. Women already on the app:**
