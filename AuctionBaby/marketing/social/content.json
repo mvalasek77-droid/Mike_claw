@@ -933,6 +933,125 @@
       "caption": "Seattle ladies 💅 On Auction Baby you set your starting bid, read every offer and note, and say yes to the date you actually want. The bid is the date budget — never a payment to you.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
       "tags_ig": "#seattle #seattlesingles #seattlewomen #datingforwomen #datingapp #auctionbaby",
       "tags_tt": "#seattle #seattlesingles #girltalk #auctionbaby"
+    },
+    {
+      "id": "W01",
+      "slug": "tired-of-hey",
+      "title": "Ladies, tired of \"hey\"?",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.0,
+          "kicker": "Ladies",
+          "lines": [
+            "Tired of *“hey”*?"
+          ]
+        },
+        {
+          "type": "list",
+          "dur": 3.8,
+          "title": "Sound familiar?",
+          "items": [
+            "💬  Endless small talk",
+            "👻  Matches who vanish",
+            "📅  Nobody ever makes a plan"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "Here, he leads",
+            "with a *plan*."
+          ]
+        },
+        {
+          "type": "phone",
+          "dur": 3.0,
+          "img": "inbox.png",
+          "caption": "Every bid = a real date plan"
+        },
+        {
+          "type": "phone",
+          "dur": 2.6,
+          "img": "accepted.png",
+          "caption": "You pick. He makes it happen."
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "No plan,",
+            "no *date*."
+          ],
+          "sub": "Free · 18+ · Now in Seattle"
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.75,
+      "caption": "Tired of “hey” and matches that go nowhere? 🙄 On Auction Baby he leads with a real plan — the place, the night, the budget — and you choose the one you actually want. His photo unlocks when you say yes. No plan, no date.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
+      "tags_ig": "#seattle #seattlesingles #datingappfatigue #datingforwomen #singlewomen #auctionbaby",
+      "tags_tt": "#seattle #datingapps #girltalk #auctionbaby"
+    },
+    {
+      "id": "W02",
+      "slug": "deleted-the-apps-again",
+      "title": "POV: you deleted the apps again",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.4,
+          "kicker": "POV",
+          "lines": [
+            "You deleted the",
+            "apps *again*."
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.6,
+          "lines": [
+            "What if he had to",
+            "*plan the date*",
+            "before you said hi?"
+          ]
+        },
+        {
+          "type": "phone",
+          "dur": 2.8,
+          "img": "inbox.png",
+          "caption": "Offers + plans come to you"
+        },
+        {
+          "type": "list",
+          "dur": 3.8,
+          "items": [
+            "✨  You set your starting bid",
+            "📝  Read every note",
+            "🔒  His photo unlocks when you say yes"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "Dating that feels",
+            "like being",
+            "*taken out*."
+          ]
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 2.1,
+      "caption": "POV: you deleted the dating apps… again. 😮‍💨 Try one where he has to plan the date before you even say hi. Set your starting bid, read every offer and note, and say yes only to the date you want. The bid is the date budget — never a payment to you.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
+      "tags_ig": "#seattle #seattlesingles #datingappfatigue #pov #datingforwomen #auctionbaby",
+      "tags_tt": "#pov #datingapps #seattle #auctionbaby"
     }
   ],
   "carousels": [
