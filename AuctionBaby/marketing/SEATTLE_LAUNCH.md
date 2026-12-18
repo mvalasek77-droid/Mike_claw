@@ -17,7 +17,7 @@ Do this this week, from your own network. Use friends, friends of friends, cowor
 > Hey! I just launched a dating app in Seattle called Auction Baby. Guys bid what they'd spend on a first date with you (dinner, drinks, a whole night out), and you pick the offer you like. It's never money to you, just the date budget. I'm looking for the first 25 Seattle women on the floor. Want to be one? It's free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android
 
 ## Step 2: Free press
-The concept is controversial, and controversy gets coverage. Pitch with the angle: *"Seattle founder launches a dating app where men bid on first dates."*
+The concept is controversial, and controversy gets coverage. Pitch with the angle: *"New dating app where men bid on first dates launches in Seattle."*
 
 | Outlet | Why |
 |---|---|
