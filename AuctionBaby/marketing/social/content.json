@@ -1294,6 +1294,121 @@
       "caption": "Seattle, single on Valentine's? 💘 Be honest: 1, 2 or 3? Drop your number and send this to your Valentine-less bestie. (Example bids, not real users.)\n\nOn Auction Baby, guys bid what they'd spend on your date — the bid is the date budget, never money to you — and you say yes to the one you want. Get on the floor before Feb 14.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+ · App preview shows sample profiles.",
       "tags_ig": "#valentinesday #seattle #seattlesingles #seattledating #singleonvalentines #galentines #auctionbaby",
       "tags_tt": "#valentinesday #singleonvalentines #seattle #auctionbaby"
+    },
+    {
+      "id": "M01",
+      "slug": "bidding-war-friday",
+      "title": "POV: three guys are bidding on your Friday",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.3,
+          "kicker": "POV",
+          "lines": [
+            "You put your",
+            "*Friday night* on the floor"
+          ]
+        },
+        {
+          "type": "prices",
+          "dur": 5.0,
+          "items": [
+            [
+              "$80",
+              "Tacos + a dive bar"
+            ],
+            [
+              "$150",
+              "Pike Place oysters + the ferry  ⬆ outbid"
+            ],
+            [
+              "$220",
+              "Rooftop dinner, he books it  ⬆ outbid"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "Three guys.",
+            "*One* Friday."
+          ],
+          "sub": "Example bids"
+        },
+        {
+          "type": "sold",
+          "dur": 3.4
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "You pick the plan,",
+            "not just the *price*."
+          ],
+          "sub": "The bid is the date budget. Never money to you."
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.6,
+      "caption": "POV: three guys are fighting over your Friday night 👀 Which one wins: the $80 taco night, the $150 oysters + ferry, or the $220 rooftop? Comment your pick. (Example bids.)\n\nOn Auction Baby guys bid what they'd spend on your date, the bid is the date budget, never money to you, and you choose the plan you actually want.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
+      "tags_ig": "#seattle #seattlesingles #seattledating #pov #firstdate #fridaynight #auctionbaby",
+      "tags_tt": "#pov #biddingwar #seattle #firstdate #auctionbaby"
+    },
+    {
+      "id": "M02",
+      "slug": "outbid-on-a-first-date",
+      "title": "Guys: you just got outbid on a first date",
+      "scenes": [
+        {
+          "type": "text",
+          "dur": 2.3,
+          "kicker": "Guys",
+          "lines": [
+            "You just got",
+            "*outbid* on a first date."
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.2,
+          "lines": [
+            "Another guy offered",
+            "a *better plan*."
+          ]
+        },
+        {
+          "type": "list",
+          "dur": 3.8,
+          "title": "Your move:",
+          "items": [
+            "⬆  Raise your bid",
+            "📝  Sweeten the plan",
+            "👀  Or watch him take her out"
+          ]
+        },
+        {
+          "type": "text",
+          "dur": 2.4,
+          "lines": [
+            "She picks the plan",
+            "she *likes best*."
+          ],
+          "sub": "The bid is the date budget. Never money to her."
+        },
+        {
+          "type": "end",
+          "dur": 2.6
+        }
+      ],
+      "cover": 1.4,
+      "caption": "Imagine getting outbid on a first date 😤 Another guy came in with a better plan. What's your counter? Comment your move 👇\n\nOn Auction Baby your bid is the date budget, never money sent to her, and your plan is your pitch. She picks.\n\n📲 Free on Google Play: https://play.google.com/store/apps/details?id=com.valasek.auctionbaby.android 18+",
+      "tags_ig": "#seattle #seattledating #seattlesingles #datingformen #firstdate #outbid #auctionbaby",
+      "tags_tt": "#outbid #datingadvice #seattle #firstdate #auctionbaby"
     }
   ],
   "carousels": [

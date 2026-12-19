@@ -15,7 +15,15 @@ This file is updated by the Monday/Thursday social review. It records **counts a
 
 **What it asks the founder first:** new formats or platforms, spending money, deleting posts that have already gone out, and contacting anyone.
 
+## Mindset: people want what they see others wanting
+Kids ignore a toy until another kid picks it up. Every post should show that desire: other people wanting the date, competing for it, or arguing about it.
+- **Formats that show desire win:** bidding wars (M01), outbid moments (M02), "which date gets the yes?" debates (R01, VD01), and "send to your bestie" (R02). Generic explainers come last.
+- **Comments are proof of desire.** Every post asks for a comment (a pick, a counter-offer, a rating). Count comments and replies as the main early signal. Remind the founder to reply to comments in the first hour, because a busy comment section draws more people in.
+- **Real numbers only.** Once the app has real activity (from /bids/activity or the signup emails), turn it into posts, for example "Seattle placed N bids this week." Never invent numbers, reactions or users. Example bids are always labelled as examples.
+- **Make each winner a series.** When a desire format works, make the next version (new Seattle dates, new prices) so the audience comes back for it.
+
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
 |---|---|---|---|---|---|
 | Dec 18 (baseline) | 0 / 0 | 0 | none (first posts go out Dec 21) | none | Queued share/debate content first: R01 (Dec 23), W01 (Dec 24), R02 (Dec 25) |
+| Dec 19 | 0 / 0 | 0 | none yet | none yet | Bidding-war videos added: M01 (Dec 22, replaces V03) and M02 (Dec 28, replaces V02) |
