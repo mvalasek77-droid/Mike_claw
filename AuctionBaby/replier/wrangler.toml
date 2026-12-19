@@ -1,0 +1,28 @@
+name = "auctionbaby-replier"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Check for new Instagram comments every 15 minutes.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Starts in DRY RUN: replies are drafted and logged, not posted.
+# Read the drafts at https://auctionbaby-replier.<subdomain>.workers.dev/log?key=<ADMIN_KEY>
+# then change this to "false" and redeploy to go live.
+DRY_RUN = "true"
+MAX_REPLIES_PER_RUN = "15"
+IG_API_VERSION = "v21.0"
+
+# Remembers which comments were handled, the refreshed token, and the log.
+# Create once:  npx wrangler kv namespace create replier-state
+# then paste the id it prints here.
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (never committed), set once each:
+#   npx wrangler secret put ANTHROPIC_API_KEY   # Claude Console API key
+#   npx wrangler secret put IG_ACCESS_TOKEN     # long-lived Instagram token
+#   npx wrangler secret put ADMIN_KEY           # any long random string; protects /log and /run
