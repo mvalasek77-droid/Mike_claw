@@ -26,7 +26,8 @@
  *   GET  /health                           liveness + config sanity
  *   POST /bids                             place a bid on another user     [auth]
  *   GET  /bids/incoming                    my inbox (pending bids on me)   [auth]
- *   GET  /bids/outgoing                    my outgoing bids                 [auth]
+ *   GET  /bids/outgoing                    my outgoing bids (+ competition) [auth]
+ *   GET  /bids/activity                    real floor activity (counts)    [auth]
  *   POST /bids/:id/accept                  accept a bid → mint a match     [auth]
  *   POST /bids/:id/decline                 decline a bid                   [auth]
  *   POST /bids/:id/withdraw                withdraw MY pending bid         [auth]
@@ -475,14 +476,66 @@ async function handleIncoming(request: Request, env: Env): Promise<Response> {
   });
 }
 
+/** GET /bids/activity  [auth]  — REAL floor activity, for social proof.
+ *
+ *  People want what they see others wanting, so the floor shows genuine
+ *  interest: how many bids each lot got this week, plus the latest bids
+ *  (lot + time only). This replaces a hard-coded "LIVE" ticker that showed
+ *  invented activity. Everything here is a real row in `bids`.
+ *
+ *  Privacy: no bidder identity and no amounts ever leave this endpoint.
+ *  Whispers are excluded (they're deliberately low-key). Lots in a block
+ *  relationship with the caller are left out. */
+async function handleActivity(request: Request, env: Env): Promise<Response> {
+  const userId = await authenticate(request, env);
+  if (!userId) return err("Unauthorized", 401);
+  const now = Date.now();
+  const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+  const twoDaysAgo = now - 48 * 60 * 60 * 1000;
+  const notBlocked =
+    `NOT EXISTS (SELECT 1 FROM blocks WHERE blocker_id = ?1 AND blocked_id = b.lot_id)
+     AND NOT EXISTS (SELECT 1 FROM blocks WHERE blocker_id = b.lot_id AND blocked_id = ?1)`;
+  const counts = await env.DB.prepare(
+    `SELECT b.lot_id AS lot_id, COUNT(*) AS n, COUNT(DISTINCT b.bidder_id) AS bidders, MAX(b.created_at) AS last_at
+       FROM bids b
+      WHERE b.created_at > ?2 AND b.is_whisper = 0 AND ${notBlocked}
+      GROUP BY b.lot_id`,
+  ).bind(userId, weekAgo).all<{ lot_id: string; n: number; bidders: number; last_at: number }>();
+  const recent = await env.DB.prepare(
+    `SELECT b.lot_id AS lot_id, b.created_at AS at
+       FROM bids b
+      WHERE b.created_at > ?2 AND b.is_whisper = 0 AND ${notBlocked}
+      ORDER BY b.created_at DESC LIMIT 10`,
+  ).bind(userId, twoDaysAgo).all<{ lot_id: string; at: number }>();
+  const lots: Record<string, { bids7d: number; bidders7d: number; lastBidAt: number }> = {};
+  for (const r of counts.results ?? []) {
+    lots[r.lot_id] = { bids7d: r.n, bidders7d: r.bidders, lastBidAt: r.last_at };
+  }
+  return json({
+    lots,
+    recent: (recent.results ?? []).map((r) => ({ lotId: r.lot_id, at: r.at })),
+    generatedAt: now,
+  });
+}
+
 /** GET /bids/outgoing  [auth]  — my outgoing, newest first. Symmetric to
- *  `/bids/incoming`: each row ships a minimal `lot` profile snapshot. */
+ *  `/bids/incoming`: each row ships a minimal `lot` profile snapshot.
+ *
+ *  Each PENDING bid also carries `competition`: how many other men bid on
+ *  the same lot after me, and whether any pending bid is higher than mine
+ *  (`outbid`). Counts and a yes/no only, never who or how much. */
 async function handleOutgoing(request: Request, env: Env): Promise<Response> {
   const userId = await authenticate(request, env);
   if (!userId) return err("Unauthorized", 401);
   // Symmetric filter for the bidder's outgoing list.
   const rows = await env.DB.prepare(
     `SELECT b.*,
+            (SELECT COUNT(*) FROM bids o
+              WHERE o.lot_id = b.lot_id AND o.bidder_id <> b.bidder_id AND o.status = 'pending'
+                AND o.is_whisper = 0 AND o.created_at > b.created_at) AS newer_count,
+            (SELECT COUNT(*) FROM bids o
+              WHERE o.lot_id = b.lot_id AND o.bidder_id <> b.bidder_id AND o.status = 'pending'
+                AND o.is_whisper = 0 AND o.amount > b.amount) AS higher_count,
             b.lot_id    AS peer_id,
             p.name      AS peer_name,
             p.hue       AS peer_hue,
@@ -496,11 +549,17 @@ async function handleOutgoing(request: Request, env: Env): Promise<Response> {
         AND NOT EXISTS (SELECT 1 FROM blocks WHERE blocker_id = ?1 AND blocked_id = b.lot_id)
         AND NOT EXISTS (SELECT 1 FROM blocks WHERE blocker_id = b.lot_id AND blocked_id = ?1)
       ORDER BY b.created_at DESC LIMIT 100`,
-  ).bind(userId).all<BidRow & PeerRow>();
+  ).bind(userId).all<BidRow & PeerRow & { newer_count: number; higher_count: number }>();
   const results = rows.results ?? [];
   const base = env.PHOTOS_PUBLIC_URL ?? undefined;
   return json({
-    bids: results.map((r) => ({ ...publicBid(r), lot: publicPeer(r, base) })),
+    bids: results.map((r) => ({
+      ...publicBid(r),
+      lot: publicPeer(r, base),
+      competition: r.status === "pending" && r.is_whisper !== 1
+        ? { newerBids: Number(r.newer_count) || 0, outbid: Number(r.higher_count) > 0 }
+        : null,
+    })),
   });
 }
 
@@ -856,6 +915,7 @@ export default {
     if (pathname === "/bids" && m === "POST") return handlePlaceBid(request, env);
     if (pathname === "/bids/incoming" && m === "GET") return handleIncoming(request, env);
     if (pathname === "/bids/outgoing" && m === "GET") return handleOutgoing(request, env);
+    if (pathname === "/bids/activity" && m === "GET") return handleActivity(request, env);
     let match = pathname.match(/^\/bids\/([A-Za-z0-9-]{36})\/accept$/);
     if (match && m === "POST") return handleAcceptBid(match[1], request, env);
     match = pathname.match(/^\/bids\/([A-Za-z0-9-]{36})\/decline$/);

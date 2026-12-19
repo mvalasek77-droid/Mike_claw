@@ -100,7 +100,45 @@
       }
     } catch (e) { /* keep demo floor */ }
     if (S.role === "woman") syncWomenFloor();
+    syncActivity();
   }
+  // ── Real social proof ──
+  // People want what they see other people wanting. The floor shows genuine
+  // interest only: bid counts and the latest bids from /bids/activity, and for
+  // men, whether another bid came in after theirs (or above it). Demo profiles
+  // never get numbers, and nothing is shown when there's nothing real to show.
+  async function syncActivity() {
+    if (!CONFIGURED() || !SIGNED_IN() || !API.activity) return;
+    const before = JSON.stringify([S.activity, S.myBidsByLot]);
+    try {
+      const a = await API.activity();
+      S.activity = { lots: (a && a.lots) || {}, recent: (a && a.recent) || [] };
+    } catch (e) { /* endpoint not deployed yet: show nothing */ }
+    if (S.role !== "woman") {
+      try {
+        const r = await API.outgoingBids();
+        const byLot = {};
+        (r.bids || []).forEach(b => {
+          if (b.status !== "pending" || b.isWhisper) return;
+          if (!byLot[b.lotId] || b.createdAt > byLot[b.lotId].createdAt) {
+            byLot[b.lotId] = { id: b.id, amount: b.amount, createdAt: b.createdAt, competition: b.competition || null };
+          }
+        });
+        S.myBidsByLot = byLot;
+      } catch (e) { /* keep last known */ }
+    }
+    if (JSON.stringify([S.activity, S.myBidsByLot]) === before) return;
+    save();
+    const h = location.hash.replace(/^#\/?/, "");
+    if (onFloorList() && S.role !== "woman") floor();
+    else if (/^lot\//.test(h) && S.role !== "woman") lotDetail(h.slice(4));
+  }
+  const heatFor = w => (!w || isDemoLot(w) || w.isMe) ? null : ((S.activity && S.activity.lots) || {})[w.id] || null;
+  const myBidOn = w => (!w || isDemoLot(w)) ? null : ((S.myBidsByLot || {})[w.id] || null);
+  const agoText = t => {
+    const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+    return m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago";
+  };
   async function syncWomenFloor() {
     if (!CONFIGURED() || !SIGNED_IN()) return;
     try {
@@ -919,8 +957,20 @@
     const mp = floorData.find(w => w.masterpiece);
     const hero = mp || floorData[0];
     const rest = floorData.filter(w => w !== hero);
-    const tickers = ["Marcus B. was outbid on Nova Ray — rebid incoming", "3 bidders are watching Mara Quinn", "A Vault of Gavels was just claimed"];
-    const tick = tickers[Math.floor(Date.now() / 6000) % tickers.length];
+    // Real activity only (this used to rotate invented lines). Outbid alerts
+    // for the viewer come first, then the latest real bids on lots on screen.
+    const byId = {}; floorData.forEach(w => { byId[w.id] = w; });
+    const tickers = [];
+    floorData.forEach(w => { const mb = myBidOn(w); if (mb && mb.competition && mb.competition.outbid) tickers.push("You've been outbid on " + w.name + ". Raise your bid or sweeten the plan"); });
+    ((S.activity && S.activity.recent) || []).forEach(e => { const w = byId[e.lotId]; if (w && !isDemoLot(w)) tickers.push("New bid on " + w.name + " · " + agoText(e.at)); });
+    const tick = tickers.length ? tickers[Math.floor(Date.now() / 6000) % tickers.length] : "";
+    const heatChip = w => {
+      const mb = myBidOn(w), h = heatFor(w);
+      if (mb && mb.competition && mb.competition.outbid) return `<span class="chip rose" data-heat="outbid">⚡ Outbid</span>`;
+      if (h && h.bids7d >= 2) return `<span class="chip" data-heat="hot">🔥 ${h.bids7d} bids this week</span>`;
+      if (h && h.bids7d === 1) return `<span class="chip" data-heat="one">1 bid this week</span>`;
+      return "";
+    };
     const lotCard = (w, isHero) => `
       <button class="lot ${isHero ? "hero" : ""}${w.masterpiece ? " masterpiece" : ""}" data-lot="${w.id}" style="width:100%;padding:0;text-align:left;background:none">
         <div class="art">${grad(w.hue, w.name, w.photo)}
@@ -933,7 +983,7 @@
           <div class="name">${esc(w.name)} <span class="muted" style="font-size:18px">${w.age}</span>${badges(w)}</div>
           ${w.bio ? `<div class="lot-bio">${esc(w.bio)}</div>` : ""}
           ${w.prompts && w.prompts[0] ? `<div class="lot-prompt"><span class="lot-prompt-label">${esc(w.prompts[0].q)}</span> ${esc(w.prompts[0].a)}</div>` : ""}
-          <div class="tags"><span class="chip">${esc(w.city)}</span><span class="chip on">${money(w.startingBid)} floor</span></div>
+          <div class="tags"><span class="chip">${esc(w.city)}</span><span class="chip on">${money(w.startingBid)} floor</span>${heatChip(w)}</div>
         </div>
       </button>`;
     const isWomanBrowsing = S.role === "woman";
@@ -947,7 +997,7 @@
         <input id="floorSearch" type="text" placeholder="Search by name…" value="${esc(floorSearch)}" style="width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:400 15px/1.4 var(--sans);box-sizing:border-box;outline:none">
         <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:16px;pointer-events:none">&#128269;</span>
       </div>
-      <div class="ticker"><span class="dot"></span><span class="live">LIVE</span><span class="grow">${esc(tick)}</span></div>
+      ${tick ? `<div class="ticker"><span class="dot"></span><span class="live">LIVE</span><span class="grow">${esc(tick)}</span></div>` : ""}
       <div class="house-rules">
         <div class="house-rules-title">House Rules</div>
         <div class="house-rules-text">AI "Copycat" profiles walk the floor unlabelled. Bid on one and you're told instantly — it costs you reputation, never money. Spot the fakes.</div>
@@ -1002,6 +1052,29 @@
     pager.addEventListener("mouseleave", () => { if (dragging) { dragging = false; track.style.transition = "transform .3s ease"; moveTo(current); deltaX = 0; } });
   }
 
+  // Lot detail: what other men are doing on this lot, from real data only.
+  function competitionCard(w) {
+    if (!w || w.isMe || S.role === "woman") return "";
+    const mb = myBidOn(w), h = heatFor(w);
+    const box = (icon, title, body, btn) => `<div class="glass detail-card" data-competition style="border-color:rgba(230,184,0,.4)">
+        <div class="row" style="gap:10px;align-items:flex-start"><span style="font-size:20px">${icon}</span><div class="grow">
+          <div style="font:800 15px/1.3 var(--sans);color:var(--ink)">${title}</div>
+          <div class="faint" style="font-size:13px;line-height:1.4;margin-top:4px">${body}</div>
+          ${btn ? `<button class="btn" data-raise style="margin-top:10px">${btn}</button>` : ""}</div></div></div>`;
+    const name = esc(w.name);
+    if (mb && mb.competition && mb.competition.outbid) {
+      return box("⚡", "You've been outbid on " + name, "Another man bid higher. She picks the plan she likes best, so raise your bid or sweeten the plan.", "Raise my bid");
+    }
+    if (mb && mb.competition && mb.competition.newerBids > 0) {
+      const n = mb.competition.newerBids;
+      return box("👀", n + (n === 1 ? " more man has" : " more men have") + " bid on " + name + " since you did", "Your " + money(mb.amount) + " bid is still in. A better plan can stand out.", "Improve my bid");
+    }
+    if (mb) return box("✅", "Your " + money(mb.amount) + " bid is in", name + " hasn't decided yet. You'll hear the moment she does.", "");
+    if (h && h.bidders7d >= 2) return box("🔥", h.bidders7d + " men bid on " + name + " this week", "She picks the plan she likes most, not just the biggest number.", "");
+    if (h && h.bidders7d === 1) return box("🔥", "Someone bid on " + name + " this week", "She picks the plan she likes most, not just the biggest number.", "");
+    return "";
+  }
+
   function lotDetail(id) {
     const w = S.floor.find(x => x.id === id); if (!w) return go("/floor");
     const stars = showcaseStars(w.showcase);
@@ -1024,6 +1097,7 @@
           <div class="faint" style="margin-top:2px">${esc(w.city)}</div>
         </div>
       </div>
+      ${competitionCard(w)}
 
       ${w.bio ? `<div class="glass detail-card">
         <div class="detail-title"><span class="dt-icon">📝</span> About</div>
@@ -1113,6 +1187,8 @@
       : `<button class="btn" data-bid="${w.id}">Bid · floor ${money(w.startingBid)}</button>`}</div>`;
 
     app.querySelector("[data-back]").onclick = () => go("/floor");
+    const raise = app.querySelector("[data-raise]");
+    if (raise) raise.onclick = () => bidSheet(w);
     const bidBtn = app.querySelector("[data-bid]");
     if (bidBtn) bidBtn.onclick = () => {
       // A guest can look at a lot but not bid on a real person.
@@ -1395,8 +1471,15 @@
     // the client itself. Route their bids through the local simulation for
     // EVERYONE (signed in or not): same floor, same experience, no 404s.
     if (CONFIGURED() && SIGNED_IN() && !isDemoLot(w)) {
+      const prior = myBidOn(w);
       API.placeBid(w.id, amount, note || "", { gilded: !!gild, insured: !!insure })
-        .then(() => { toast(gild ? "Gilded bid placed — she'll see it first." : "Bid placed — you'll be notified if she accepts."); syncMatches(); })
+        .then(() => {
+          // Raising: retire the earlier pending bid so she sees one bid per man.
+          if (prior && prior.id && API.withdrawBid) API.withdrawBid(prior.id).catch(() => {}).then(() => syncActivity());
+          else syncActivity();
+          toast(prior ? "Bid updated — she'll see your new offer." : (gild ? "Gilded bid placed — she'll see it first." : "Bid placed — you'll be notified if she accepts."));
+          syncMatches();
+        })
         .catch(e => {
           if (gavelCost) { S.wallet += gavelCost; save(); }
           // The profile was deleted (or never existed server-side): drop it

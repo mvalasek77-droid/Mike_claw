@@ -182,6 +182,9 @@
     placeBid: (lotId, amount, note, opts) => match("/bids", { method: "POST", body: { lotId, amount, note, ...opts } }),
     outgoingBids: () => match("/bids/outgoing"),
     incomingBids: () => match("/bids/incoming"),
+    withdrawBid: (id) => match(`/bids/${id}/withdraw`, { method: "POST" }),
+    // Real floor activity (bid counts per lot, latest bids). No identities or amounts.
+    activity: () => match("/bids/activity"),
     acceptBid: (id) => match(`/bids/${id}/accept`, { method: "POST" }),
     declineBid: (id) => match(`/bids/${id}/decline`, { method: "POST" }),
     matches: () => match("/matches"),
