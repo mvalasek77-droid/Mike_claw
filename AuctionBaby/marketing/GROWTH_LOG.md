@@ -22,8 +22,16 @@ Kids ignore a toy until another kid picks it up. Every post should show that des
 - **Real numbers only.** Once the app has real activity (from /bids/activity or the signup emails), turn it into posts, for example "Seattle placed N bids this week." Never invent numbers, reactions or users. Example bids are always labelled as examples.
 - **Make each winner a series.** When a desire format works, make the next version (new Seattle dates, new prices) so the audience comes back for it.
 
+## Goal: user acquisition (set by the owner Dec 23)
+Every review answers one question first: did we get more real installs and signups than last time? Views and comments only count if they lead there.
+- **Reach problem** (posts get under 50 views after 48h): the creative is not being tested at all. Fix distribution before changing videos: account setup, captions, posting cadence, and channels outside our own two accounts.
+- **Creative problem** (hundreds of views, no profile visits or comments): change hooks and formats.
+- **Funnel problem** (installs in Play Console, no signups): fix onboarding in the app.
+- Monitoring is daily, not twice a week, until signups start.
+
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
 |---|---|---|---|---|---|
 | Dec 18 (baseline) | 0 / 0 | 0 | none (first posts go out Dec 21) | none | Queued share/debate content first: R01 (Dec 23), W01 (Dec 24), R02 (Dec 25) |
 | Dec 19 | 0 / 0 | 0 | none yet | none yet | Bidding-war videos added: M01 (Dec 22, replaces V03) and M02 (Dec 28, replaces V02) |
+| Dec 23 | 0 / 0 | 0 | M01 on IG: 1 view (bidding war) | S01 on IG and TikTok, M01 on TikTok: 0 views | Reach problem: 4 posts had 0–1 views each, so nobody is seeing them yet. No video swaps. Moved to daily reviews and escalated distribution fixes to the owner (account setup, link in bio, extra channels) |
