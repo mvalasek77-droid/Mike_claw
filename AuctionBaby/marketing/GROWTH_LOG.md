@@ -28,6 +28,7 @@ Every review answers one question first: did we get more real installs and signu
 - **Creative problem** (hundreds of views, no profile visits or comments): change hooks and formats.
 - **Funnel problem** (installs in Play Console, no signups): fix onboarding in the app.
 - Monitoring is daily, not twice a week, until signups start.
+- **Link rule (owner, Dec 23):** captions say "Free on Google Play, link in bio (search “Auction Baby”). 18+" instead of a raw URL. The Play link lives in the Instagram and TikTok bios, where people can tap it. Bare URLs in captions can't be tapped and can hold back reach on new accounts.
 
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
