@@ -1,28 +1,28 @@
 {
-  "generated_for": "2026-12-24T00",
+  "generated_for": "2026-12-24T01",
   "posts": [
     {
       "community": null,
       "title": null,
       "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 90,
+      "score": 66,
       "reactions": [
         {
           "kind": "strong",
-          "count": 8
+          "count": 25
         },
         {
           "kind": "respect",
-          "count": 14
+          "count": 15
         },
         {
           "kind": "lol",
-          "count": 12
+          "count": 25
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "41850be6-7761-7245-82f6-b30ea52235fb",
+      "id": "d07a10a1-d82e-387f-0e18-78263c8cffa1",
       "author": {
         "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
         "handle": "@newbro",
@@ -31,42 +31,75 @@
         "bro_cred": 40
       },
       "image_url": null,
-      "comment_count": 12,
-      "created_at": "2026-12-23T21:48:58+00:00",
+      "comment_count": 5,
+      "created_at": "2026-12-23T23:21:27+00:00",
       "my_vote": 0
     },
     {
       "community": null,
       "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 42,
+      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
+      "score": 44,
       "reactions": [
         {
-          "kind": "respect",
-          "count": 24
-        },
-        {
           "kind": "strong",
-          "count": 25
+          "count": 14
         },
         {
-          "kind": "like",
-          "count": 34
+          "kind": "respect",
+          "count": 17
+        },
+        {
+          "kind": "lol",
+          "count": 35
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "f17669f0-cca4-e199-23d9-4f1d50bc5ab2",
+      "id": "a1d3729e-e256-3c44-0819-8ce0624e3989",
       "author": {
-        "id": "88da342c-12c1-951a-f0bc-99247785f086",
-        "handle": "@theoknows",
-        "display_name": "Theo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
-        "bro_cred": 1120
+        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
+        "handle": "@coachmike",
+        "display_name": "Coach Mike",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
+        "bro_cred": 4200
       },
       "image_url": null,
-      "comment_count": 98,
-      "created_at": "2026-12-23T21:35:58+00:00",
+      "comment_count": 62,
+      "created_at": "2026-12-24T00:07:27+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "e6e12bde-c99f-f89a-5f96-3cfdd3839629",
+        "name": "Stoic Bros",
+        "slug": "philosophy",
+        "member_count": 22300,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/philosophy.png",
+        "is_joined": true
+      },
+      "title": "On discipline vs motivation",
+      "body": "Motivation gets you started. Discipline is what shows up at 5am.",
+      "score": 68,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 1
+        }
+      ],
+      "id": "ba824adc-99a8-1117-277a-7da98bf4b09c",
+      "author": {
+        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
+        "handle": "@newbro",
+        "display_name": "Sam",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
+        "bro_cred": 40
+      },
+      "image_url": null,
+      "comment_count": 113,
+      "created_at": "2026-12-23T20:46:27+00:00",
       "my_vote": 0
     },
     {
@@ -78,43 +111,13 @@
         "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
         "is_joined": true
       },
-      "title": "Built a treehouse this weekend",
-      "body": "Kid 'helped'. Took twice as long. Best two days of the year.",
-      "score": 231,
+      "title": "Tips for a 5am toddler?",
+      "body": "He's up before the sun. How do you bros keep your sanity?",
+      "score": 252,
       "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "c56f7342-473b-090d-17af-6e1a69bbaa23",
-      "author": {
-        "id": "337023ca-f0d6-6b4b-335e-42aa37ae608b",
-        "handle": "@you",
-        "display_name": "You",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/you.png",
-        "bro_cred": 1280
-      },
-      "image_url": null,
-      "comment_count": 7,
-      "created_at": "2026-12-23T21:38:58+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
-      "score": 24,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 5
-        },
-        {
-          "kind": "strong",
-          "count": 19
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "496bbb67-dfd9-551f-2213-9e6fa1081913",
+      "id": "506b2eb0-294f-4fc4-2fa6-449561e19626",
       "author": {
         "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
         "handle": "@rajlifts",
@@ -123,36 +126,8 @@
         "bro_cred": 3050
       },
       "image_url": null,
-      "comment_count": 85,
-      "created_at": "2026-12-23T19:25:58+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": {
-        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
-        "name": "Dad Mode",
-        "slug": "fatherhood",
-        "member_count": 58700,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
-        "is_joined": true
-      },
-      "title": "First steps today",
-      "body": "Caught it on video. Did not expect to tear up. Worth every sleepless night.",
-      "score": 184,
-      "reactions": [],
-      "my_reaction": null,
-      "awards": [],
-      "id": "3de0f8f9-53c9-b8a1-2c97-c48faeb5305e",
-      "author": {
-        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
-        "handle": "@newbro",
-        "display_name": "Sam",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
-        "bro_cred": 40
-      },
-      "image_url": null,
-      "comment_count": 44,
-      "created_at": "2026-12-23T21:49:58+00:00",
+      "comment_count": 109,
+      "created_at": "2026-12-23T21:06:27+00:00",
       "my_vote": 0
     },
     {
@@ -166,21 +141,51 @@
       },
       "title": "Memento mori \u2014 keeps me grounded",
       "body": "Read a page of Marcus Aurelius every morning. Recommend it.",
-      "score": 300,
+      "score": 79,
       "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "9130469e-9492-7d0a-39fa-7e4e6a9a1a83",
+      "id": "5f801f21-9cf7-8478-6b7f-923619af2c42",
       "author": {
-        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
-        "handle": "@rajlifts",
-        "display_name": "Raj",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
-        "bro_cred": 3050
+        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
+        "handle": "@newbro",
+        "display_name": "Sam",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
+        "bro_cred": 40
       },
       "image_url": null,
-      "comment_count": 63,
-      "created_at": "2026-12-23T19:31:58+00:00",
+      "comment_count": 4,
+      "created_at": "2026-12-23T18:28:27+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
+      "score": 56,
+      "reactions": [
+        {
+          "kind": "respect",
+          "count": 17
+        },
+        {
+          "kind": "strong",
+          "count": 25
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "8b5adf12-9711-dfd2-905d-99691006369f",
+      "author": {
+        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
+        "handle": "@coachdave",
+        "display_name": "Dave",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
+        "bro_cred": 9300
+      },
+      "image_url": null,
+      "comment_count": 70,
+      "created_at": "2026-12-23T20:31:27+00:00",
       "my_vote": 0
     }
   ],
