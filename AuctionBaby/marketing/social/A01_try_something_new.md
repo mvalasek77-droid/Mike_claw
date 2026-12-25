@@ -4,7 +4,7 @@ A short, aspirational video: a stylish woman enjoying a Seattle date night, with
 She is a **labeled AI model, not a user**. She never says she's on the app or describes an experience.
 
 ## Rules for this video
-- Turn on the platform AI label on both channels, and show "AI-generated · not a real user" on screen the whole time.
+- If AI-generated: turn on the platform AI label on both channels and end the caption with "AI-generated model". No on-screen chip. If she's a real woman filmed on a phone (with her written OK to use the footage), no label is needed.
 - She is clearly an adult (late 20s to early 30s), fully and stylishly dressed, and tasteful: think lifestyle ad, not thirst trap. Explicit or suggestive content gets held back by both platforms anyway.
 - She must not resemble any real person or celebrity.
 - She never says "I'm on Auction Baby" or "I met my date here". She only invites.
@@ -36,3 +36,8 @@ Seattle, when did dating stop being fun? 🌲 Try something new: on Auction Baby
 
 IG tags: #seattle #seattlesingles #seattledating #datenight #trysomethingnew #auctionbaby
 TikTok tags: #seattle #seattlesingles #datenight #trysomethingnew #auctionbaby
+
+## Free workflow (no paid tools)
+1. Make the 5 clips for free: Gemini app (Veo, has a free tier), Kling app (free daily credits), or a friend on a phone. Vertical, 2 to 3 seconds each. If her voice line is in clip 5, keep the sound.
+2. Name them 1.mp4 to 5.mp4 and drop them in a subfolder of Google Drive "Auction Baby clips (drop here)" (https://drive.google.com/drive/folders/1MhHZwWWsuwLyxFlae0xp2G-dsysTfQCS), e.g. "A01 ai" or "A01 real". "ai" or "real" in the folder name sets the label.
+3. The daily review picks it up and runs `python3 edit_clips.py <clips> <out.mp4>`, which crops to vertical, adds the lines and the end card. It checks the frames and schedules the post on both channels at the next free 7 PM slot.
