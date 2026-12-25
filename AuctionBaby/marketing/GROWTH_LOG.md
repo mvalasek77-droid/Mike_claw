@@ -30,6 +30,16 @@ Every review answers one question first: did we get more real installs and signu
 - Monitoring is daily, not twice a week, until signups start.
 - **Link rule (owner, Dec 23):** captions say "Free on Google Play, link in bio (search “Auction Baby”). 18+" instead of a raw URL. The Play link lives in the Instagram and TikTok bios, where people can tap it. Bare URLs in captions can't be tapped and can hold back reach on new accounts.
 
+## How the feeds work (researched Dec 25, from marketing guides; neither platform publishes exact weights)
+**TikTok For You.** Each video goes to a small test group of non-followers. Strong completion, watch time, saves and shares unlock bigger rounds. Follower count isn't a direct factor, and TikTok deliberately mixes in new creators. Zero views on every post means the video never reached the test group, so the account is the problem, not the video. The US feed reportedly moved to a separately retrained model in 2026, with no public detail.
+**Instagram Reels.** Mosseri's three main signals are watch time (seconds watched), likes per reach, and sends per reach (DM shares). Sends matter most for reaching non-followers. Instagram favors original content and holds back reposts and watermarked videos.
+**What we do about it:**
+1. A face or person in the first second, and a hook on screen before second 2. Our average hold is 5 s of a 15 s video.
+2. Ask people to send the video to someone ("send this to your bestie"), not only to comment.
+3. Keep videos 8 to 15 seconds so they get watched to the end and replayed.
+4. Captions and on-screen text carry search words: Seattle, first date, date night, dating app.
+5. No raw URLs in captions, no watermarks, one post a day at most per channel.
+
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
 |---|---|---|---|---|---|
