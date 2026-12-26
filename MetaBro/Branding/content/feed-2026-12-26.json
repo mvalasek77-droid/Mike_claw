@@ -1,52 +1,28 @@
 {
-  "generated_for": "2026-12-26T15",
+  "generated_for": "2026-12-26T17",
   "posts": [
-    {
-      "community": {
-        "id": "1e27fcd8-c8ff-7cac-af7b-60a88268cbe1",
-        "name": "Garage Gearheads",
-        "slug": "cars",
-        "member_count": 141200,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/cars.png",
-        "is_joined": true
-      },
-      "title": "Manual or auto for a first project car?",
-      "body": "Want something I can wrench on cheaply. Thoughts?",
-      "score": 171,
-      "reactions": [],
-      "my_reaction": null,
-      "awards": [],
-      "id": "78b59747-a047-7f75-8b85-586f67b0502e",
-      "author": {
-        "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
-        "handle": "@ironbro",
-        "display_name": "Marcus",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/ironbro.png",
-        "bro_cred": 4820
-      },
-      "image_url": null,
-      "comment_count": 74,
-      "created_at": "2026-12-26T15:28:11+00:00",
-      "my_vote": 0
-    },
     {
       "community": null,
       "title": null,
-      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
-      "score": 35,
+      "body": "Just hit a year sober. Grateful for this crew.",
+      "score": 62,
       "reactions": [
         {
           "kind": "respect",
-          "count": 16
+          "count": 9
         },
         {
           "kind": "strong",
-          "count": 17
+          "count": 29
+        },
+        {
+          "kind": "like",
+          "count": 28
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "bdc5bfe6-789d-a8ef-7396-a82361072b19",
+      "id": "62259ed6-1c85-8b6d-e0d1-c35f4a9cb390",
       "author": {
         "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
         "handle": "@leobuilds",
@@ -55,41 +31,38 @@
         "bro_cred": 760
       },
       "image_url": null,
-      "comment_count": 98,
-      "created_at": "2026-12-26T12:18:11+00:00",
+      "comment_count": 7,
+      "created_at": "2026-12-26T14:10:05+00:00",
       "my_vote": 0
     },
     {
-      "community": {
-        "id": "369ccbe1-980c-cd6b-4b8b-e6cb2c492438",
-        "name": "Grill Masters",
-        "slug": "bbq",
-        "member_count": 96400,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
-        "is_joined": true
-      },
-      "title": "Reverse sear is the only way",
-      "body": "Smoke to 120, rest, then blast it. Edge to edge pink every time.",
-      "score": 217,
-      "reactions": [],
-      "my_reaction": null,
-      "awards": [
+      "community": null,
+      "title": null,
+      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
+      "score": 18,
+      "reactions": [
         {
-          "kind": "champ",
-          "count": 2
+          "kind": "respect",
+          "count": 28
+        },
+        {
+          "kind": "strong",
+          "count": 36
         }
       ],
-      "id": "260e6e20-391d-038b-6a1c-106ea5312ebd",
+      "my_reaction": null,
+      "awards": [],
+      "id": "4e005928-b468-42a0-e9ec-eb01b74b5508",
       "author": {
-        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
-        "handle": "@newbro",
-        "display_name": "Sam",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
-        "bro_cred": 40
+        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
+        "handle": "@rajlifts",
+        "display_name": "Raj",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
+        "bro_cred": 3050
       },
       "image_url": null,
-      "comment_count": 26,
-      "created_at": "2026-12-26T13:27:11+00:00",
+      "comment_count": 116,
+      "created_at": "2026-12-26T15:02:05+00:00",
       "my_vote": 0
     },
     {
@@ -103,51 +76,21 @@
       },
       "title": "Hit a new deadlift PR today",
       "body": "405 for a clean triple. Sleep and protein, that's the whole secret.",
-      "score": 259,
+      "score": 297,
       "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "df9a2ec4-1d62-ae6c-5841-39d1569f94fa",
+      "id": "1b294b4d-527f-bc11-a904-92a366c73526",
       "author": {
-        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
-        "handle": "@leobuilds",
-        "display_name": "Leo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
-        "bro_cred": 760
+        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
+        "handle": "@rajlifts",
+        "display_name": "Raj",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
+        "bro_cred": 3050
       },
       "image_url": null,
-      "comment_count": 39,
-      "created_at": "2026-12-26T11:46:11+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Anyone up for a sunrise hike this weekend?",
-      "score": 35,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 40
-        },
-        {
-          "kind": "like",
-          "count": 11
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "a4fcd1b5-79c2-69a9-e5e7-03b1ca54d2a5",
-      "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
-      },
-      "image_url": null,
-      "comment_count": 5,
-      "created_at": "2026-12-26T12:22:11+00:00",
+      "comment_count": 76,
+      "created_at": "2026-12-26T13:14:05+00:00",
       "my_vote": 0
     },
     {
@@ -159,18 +102,74 @@
         "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fitness.png",
         "is_joined": true
       },
-      "title": "PSA: warm up your rotator cuffs, bros",
-      "body": "Saved my bench after years of nagging pain. Here's the routine.",
-      "score": 207,
+      "title": "Mobility > maxing out",
+      "body": "Ten minutes of hips and shoulders before every session. Game changer.",
+      "score": 142,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [],
+      "id": "54dd1add-7199-3455-6e0b-e4ad1362e4cd",
+      "author": {
+        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
+        "handle": "@coachmike",
+        "display_name": "Coach Mike",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
+        "bro_cred": 4200
+      },
+      "image_url": null,
+      "comment_count": 102,
+      "created_at": "2026-12-26T12:26:05+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "369ccbe1-980c-cd6b-4b8b-e6cb2c492438",
+        "name": "Grill Masters",
+        "slug": "bbq",
+        "member_count": 96400,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
+        "is_joined": true
+      },
+      "title": "Low and slow brisket \u2014 14 hours",
+      "body": "Wrapped at 165, pulled at 203. Bark was unreal. AMA.",
+      "score": 89,
+      "reactions": [],
+      "my_reaction": null,
+      "awards": [],
+      "id": "d75b38db-44a4-5aa5-5011-0def24fbbd8b",
+      "author": {
+        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
+        "handle": "@rajlifts",
+        "display_name": "Raj",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
+        "bro_cred": 3050
+      },
+      "image_url": null,
+      "comment_count": 75,
+      "created_at": "2026-12-26T11:21:05+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": {
+        "id": "1e27fcd8-c8ff-7cac-af7b-60a88268cbe1",
+        "name": "Garage Gearheads",
+        "slug": "cars",
+        "member_count": 141200,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/cars.png",
+        "is_joined": true
+      },
+      "title": "Manual or auto for a first project car?",
+      "body": "Want something I can wrench on cheaply. Thoughts?",
+      "score": 166,
       "reactions": [],
       "my_reaction": null,
       "awards": [
         {
           "kind": "champ",
-          "count": 1
+          "count": 3
         }
       ],
-      "id": "29e6e2d9-3ea0-f9d1-0e65-ffdbcc85a710",
+      "id": "cbdc84b4-260d-b2cf-afa9-ce2bfed3681e",
       "author": {
         "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
         "handle": "@newbro",
@@ -179,8 +178,8 @@
         "bro_cred": 40
       },
       "image_url": null,
-      "comment_count": 14,
-      "created_at": "2026-12-26T12:05:11+00:00",
+      "comment_count": 36,
+      "created_at": "2026-12-26T11:02:05+00:00",
       "my_vote": 0
     }
   ],
