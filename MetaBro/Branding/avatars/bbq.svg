@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(24 0.5 0.5)">
-      <stop offset="0" stop-color="#5C8CFF"/><stop offset="1" stop-color="#3A41C6"/>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(226 0.5 0.5)">
+      <stop offset="0" stop-color="#7B61FF"/><stop offset="1" stop-color="#3A41C6"/>
     </linearGradient>
     <clipPath id="c"><rect width="512" height="512" rx="113"/></clipPath>
   </defs>
   <g clip-path="url(#c)">
     <rect width="512" height="512" fill="url(#g)"/>
-    <circle cx="222" cy="220" r="72" fill="#FFFFFF" fill-opacity="0.17"/><circle cx="208" cy="245" r="161" fill="#FFFFFF" fill-opacity="0.15"/><circle cx="198" cy="80" r="117" fill="#FFFFFF" fill-opacity="0.16"/><circle cx="279" cy="145" r="113" fill="#FFFFFF" fill-opacity="0.16"/>
+    <circle cx="271" cy="199" r="207" fill="#FFFFFF" fill-opacity="0.10"/><circle cx="278" cy="85" r="146" fill="#FFFFFF" fill-opacity="0.14"/><circle cx="286" cy="231" r="160" fill="#FFFFFF" fill-opacity="0.12"/><circle cx="180" cy="224" r="190" fill="#FFFFFF" fill-opacity="0.11"/>
     <ellipse cx="164" cy="123" rx="307" ry="215"
              fill="#FFFFFF" fill-opacity="0.12"/>
     <rect x="123" y="123" width="266" height="266" rx="82" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.35"/>
