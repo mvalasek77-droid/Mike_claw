@@ -40,6 +40,14 @@ Every review answers one question first: did we get more real installs and signu
 4. Captions and on-screen text carry search words: Seattle, first date, date night, dating app.
 5. No raw URLs in captions, no watermarks, one post a day at most per channel.
 
+## Reaching women fed up with dating apps (no ads, Dec 27)
+Organic feeds don't let us pick an audience the way ads do. They decide who sees a video from its words, its hashtags, and who watches it to the end. So we tell the feed who it's for:
+1. **Say it in the first second, on screen and in the caption:** "dating app burnout", "done with dating apps", "deleted the apps". Women search these phrases on TikTok and Instagram.
+2. **Hashtags:** #datingappfatigue #datingburnout #datingapps #singlewomen with #seattle and #seattlesingles.
+3. **Prompts that only she can answer:** "What would you add?", "1 to 10?", "send to the friend who's over it". Her comments and DM shares teach the feed to find more women like her.
+4. **Owner, 15 minutes a day, from the brand account:** leave a real, funny comment (no link, no pitch) on 5 popular "dating app burnout" videos by women creators. The account shows up where the audience already is, and some will tap through to the profile. Don't promote in comments, or the account will be flagged as spam.
+5. **Series:** W01 (Dec 24), W02 (Jan 4), W03 (Dec 30), W04 (Jan 6). Whichever one gets the most comments and sends gets two follow-ups.
+
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
 |---|---|---|---|---|---|
