@@ -1,66 +1,98 @@
 {
-  "generated_for": "2026-12-27T06",
+  "generated_for": "2026-12-27T09",
   "posts": [
     {
-      "community": {
-        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
-        "name": "Dad Mode",
-        "slug": "fatherhood",
-        "member_count": 58700,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
-        "is_joined": true
-      },
-      "title": "First steps today",
-      "body": "Caught it on video. Did not expect to tear up. Worth every sleepless night.",
-      "score": 52,
-      "reactions": [],
+      "community": null,
+      "title": null,
+      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
+      "score": 75,
+      "reactions": [
+        {
+          "kind": "respect",
+          "count": 16
+        },
+        {
+          "kind": "strong",
+          "count": 30
+        }
+      ],
       "my_reaction": null,
       "awards": [],
-      "id": "3956497e-c8b5-949d-4882-8a606c62efae",
+      "id": "c9693414-c8a6-c900-2cf1-0473c135da16",
       "author": {
-        "id": "88da342c-12c1-951a-f0bc-99247785f086",
-        "handle": "@theoknows",
-        "display_name": "Theo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
-        "bro_cred": 1120
+        "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
+        "handle": "@ironbro",
+        "display_name": "Marcus",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/ironbro.png",
+        "bro_cred": 4820
       },
       "image_url": null,
-      "comment_count": 57,
-      "created_at": "2026-12-27T05:06:19+00:00",
+      "comment_count": 118,
+      "created_at": "2026-12-27T08:31:48+00:00",
       "my_vote": 0
     },
     {
       "community": null,
       "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 44,
+      "body": "Just hit a year sober. Grateful for this crew.",
+      "score": 28,
       "reactions": [
         {
-          "kind": "strong",
-          "count": 18
-        },
-        {
           "kind": "respect",
-          "count": 31
+          "count": 40
         },
         {
-          "kind": "lol",
-          "count": 4
+          "kind": "strong",
+          "count": 41
+        },
+        {
+          "kind": "like",
+          "count": 33
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "bbe2716d-2a43-966a-833f-9b3872d36db6",
+      "id": "3d3963f0-96c4-81a3-35a5-09f24ab72fc6",
       "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
+        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
+        "handle": "@leobuilds",
+        "display_name": "Leo",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
+        "bro_cred": 760
       },
       "image_url": null,
-      "comment_count": 36,
-      "created_at": "2026-12-27T03:25:19+00:00",
+      "comment_count": 68,
+      "created_at": "2026-12-27T06:26:48+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Anyone up for a sunrise hike this weekend?",
+      "score": 36,
+      "reactions": [
+        {
+          "kind": "strong",
+          "count": 33
+        },
+        {
+          "kind": "like",
+          "count": 15
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "fa28f8ea-1c40-8e1a-71e0-aeae53f2eece",
+      "author": {
+        "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
+        "handle": "@ironbro",
+        "display_name": "Marcus",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/ironbro.png",
+        "bro_cred": 4820
+      },
+      "image_url": null,
+      "comment_count": 83,
+      "created_at": "2026-12-27T05:31:48+00:00",
       "my_vote": 0
     },
     {
@@ -74,16 +106,11 @@
       },
       "title": "Built a treehouse this weekend",
       "body": "Kid 'helped'. Took twice as long. Best two days of the year.",
-      "score": 147,
+      "score": 119,
       "reactions": [],
       "my_reaction": null,
-      "awards": [
-        {
-          "kind": "champ",
-          "count": 3
-        }
-      ],
-      "id": "c0bfe97c-e57e-15b6-4882-5eb192fe59d2",
+      "awards": [],
+      "id": "7ac926e6-9892-2c61-cc12-e9bca7f50b43",
       "author": {
         "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
         "handle": "@leobuilds",
@@ -92,70 +119,8 @@
         "bro_cred": 760
       },
       "image_url": null,
-      "comment_count": 41,
-      "created_at": "2026-12-27T05:04:19+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": {
-        "id": "1e27fcd8-c8ff-7cac-af7b-60a88268cbe1",
-        "name": "Garage Gearheads",
-        "slug": "cars",
-        "member_count": 141200,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/cars.png",
-        "is_joined": true
-      },
-      "title": "Detailing Sunday",
-      "body": "Clay bar, two-stage polish, ceramic. Paint looks wet. Worth it.",
-      "score": 173,
-      "reactions": [],
-      "my_reaction": null,
-      "awards": [],
-      "id": "aee1e564-f6f7-f70f-b835-9f773f2ac662",
-      "author": {
-        "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
-        "handle": "@leobuilds",
-        "display_name": "Leo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/leobuilds.png",
-        "bro_cred": 760
-      },
-      "image_url": null,
-      "comment_count": 7,
-      "created_at": "2026-12-27T01:21:19+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 98,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 3
-        },
-        {
-          "kind": "respect",
-          "count": 29
-        },
-        {
-          "kind": "lol",
-          "count": 18
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "8be4dc39-962e-eb13-f072-4d5ec5b75d6f",
-      "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
-      },
-      "image_url": null,
-      "comment_count": 2,
-      "created_at": "2026-12-27T00:08:19+00:00",
+      "comment_count": 98,
+      "created_at": "2026-12-27T04:15:48+00:00",
       "my_vote": 0
     },
     {
@@ -167,28 +132,57 @@
         "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/bbq.png",
         "is_joined": true
       },
-      "title": "Reverse sear is the only way",
-      "body": "Smoke to 120, rest, then blast it. Edge to edge pink every time.",
-      "score": 84,
+      "title": "Low and slow brisket \u2014 14 hours",
+      "body": "Wrapped at 165, pulled at 203. Bark was unreal. AMA.",
+      "score": 50,
       "reactions": [],
       "my_reaction": null,
-      "awards": [
-        {
-          "kind": "champ",
-          "count": 3
-        }
-      ],
-      "id": "5fd880f3-c98b-d82e-6b6b-0b7ec67c8f82",
+      "awards": [],
+      "id": "cdc17afb-a15b-27f2-6368-18456fba36d4",
       "author": {
-        "id": "4910abf1-790e-e4ee-5e7a-48c6a8175462",
-        "handle": "@ironbro",
-        "display_name": "Marcus",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/ironbro.png",
-        "bro_cred": 4820
+        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
+        "handle": "@coachmike",
+        "display_name": "Coach Mike",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
+        "bro_cred": 4200
       },
       "image_url": null,
-      "comment_count": 75,
-      "created_at": "2026-12-27T02:12:19+00:00",
+      "comment_count": 58,
+      "created_at": "2026-12-27T04:16:48+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Just hit a year sober. Grateful for this crew.",
+      "score": 46,
+      "reactions": [
+        {
+          "kind": "respect",
+          "count": 23
+        },
+        {
+          "kind": "strong",
+          "count": 38
+        },
+        {
+          "kind": "like",
+          "count": 19
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "c7f635ae-783b-9535-2bd7-e3342b397d3e",
+      "author": {
+        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
+        "handle": "@newbro",
+        "display_name": "Sam",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
+        "bro_cred": 40
+      },
+      "image_url": null,
+      "comment_count": 3,
+      "created_at": "2026-12-27T04:58:48+00:00",
       "my_vote": 0
     }
   ],
