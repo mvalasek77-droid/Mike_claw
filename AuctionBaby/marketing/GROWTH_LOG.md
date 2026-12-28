@@ -48,6 +48,18 @@ Organic feeds don't let us pick an audience the way ads do. They decide who sees
 4. **Owner, 15 minutes a day, from the brand account:** leave a real, funny comment (no link, no pitch) on 5 popular "dating app burnout" videos by women creators. The account shows up where the audience already is, and some will tap through to the profile. Don't promote in comments, or the account will be flagged as spam.
 5. **Series:** W01 (Dec 24), W02 (Jan 4), W03 (Dec 30), W04 (Jan 6). Whichever one gets the most comments and sends gets two follow-ups.
 
+## TikTok and look-alike videos (researched Dec 27)
+**What we know.** TikTok's published rules keep unoriginal or reproduced content with no new creative change out of the For You feed, and accounts that keep breaking the feed rules can lose recommendations as a whole. Creator blogs (not TikTok) add near-identical uploads and reused templates to that. We couldn't open TikTok's own pages from here, so this comes from search summaries. No source says TikTok blocks videos just for sharing a brand style.
+**Our exposure.** Every V/S/W/R/M video uses one template: same dark background, logo bar, fonts and end card, with a silent soundtrack. That is a real risk.
+**What it doesn't explain.** The very first post (S01) also shows 0 views, before there was anything of ours for it to look like. Account status, review holds, or Buffer not receiving stats are still possible. Check the view counts in the TikTok app.
+**Rules for TikTok from now on:**
+1. No two videos share a background, layout, font set, pacing, soundtrack or end card. Never re-upload a video TikTok already has.
+2. Rotate formats: skit, list, kinetic type, illustration, prop, game, map, meter, real footage. Real people on camera are the biggest change we can still make.
+3. Every video has its own original sound.
+4. Don't add template videos (render.js) to TikTok. They can stay on Instagram.
+5. Check before paying creators: TikTok's Branded Content policy appears to exclude dating services from paid partnerships. Our own posts use "Your brand", which is a different label.
+**New set:** `social/diverse.js` (D01–D08), captions and dates in `social/diverse_posts.json`. **Not scheduled: waiting for the owner's OK**, since these are new formats.
+
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
 |---|---|---|---|---|---|

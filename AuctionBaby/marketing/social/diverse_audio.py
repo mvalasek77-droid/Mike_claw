@@ -1,0 +1,61 @@
+"""Original synthesized soundtrack for each diverse.js video (no samples, no licensed music).
+Usage: python3 diverse_audio.py <id> <seconds> <out.wav>"""
+import sys, wave
+import numpy as np
+ID, DUR, OUT = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+SR = 44100; N = int(SR * DUR); mix = np.zeros(N + SR * 2); rng = np.random.default_rng(int(ID[1:]))
+def add(at, s, g=1.0):
+    i = int(at * SR)
+    if 0 <= i < N: mix[i:i + len(s)] += g * s[:len(mix) - i]
+def T(d): return np.arange(int(SR * d)) / SR
+def tone(m, d, kind="sine", dec=6):
+    t = T(d); f = 440 * 2 ** ((m - 69) / 12); p = 2 * np.pi * f * t
+    w = {"sine": np.sin(p), "tri": 2 / np.pi * np.arcsin(np.sin(p)), "sq": np.tanh(4 * np.sin(p)) * .5,
+         "bell": np.sin(p + 2 * np.sin(3.5 * p) * np.exp(-8 * t)), "saw": sum(np.sin(p * k) / k for k in range(1, 7)) * .6}[kind]
+    return w * np.exp(-dec * t) * np.minimum(1, t / .005)
+def noise(d, dec): t = T(d); return rng.standard_normal(len(t)) * np.exp(-dec * t)
+def kick(): t = T(.3); return np.sin(2 * np.pi * (45 * t + 9 * (1 - np.exp(-t * 28)))) * np.exp(-11 * t)
+def groove(bpm, chords, kind, drums, dec=4, g=.16, start=0.0, end=DUR):
+    b = 60 / bpm; i = 0; t = start
+    while t < end:
+        c = chords[(i // 8) % len(chords)]
+        if drums != "none":
+            if (i % 8 in (0, 4)) if drums == "four" else (i % 8 in (0, 3)): add(t, kick(), .55)
+            if i % 8 == 4 and drums != "four": add(t, noise(.16, 26), .16)
+            if i % 2: add(t, noise(.05, 90), .07)
+        add(t, tone(c[(i * 2) % len(c)] , b * 1.4, kind, dec), g)
+        if i % 4 == 0: add(t, tone(c[0] - 24, b * 1.6, "tri", 3), .28)
+        i += 1; t += b / 2
+if ID == "D01":
+    groove(84, [[57, 60, 64, 67]], "sine", "boom", end=5.1, g=.1); groove(104, [[60, 64, 67, 71], [65, 69, 72, 76]], "tri", "boom", start=5.2)
+    for a in (.7, 1.6, 2.5, 3.4, 6.2, 7.2, 8.6): add(a, tone(84, .2, "sine", 22), .4); add(a + .07, tone(91, .2, "sine", 22), .3)
+elif ID == "D02":
+    groove(96, [[62, 65, 69, 72], [58, 62, 65, 69]], "tri", "none", dec=7, g=.12)
+    for a, z, c in ((0, 1, 34), (1.5, 1.9, 26), (2.6, 3.3, 26), (3.9, 4.5, 26), (5.2, 6, 26), (6, 6.4, 26)):
+        for x in np.arange(a, z, 1 / c * 2): add(x, noise(.03, 160), .35)
+    add(7.65, kick(), 1.0); add(7.65, noise(.2, 20), .3)
+elif ID == "D03":
+    groove(128, [[45, 57, 60, 64], [41, 53, 57, 60]], "saw", "four", dec=9, g=.15)
+    for a in (0, .55, 1.1, 1.5, 1.9, 2.3, 3.8, 5.4, 6.1, 6.8, 7.6, 9.2): add(a, noise(.12, 30), .3)
+elif ID == "D04":
+    for i, c in enumerate([[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]] * 2):
+        for j, m in enumerate(c): add(i * 2 + j * .35, tone(m + 12, 2.6, "bell", 1.6), .12)
+    for a in (.2, 1.3, 2.6, 4.0, 5.2, 6.4, 7.6, 8.6): add(a, kick(), .6); add(a + .05, noise(1.1, 5), .1)
+elif ID == "D05":
+    groove(112, [[53, 57, 60, 63], [58, 62, 65, 68]], "saw", "boom", dec=11, g=.09)
+    for a in np.arange(0, 7.4, .58): add(a, np.sign(np.sin(2 * np.pi * 180 * T(.16))) * noise(.16, 4), .1)
+    add(9.2, tone(88, .9, "bell", 4), .35); add(9.3, tone(93, .9, "bell", 4), .35)
+elif ID == "D06":
+    groove(140, [[60, 64, 67, 72], [57, 60, 64, 69]], "sq", "boom", dec=9, g=.13)
+    for r in range(3):
+        for j in range(3): add(r * 3 + j * .93, noise(.02, 200), .5)
+        add(r * 3 + 2.75, tone(81, .3, "sq", 9), .3)
+elif ID == "D07":
+    groove(100, [[55, 59, 62, 66], [52, 55, 59, 62], [48, 52, 55, 59]], "bell", "boom", dec=5, g=.13)
+    for a in (1.3, 3.0, 4.6): add(a, tone(79, .3, "tri", 12), .35)
+elif ID == "D08":
+    t = T(8.8); f = 70 + 34 * t ** 1.5; add(0, np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 * (t / 8.8) * (.6 + .4 * np.sin(2 * np.pi * (2 + t) * t)), .35)
+    for i in range(5): add(i * 1.7, tone(60 + i * 3, .5, "sq", 7), .3); add(i * 1.7, kick(), .6)
+    add(8.8, kick(), 1.0); groove(92, [[60, 63, 67, 70]], "tri", "boom", start=9.2, g=.14)
+s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
+with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())
