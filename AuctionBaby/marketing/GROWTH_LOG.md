@@ -58,7 +58,16 @@ Organic feeds don't let us pick an audience the way ads do. They decide who sees
 3. Every video has its own original sound.
 4. Don't add template videos (render.js) to TikTok. They can stay on Instagram.
 5. Check before paying creators: TikTok's Branded Content policy appears to exclude dating services from paid partnerships. Our own posts use "Your brand", which is a different label.
-**New set:** `social/diverse.js` (D01–D08), captions and dates in `social/diverse_posts.json`. **Not scheduled: waiting for the owner's OK**, since these are new formats.
+**New set:** `social/diverse.js` (D01–D08), captions and dates in `social/diverse_posts.json`. Owner approved Dec 27; all 8 replaced the template videos in the TikTok queue (Dec 28 to Jan 6).
+
+### 0 views confirmed in the TikTok app (owner, Dec 27)
+So Buffer's zeros are real, and better videos alone may not fix it. Find the block first, in this order:
+1. Open a video from someone else's phone, logged out or on another account. If it won't open, it's privacy or review.
+2. TikTok Studio > Account check, and look for an "Ineligible for recommendation" notice under the username. If it's there, appeal. Don't re-upload, buy views or open a second account.
+3. Owner posts one real phone clip from inside the TikTok app. Views there but none on Buffer posts points to the posting route or the video style; none on both points to the account.
+**Scheduler effect:** one scheduling vendor's study (55.9M posts) found about 11% fewer TikTok views via API for accounts under 1K followers. Small, and can't explain zero.
+**Tips that repeat across creator guides (mostly vendors, unverified; Reddit is blocked from here):** open mid-story or with a question, hold people past 5 seconds, lead the caption with the search phrase, stay in one niche, use the account like a person (watch, comment, reply), founder on camera for early app launches.
+**Decision rule:** if D03, D06 and D05 are all still at 0 views by Jan 1, stop adding TikTok videos until the account check is resolved, and put the effort into Instagram.
 
 ## Log
 | Review date | Real signups since last review (women / men) | Running total since Dec 21 | Best post | Weakest post | Change made |
