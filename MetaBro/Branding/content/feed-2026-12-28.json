@@ -1,92 +1,24 @@
 {
-  "generated_for": "2026-12-28T03",
+  "generated_for": "2026-12-28T06",
   "posts": [
     {
       "community": null,
       "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 73,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 9
-        },
-        {
-          "kind": "respect",
-          "count": 30
-        },
-        {
-          "kind": "lol",
-          "count": 15
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "ddcbace0-c800-7806-7a1d-dd1ed25c8e15",
-      "author": {
-        "id": "88da342c-12c1-951a-f0bc-99247785f086",
-        "handle": "@theoknows",
-        "display_name": "Theo",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/theoknows.png",
-        "bro_cred": 1120
-      },
-      "image_url": null,
-      "comment_count": 24,
-      "created_at": "2026-12-28T00:57:02+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 63,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 24
-        },
-        {
-          "kind": "strong",
-          "count": 23
-        },
-        {
-          "kind": "like",
-          "count": 7
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "3a8da712-fb5e-0de3-f3be-10f2feae8688",
-      "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
-      },
-      "image_url": null,
-      "comment_count": 74,
-      "created_at": "2026-12-28T00:51:02+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
       "body": "Anyone up for a sunrise hike this weekend?",
-      "score": 88,
+      "score": 55,
       "reactions": [
         {
           "kind": "strong",
-          "count": 21
+          "count": 42
         },
         {
           "kind": "like",
-          "count": 16
+          "count": 36
         }
       ],
       "my_reaction": null,
       "awards": [],
-      "id": "31a9e5f5-0208-496b-4816-9683ef121116",
+      "id": "645b9a95-7d89-57bd-76c3-8c756f5c222b",
       "author": {
         "id": "43f16f34-9942-cb48-49d9-122dc9237e11",
         "handle": "@leobuilds",
@@ -95,26 +27,95 @@
         "bro_cred": 760
       },
       "image_url": null,
-      "comment_count": 42,
-      "created_at": "2026-12-27T22:21:02+00:00",
+      "comment_count": 69,
+      "created_at": "2026-12-28T03:10:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Just hit a year sober. Grateful for this crew.",
+      "score": 83,
+      "reactions": [
+        {
+          "kind": "respect",
+          "count": 39
+        },
+        {
+          "kind": "strong",
+          "count": 26
+        },
+        {
+          "kind": "like",
+          "count": 37
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "3482e31c-b5d3-e3b9-bbb0-5bf875856461",
+      "author": {
+        "id": "550c58e9-f006-03d7-e005-01cf109b1c20",
+        "handle": "@coachmike",
+        "display_name": "Coach Mike",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachmike.png",
+        "bro_cred": 4200
+      },
+      "image_url": null,
+      "comment_count": 53,
+      "created_at": "2026-12-28T05:41:57+00:00",
       "my_vote": 0
     },
     {
       "community": {
-        "id": "22aca3d4-e132-fb9a-d97f-d6efb9771f45",
-        "name": "Iron Bro-hood",
-        "slug": "fitness",
-        "member_count": 182000,
-        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fitness.png",
+        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
+        "name": "Dad Mode",
+        "slug": "fatherhood",
+        "member_count": 58700,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
         "is_joined": true
       },
-      "title": "PSA: warm up your rotator cuffs, bros",
-      "body": "Saved my bench after years of nagging pain. Here's the routine.",
-      "score": 126,
+      "title": "Built a treehouse this weekend",
+      "body": "Kid 'helped'. Took twice as long. Best two days of the year.",
+      "score": 85,
       "reactions": [],
       "my_reaction": null,
+      "awards": [
+        {
+          "kind": "champ",
+          "count": 2
+        }
+      ],
+      "id": "ba727ea1-e7f8-4787-ac1f-ce341a395780",
+      "author": {
+        "id": "bb5a2bd9-5ff6-b2d4-8c47-662f9908097f",
+        "handle": "@rajlifts",
+        "display_name": "Raj",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/rajlifts.png",
+        "bro_cred": 3050
+      },
+      "image_url": null,
+      "comment_count": 54,
+      "created_at": "2026-12-28T03:47:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Grilling at my place Sunday \u2014 bring a chair and a story.",
+      "score": 55,
+      "reactions": [
+        {
+          "kind": "respect",
+          "count": 21
+        },
+        {
+          "kind": "strong",
+          "count": 39
+        }
+      ],
+      "my_reaction": null,
       "awards": [],
-      "id": "e27ffc5a-8ee8-cf2f-0185-ed79ef594e68",
+      "id": "dcecba7a-6637-c270-62d3-891eb9fdf1ec",
       "author": {
         "id": "88da342c-12c1-951a-f0bc-99247785f086",
         "handle": "@theoknows",
@@ -123,66 +124,26 @@
         "bro_cred": 1120
       },
       "image_url": null,
-      "comment_count": 13,
-      "created_at": "2026-12-27T23:23:02+00:00",
+      "comment_count": 85,
+      "created_at": "2026-12-28T03:23:57+00:00",
       "my_vote": 0
     },
     {
-      "community": null,
-      "title": null,
-      "body": "Just hit a year sober. Grateful for this crew.",
-      "score": 28,
-      "reactions": [
-        {
-          "kind": "respect",
-          "count": 21
-        },
-        {
-          "kind": "strong",
-          "count": 29
-        },
-        {
-          "kind": "like",
-          "count": 26
-        }
-      ],
-      "my_reaction": null,
-      "awards": [],
-      "id": "cbe09657-bdb8-906b-9e37-0862f8ce0937",
-      "author": {
-        "id": "34e85d83-2d0c-2dc3-b063-5adb5a885989",
-        "handle": "@coachdave",
-        "display_name": "Dave",
-        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/coachdave.png",
-        "bro_cred": 9300
+      "community": {
+        "id": "ad1f28f2-deee-3630-ebff-760d7a720f9e",
+        "name": "Dad Mode",
+        "slug": "fatherhood",
+        "member_count": 58700,
+        "icon_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/fatherhood.png",
+        "is_joined": true
       },
-      "image_url": null,
-      "comment_count": 37,
-      "created_at": "2026-12-27T22:44:02+00:00",
-      "my_vote": 0
-    },
-    {
-      "community": null,
-      "title": null,
-      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
-      "score": 91,
-      "reactions": [
-        {
-          "kind": "strong",
-          "count": 16
-        },
-        {
-          "kind": "respect",
-          "count": 27
-        },
-        {
-          "kind": "lol",
-          "count": 5
-        }
-      ],
+      "title": "First steps today",
+      "body": "Caught it on video. Did not expect to tear up. Worth every sleepless night.",
+      "score": 216,
+      "reactions": [],
       "my_reaction": null,
       "awards": [],
-      "id": "3958bad3-4fd6-3514-e711-59bfb8c5bf15",
+      "id": "d281c712-4e0d-b23e-3ac7-1958e069bffc",
       "author": {
         "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
         "handle": "@newbro",
@@ -191,8 +152,42 @@
         "bro_cred": 40
       },
       "image_url": null,
-      "comment_count": 13,
-      "created_at": "2026-12-27T20:09:02+00:00",
+      "comment_count": 77,
+      "created_at": "2026-12-28T00:41:57+00:00",
+      "my_vote": 0
+    },
+    {
+      "community": null,
+      "title": null,
+      "body": "Pickup basketball this Saturday at Riverside. Who's in?",
+      "score": 81,
+      "reactions": [
+        {
+          "kind": "strong",
+          "count": 22
+        },
+        {
+          "kind": "respect",
+          "count": 39
+        },
+        {
+          "kind": "lol",
+          "count": 14
+        }
+      ],
+      "my_reaction": null,
+      "awards": [],
+      "id": "441b4162-82c6-5893-7bec-1af60211e6e4",
+      "author": {
+        "id": "39afdd34-fdd2-0dc6-e62a-fc60a8ba35fe",
+        "handle": "@newbro",
+        "display_name": "Sam",
+        "avatar_url": "https://raw.githubusercontent.com/mvalasek77-droid/Mike_claw/claude/metabro-facebook-reddit-hybrid-it80pk/MetaBro/Branding/avatars/newbro.png",
+        "bro_cred": 40
+      },
+      "image_url": null,
+      "comment_count": 25,
+      "created_at": "2026-12-28T03:19:57+00:00",
       "my_vote": 0
     }
   ],
