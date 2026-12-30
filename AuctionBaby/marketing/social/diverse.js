@@ -113,10 +113,56 @@ function pageCode() {
       + (done ? box(40, 540, 460, `text-align:center;transform:scale(${back(k(t, 8.8, 9.2))});font:900 40px/1.15 'Inter Display';color:#222`, "What's your number?<br>1 to 10 👇<div style='font:600 20px/1.4 Inter;color:#555;margin-top:18px'>Auction Baby: dates that come with a plan.</div>")
         : box(40, 520, 460, `text-align:center;transform:scale(${.8 + .2 * back(k(t, i * 1.7, i * 1.7 + .3))})`, `<div style="font-size:120px;line-height:1.2">${L[i][1]}</div><div style="font:800 32px/1.3 Inter;color:#222">${L[i][0]}</div>`));
   };
+
+  // E01: nature documentary parody
+  V.E01 = t => {
+    let g = ""; for (let i = 0; i < 90; i++) { const x = i * 6.2, h = 60 + 50 * Math.abs(Math.sin(i * 7.3)), w = Math.sin(t * 1.6 + i * .35) * 9; g += `<path d="M${x} 700 Q${x + w * .4} ${700 - h * .6} ${x + w} ${700 - h}" stroke="${i % 3 ? "#7a4b12" : "#a8691c"}" stroke-width="5" fill="none"/>`; }
+    const two = t >= 8.6, L = two ? t - 8.6 : t, x = two ? 520 - 300 * eo(k(L, 0, 1.4)) : -110 + 260 * k(t, 0, 4.4), bob = (two ? L < 1.2 : t < 4.4) ? Math.abs(Math.sin(t * 7)) * 8 : 0;
+    const C = [[0, "Here we see the dating-app male, in the wild."], [2.5, "He approaches. He prepares his call…"], [4.7, "Magnificent."], [6.6, "She is unmoved."], [8.6, "But wait. A far rarer species."], [10.4, "This one… has a plan."], [12, "Ever seen one in real life? 👇"]];
+    let c = C[0]; for (const q of C) if (t >= q[0]) c = q;
+    const bub = (x, y, s, p) => p > 0 ? box(x, y, 300, `transform:scale(${p});transform-origin:20% 100%`, `<span style="display:inline-block;background:#fff;color:#222;border-radius:24px;padding:12px 22px;font:800 30px/1.25 Inter">${s}</span>`) : "";
+    return `<svg width="540" height="960" style="position:absolute;inset:0"><defs><linearGradient id="v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f9c74f"/><stop offset=".55" stop-color="#f3722c"/></linearGradient></defs><rect width="540" height="960" fill="url(#v)"/><circle cx="400" cy="${330 + t * 5}" r="78" fill="#fff3b0"/><path d="M0 560 Q140 490 290 545 T540 520 V960 H0Z" fill="#b5531c"/><path d="M96 590 L104 400 L112 590Z" fill="#4a2508"/><ellipse cx="104" cy="395" rx="104" ry="26" fill="#5b4a12"/><ellipse cx="140" cy="372" rx="66" ry="18" fill="#6d5a18"/><rect y="600" width="540" height="360" fill="#8a4516"/></svg>`
+      + box(x, 500 - bob, 170, "font-size:140px;line-height:1.15", two ? "🕺" : "🧍‍♂️") + (t > 6.4 && t < 8.6 ? box(330, 505, 170, "font-size:130px;line-height:1.15", "🙅‍♀️") : "")
+      + (t < 6.6 ? bub(215, 412, "hey", back(k(t, 4.5, 4.8))) : "") + (two ? bub(185, 395, "Saturday, 7 pm.<br>Table's booked.", back(k(L, 1.8, 2.1))) : "")
+      + `<svg width="540" height="960" style="position:absolute;inset:0">${g}</svg>` + box(0, 0, 540, "height:120px;background:#000", "") + box(0, 700, 540, "height:260px;background:#000", "")
+      + box(28, 82, 400, "font:600 17px Inter;color:#bbb", "a nature documentary (parody)") + box(40, 716, 430, `opacity:${k(t, c[0] - .01, c[0] + .15)};text-align:center;font:italic 700 28px/1.25 Caladea;color:#ffe9a8`, c[1] + (c[0] === 12 ? "<div style='font:600 17px Inter;color:#ccc;margin-top:8px'>Auction Baby: he brings the plan</div>" : ""));
+  };
+
+  // E02: blind ranking game
+  V.E02 = t => {
+    const I = [["☕", "Coffee + a walk"], ["🎳", "Bowling"], ["🍝", "A nice dinner"], ["🍿", "Movie at his place"], ["⛴️", "Ferry at sunset"]], D = 2, i = Math.min(5, Math.floor(t / D)), L = t - i * D;
+    let h = `<div style="position:absolute;inset:0;background:#fff4e6"></div><div style="position:absolute;inset:0;background:radial-gradient(#ffb4a2 3px,#0000 4px) 0 0/36px 36px;opacity:.5"></div>` + box(30, 76, 480, "font:900 43px/1.08 'Inter Display';color:#d6336c;text-align:center", "Blind rank these<br>first dates") + box(30, 176, 480, "font:700 21px Inter;color:#7a3b4f;text-align:center", "Pick a spot 1–5. No changing your mind!");
+    for (let n = 0; n < 5; n++) h += box(34 + n * 96, 640, 86, `height:104px;border-radius:18px;border:4px dashed #d6336c;background:${i > n ? "#ffe3ec" : "#fff"};text-align:center`, `<div style="font:900 24px/34px 'Inter Display';color:#d6336c">${"#" + (n + 1)}</div><div style="font:900 40px/52px 'Inter Display';color:#e8a0b8">?</div>`);
+    if (i < 5) { const p = back(k(L, 0, .3)), o = k(L, D - .2, D); h += box(80, 232, 380, `height:330px;background:#fff;border-radius:34px;box-shadow:0 14px 0 #d6336c;border:4px solid #d6336c;text-align:center;transform:translateX(${-600 * o * o}px) rotate(${(1 - p) * 12 - 2}deg) scale(${.6 + .4 * p})`, `<div style="font-size:150px;line-height:1.3;margin-top:22px">${I[i][0]}</div><div style="font:900 34px/1.2 'Inter Display';color:#3b1c26">${I[i][1]}</div>`) + box(80, 592, 380, "height:14px;border-radius:9px;background:#ffd6e0", `<div style="height:14px;border-radius:9px;background:#d6336c;width:${100 * (1 - L / D)}%"></div>`); }
+    else h += box(50, 250, 440, `text-align:center;transform:scale(${back(k(L, 0, .35))})`, `<div style="font-size:62px;line-height:1.3">${I.map(a => a[0]).join("")}</div><div style="font:900 40px/1.12 'Inter Display';color:#3b1c26;margin-top:16px">Comment your order.<br>Who got stuck with<br>the movie at #1? 😭</div><div style="font:600 20px/1.4 Inter;color:#7a3b4f;margin-top:20px">Auction Baby: he sends the plan first, so you never go in blind.</div>`);
+    return h;
+  };
+
+  // E03: tier list
+  V.E03 = t => {
+    const R = [["S", "#ff7f7f"], ["A", "#ffbf7f"], ["B", "#ffff7f"], ["C", "#bfff7f"], ["F", "#7fbfff"]], Y = 196, H = 92;
+    const I = [["“hey”", 4, 0, "#495057"], ["six fish pics 🐟", 3, 0, "#1c7ed6"], ["“wyd” 11:48 pm", 4, 1, "#5f3dc4"], ["“how was your day?”", 2, 0, "#2b8a3e"], ["sends a song 🎵", 1, 0, "#c2255c"], ["“Sat, 7 pm. I booked a table.”", 0, 0, "#e8590c"]];
+    let h = `<div style="position:absolute;inset:0;background:linear-gradient(160deg,#c3f0e0,#d9d2ff)"></div>` + box(20, 76, 500, "font:900 38px/1.1 'Inter Display';color:#2b2350;text-align:center", "Ranking first moves<br>on dating apps");
+    R.forEach(([l, c], r) => { h += box(12, Y + r * H, 516, `height:${H - 4}px;background:#ffffffcc`, `<div style="width:78px;height:${H - 4}px;background:${c};font:700 38px/${H - 4}px Inter;text-align:center;color:#222">${l}</div>`); });
+    I.forEach(([s, r, slot, c], n) => { const at = .3 + n * 1.55; if (t < at) return; const p = back(k(t, at, at + .25)), m = eo(k(t, at + .85, at + 1.15)), w = r === 0 ? 420 : r === 2 || r === 1 ? 290 : 205, tx = 98 + slot * 214, ty = Y + r * H + 10, x = (540 - 440) / 2 * (1 - m) + tx * m, y = 690 * (1 - m) + ty * m, W = 440 * (1 - m) + w * m;
+      h += box(x, y, W, `height:${H - 24}px;background:${c};border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px;color:#fff;font:800 ${30 - (r === 0 ? 5 : 8) * m}px/1.1 Inter;transform:scale(${p})`, s); });
+    if (t > 9.9) h += box(30, 684, 440, `opacity:${k(t, 9.9, 10.2)};font:900 33px/1.15 'Inter Display';color:#2b2350;text-align:center`, "What did I rank wrong? 👇<div style='font:600 18px/1.4 Inter;color:#5b5480;margin-top:8px'>Auction Baby: S-tier first moves only</div>");
+    return h;
+  };
+
+  // E04: "who's wrong?" food drama
+  V.E04 = t => {
+    const f = 300 + 0 * t, sp = (x, y, s, bg, at, z) => t >= at && t < z ? box(x, y, 340, `transform:scale(${back(k(t, at, at + .28))})`, `<div style="background:${bg};border:4px solid #222;border-radius:28px;padding:16px 20px;font:800 27px/1.22 Inter;color:#222">${s}</div>`) : "";
+    let h = `<div style="position:absolute;inset:0;background:#fff repeating-linear-gradient(0deg,#4dabf755 0 45px,#0000 45px 90px)"></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,#4dabf755 0 45px,#0000 45px 90px)"></div>`;
+    h += box(24, 74, 492, "background:#fff;border:4px solid #222;border-radius:18px;padding:14px 16px;text-align:center;font:900 35px/1.12 'Inter Display';color:#222", t < 7.6 ? "First date. She orders the $54 lobster salad 🦞" : "So… who's wrong here?");
+    if (t < 7.6) { h += box(120, f, 300, `height:300px;border-radius:50%;background:#fff;border:4px solid #222;box-shadow:inset 0 0 0 26px #e7f5ff,0 10px 0 #0002;text-align:center;transform:rotate(${Math.sin(t * 2) * 3}deg)`, `<div style="font-size:130px;line-height:290px">${t < 2 ? "🦞" : "🥗"}</div>`) + box(34, 370, 80, "font-size:88px", "🍴") + box(24, 640, 120, "font-size:104px;line-height:1.2", t < 2.2 ? "🙂" : t < 5 ? "😬" : "🫣") + box(396, 640, 120, "font-size:104px;line-height:1.2", t < 4 ? "😋" : "😳") + sp(40, 480, "“…we're splitting this, right?”", "#ffe066", 2.4, 5.0) + sp(160, 480, "“You picked the restaurant?!”", "#ffc9de", 5.1, 7.6); }
+    else { [["A", "Her. It's $54.", "#ffc9de"], ["B", "Him. He invited her.", "#ffe066"], ["C", "Nobody agreed on a budget first.", "#b2f2bb"]].forEach(([a, s, c], n) => { const p = back(k(t, 7.8 + n * .6, 8.1 + n * .6)); if (p > 0) h += box(34, 240 + n * 118, 472, `height:100px;transform:scale(${p});background:${c};border:4px solid #222;border-radius:20px;display:flex;align-items:center;padding:0 18px;font:800 27px/1.15 Inter;color:#222`, `<b style="font:900 46px 'Inter Display';margin-right:18px">${a}</b>${s}`); }); if (t > 10.2) h += box(34, 612, 450, `opacity:${k(t, 10.2, 10.5)};background:#222;color:#fff;border-radius:20px;padding:18px 20px;font:800 25px/1.3 Inter;text-align:center`, "A, B or C? 👇<div style='font:600 19px/1.35 Inter;color:#ddd;margin-top:6px'>On Auction Baby he sets the date budget up front. No awkward bill.</div>"); }
+    return h + box(420, 44, 90, "text-align:right;font:700 15px Inter;color:#555", "skit");
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();

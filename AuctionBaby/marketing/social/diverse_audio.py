@@ -57,5 +57,26 @@ elif ID == "D08":
     t = T(8.8); f = 70 + 34 * t ** 1.5; add(0, np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 * (t / 8.8) * (.6 + .4 * np.sin(2 * np.pi * (2 + t) * t)), .35)
     for i in range(5): add(i * 1.7, tone(60 + i * 3, .5, "sq", 7), .3); add(i * 1.7, kick(), .6)
     add(8.8, kick(), 1.0); groove(92, [[60, 63, 67, 70]], "tri", "boom", start=9.2, g=.14)
+elif ID == "E01":
+    for i in range(8):
+        for m in ([45, 52, 57], [43, 50, 55])[i % 2]: add(i * 1.8, tone(m, 2.4, "saw", 1.2), .1)
+    for i in range(int(DUR / .3)):
+        if i % 8 in (0, 3, 6): add(i * .3, tone([57, 60, 64, 62][i % 4] + 12, .4, "tri", 9), .22)
+        if i % 4 == 0: add(i * .3, kick(), .35)
+    add(6.6, tone(50, 1, "sq", 3), .3); add(10.4, tone(81, 1.2, "bell", 3), .35)
+elif ID == "E02":
+    groove(118, [[64, 68, 71, 76], [61, 64, 68, 73]], "tri", "four", dec=8, g=.14)
+    for r in range(5):
+        for j in range(4): add(r * 2 + j * .45, tone(76 + j * 2, .12, "sq", 20), .16)
+        add(r * 2, noise(.18, 18), .25)
+elif ID == "E03":
+    groove(150, [[48, 60, 63, 67], [46, 58, 62, 65]], "sq", "boom", dec=14, g=.12)
+    for n in range(6): add(.3 + n * 1.55, tone(72, .15, "sq", 18), .2); add(1.45 + n * 1.55, kick(), .9)
+    for j, m in enumerate((72, 76, 79, 84)): add(9.2 + j * .1, tone(m, .5, "sq", 6), .22)
+elif ID == "E04":
+    for i, m in enumerate([48, 52, 55, 57, 58, 57, 55, 52] * 5):
+        add(i * .42, tone(m, .5, "tri", 5), .4); add(i * .42 + (.28 if i % 2 else 0), noise(.06, 60), .1)
+        if i % 4 == 2: add(i * .42, tone(m + 24, .35, "bell", 8), .14)
+    add(2.4, tone(44, .8, "sq", 4), .3); add(5.1, tone(70, .5, "sq", 6), .2)
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())
