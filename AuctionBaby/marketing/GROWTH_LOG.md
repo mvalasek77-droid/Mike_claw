@@ -69,6 +69,9 @@ So Buffer's zeros are real, and better videos alone may not fix it. Find the blo
 
 **Update Dec 29, later.** Owner reports TikTok is still getting no views, and will post the 7 sent videos on a personal account to compare. Caveat: a file TikTok already has may be held back as a repeat, so low views there don't prove the videos are bad.
 
+**Update Dec 30: the owner's own TikTok account gets views (screenshot).** V01 "What would you spend on a first date?" 6,895 · D03 stop swiping 67 · R01 24 · R02 7 · D06 single digits, posted most recently. The same files show 0 views on @makikyoozga, so the new account looks like the main problem, not the files. Not yet known: whether V01 was promoted (paid) and when it was posted.
+One video there was removed for a Community Guidelines violation. Its thumbnail has our render.js background, so it is one of our template videos, not the owner's own footage as the Dec 30 row assumed. Best guess is M01 (bidding war), not confirmed. Until the notice's reason is known: don't post M01 again, and no new TikToks about men bidding on a woman or her night. Lead with the date, the plan and the budget.
+
 **Scheduler effect:** one scheduling vendor's study (55.9M posts) found about 11% fewer TikTok views via API for accounts under 1K followers. Small, and can't explain zero.
 **Tips that repeat across creator guides (mostly vendors, unverified; Reddit is blocked from here):** open mid-story or with a question, hold people past 5 seconds, lead the caption with the search phrase, stay in one niche, use the account like a person (watch, comment, reply), founder on camera for early app launches.
 **Decision rule:** if D03, D06 and D05 are all still at 0 views by Jan 1, stop adding TikTok videos until the account check is resolved, and put the effort into Instagram.
