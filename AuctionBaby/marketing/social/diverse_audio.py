@@ -86,5 +86,15 @@ elif ID == "F01":
         for j, m in enumerate([57, 60, 64, 63]): add(i * 2 + j * .5, tone(m, .4, "tri", 8), .22)
     for b in beats: add(b, kick(), .8); add(b, noise(.12, 30), .3); add(b, tone(69, .5, "bell", 6), .16)
     for j, m in enumerate((69, 72, 75, 78)): add(20.2 + j * .12, tone(m, .8, "bell", 4), .2)
+elif ID == "F02":
+    beats = [2.6, 4.7, 7.1, 9.2, 11.5, 13.4, 16.6, 18.8, 21.6]
+    st = 60 / 132
+    for i in range(int(DUR / st)):
+        add(i * st, kick() if i % 2 == 0 else noise(.14, 26), .6 if i % 2 == 0 else .3)
+        add(i * st, tone([40, 40, 43, 45, 47, 45, 43, 38][i % 8], st, "saw", 6), .3)
+        if i % 4 in (1, 3): [add(i * st + st / 2, tone(m, .12, "sq", 22), .09) for m in (64, 67, 71)]
+    for b in beats:
+        add(b, noise(.35, 9), .4)
+        for m in (52, 59, 64, 68): add(b, tone(m, .5, "saw", 6), .12)
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())

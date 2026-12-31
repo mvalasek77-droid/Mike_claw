@@ -175,10 +175,23 @@ function pageCode() {
     if (t > 22) h += box(36, 672, 420, `transform:scale(${back(k(t, 22, 22.3))});background:#ffe66d;padding:16px 18px;text-align:center;font:900 28px/1.18 'Inter Display';color:#222;box-shadow:0 8px 18px #0005`, "What happened on Saturday?<br>Finish the story 👇<div style='font:600 18px/1.35 Inter;margin-top:7px'>Auction Baby: see the plan first</div>");
     return h;
   };
+
+  // F02: open-loop mystery as full-screen comic panels
+  V.F02 = t => {
+    const B = [[0, "🤵", "The waiter knew her name before she sat down.", "#ffd60a", "#ffb703", ""], [2.6, "🤷‍♀️", "She'd never been there before.", "#4cc9f0", "#90e0ef", "HUH?"], [4.7, "🥧", "Then he brought her apple pie. FIRST.", "#ff5d8f", "#ff99b5", "WAIT."], [7.1, "🍽️", "She hadn't ordered anything.", "#80ed99", "#c7f9cc", "WHAT?!"], [9.2, "🪑", "And her date? Not even there yet.", "#ff9f1c", "#ffbf69", ""], [11.5, "🕵️‍♀️", "So who told the waiter?", "#b388eb", "#d6bcfa", "WHO?!"], [13.4, "💌", "There was a note. “Running 5 min late. Start with the pie.”", "#ffd60a", "#ffe97f", "GASP"], [16.6, "🥹", "But how did he know she loves pie?", "#4cc9f0", "#90e0ef", "HOW?"], [18.8, "📖", "It was one line on her profile. He read it.", "#ff5d8f", "#ff99b5", "OH."], [21.6, "👇", "What's YOUR simple pleasure?", "#80ed99", "#c7f9cc", ""]];
+    let n = 0; B.forEach((b, i) => { if (t >= b[0]) n = i; });
+    const [at, e, txt, c1, c2, sfx] = B[n], L = t - at, p = n ? back(k(L, 0, .22)) : 1, q = back(k(L, .55, .8)), rot = t * 5, tilt = n % 2 ? 1.6 : -1.6, last = n === B.length - 1, sh = L < .3 && n ? Math.sin(L * 90) * 7 * (1 - L / .3) : 0;
+    let h = `<div style="position:absolute;inset:0;background:#fff"></div><div style="position:absolute;left:14px;top:14px;right:14px;bottom:14px;border:7px solid #111;overflow:hidden;transform:translateX(${sh}px)"><div style="position:absolute;left:-600px;top:-420px;width:1720px;height:1720px;background:repeating-conic-gradient(from ${rot}deg,${c1} 0 10deg,${c2} 10deg 20deg)"></div><div style="position:absolute;inset:0;background:radial-gradient(#1112 3.2px,#0000 3.8px) 0 0/15px 15px"></div></div>`;
+    h += box(120, 330, 300, `transform:scale(${(.55 + .45 * p) * (1 + L * .025)}) rotate(${Math.sin(t * 3) * 3}deg);text-align:center;font-size:215px;line-height:1.2;filter:drop-shadow(0 10px 0 #1113)`, e);
+    h += box(38, 82, 464, `transform:rotate(${tilt}deg) scale(${.8 + .2 * p})`, `<div style="background:#fff;border:6px solid #111;box-shadow:9px 9px 0 #111;padding:18px 20px;font:900 ${txt.length > 50 ? 34 : 39}px/1.13 'Inter Display';color:#111;text-align:center">${txt}</div>`);
+    if (sfx && q > 0) h += box(n % 2 ? 250 : 34, 590, 220, `transform:rotate(${n % 2 ? 9 : -9}deg) scale(${q});text-align:center;font:italic 900 58px/1 'Inter Display';color:#fff;-webkit-text-stroke:11px #111;paint-order:stroke fill`, sfx);
+    if (last) h += box(44, 612, 400, `transform:scale(${back(k(L, .5, .8))})`, `<div style="background:#111;color:#fff;border-radius:16px;padding:16px 18px;text-align:center;font:800 25px/1.28 Inter">Comment it. Someone might be reading 👀<div style="font:600 18px/1.35 Inter;color:#ddd;margin-top:6px">Auction Baby: it's on your profile, so he can plan around it</div></div>`);
+    return h + box(36, 40, 200, "font:800 16px Inter;color:#111;background:#fff;border:3px solid #111;padding:3px 9px;width:auto", "a made-up story");
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();
