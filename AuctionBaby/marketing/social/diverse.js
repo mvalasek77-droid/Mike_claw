@@ -159,10 +159,26 @@ function pageCode() {
     else { [["A", "Her. It's $54.", "#ffc9de"], ["B", "Him. He invited her.", "#ffe066"], ["C", "Nobody agreed on a budget first.", "#b2f2bb"]].forEach(([a, s, c], n) => { const p = back(k(t, 7.8 + n * .6, 8.1 + n * .6)); if (p > 0) h += box(34, 240 + n * 118, 472, `height:100px;transform:scale(${p});background:${c};border:4px solid #222;border-radius:20px;display:flex;align-items:center;padding:0 18px;font:800 27px/1.15 Inter;color:#222`, `<b style="font:900 46px 'Inter Display';margin-right:18px">${a}</b>${s}`); }); if (t > 10.2) h += box(34, 612, 450, `opacity:${k(t, 10.2, 10.5)};background:#222;color:#fff;border-radius:20px;padding:18px 20px;font:800 25px/1.3 Inter;text-align:center`, "A, B or C? 👇<div style='font:600 19px/1.35 Inter;color:#ddd;margin-top:6px'>On Auction Baby he sets the date budget up front. No awkward bill.</div>"); }
     return h + box(420, 44, 90, "text-align:right;font:700 15px Inter;color:#555", "skit");
   };
+
+  // F01: open-loop mystery on a detective board (every line raises a question)
+  V.F01 = t => {
+    const B = [[0, "🚪", "My roommate left for a first date at 7.", "7:00 PM"], [2.3, "🕗", "She said she'd be home by 8.", "8:00 PM"], [4.3, "📵", "At 10? Still not home.", "10:00 PM"], [6.3, "⛴️", "At 11 she sent me one photo. A ferry.", "11:04 PM"], [8.8, "🤢", "She HATES boats.", "FACT"], [10.7, "😁", "So why was she smiling?", "EVIDENCE"], [12.8, "📋", "He'd sent her the whole plan on Tuesday.", "TUESDAY"], [15.2, "✅", "Place. Time. Budget. Before she said yes.", "THE PLAN"], [17.8, "📱", "Then at midnight, she texted me 3 words…", "12:00 AM"], [20.2, "🫢", "“Cancel my Saturday.”", "CASE OPEN"]];
+    const X = n => n % 2 ? 78 : 42, Y = n => n * 520, R = n => (n % 2 ? 3 : -3) + Math.sin(n * 5) * 1.5;
+    let n = 0; B.forEach((b, i) => { if (t >= b[0]) n = i; });
+    const m = n ? eo(k(t, B[n][0], B[n][0] + .4)) : 1, cam = (n ? Y(n - 1) + (Y(n) - Y(n - 1)) * m : 0) + Math.sin(t * 1.3) * 5;
+    let h = `<div style="position:absolute;inset:0;background:#c08a52"></div><div style="position:absolute;inset:0;background:radial-gradient(#8a5a2b 2px,#0000 3px) 0 ${-cam}px/23px 29px,radial-gradient(#e0b07a 2px,#0000 3px) 11px ${-cam + 7}px/31px 37px;opacity:.6"></div>`, line = "";
+    B.forEach(([at, e, s, tag], i) => { const y = Y(i) - cam + 215; if (t < at || y < -520 || y > 960) return; const p = i ? back(k(t, at + .1, at + .4)) : 1;
+      h += box(X(i), y, 420, `transform:rotate(${R(i)}deg) scale(${p});background:#fffdf5;padding:16px 16px 22px;box-shadow:0 12px 26px #0006`, `<div style="background:${i % 2 ? "#dbe7e4" : "#efe0c8"};height:190px;font-size:128px;line-height:190px;text-align:center">${e}</div><div style="font:900 34px/1.16 'Inter Display';color:#1d1d1d;margin-top:16px;text-align:center">${s}</div><div style="position:absolute;right:-8px;top:${i ? 26 : 24}px;background:#c1121f;color:#fff;font:800 19px Inter;padding:7px 13px;transform:rotate(4deg)">${tag}</div>`);
+      if (i) { const x0 = X(i - 1) + 210, y0 = Y(i - 1) - cam + 217, x1 = X(i) + 210, y1 = y + 2, q = eo(k(t, at, at + .4)); line += `<path d="M${x0} ${y0} L${x0 + (x1 - x0) * q} ${y0 + (y1 - y0) * q}" stroke="#c1121f" stroke-width="5"/>`; }
+      line += `<circle cx="${X(i) + 210}" cy="${y + 2}" r="${12 * p}" fill="#c1121f" stroke="#7a0b13" stroke-width="3"/>`; });
+    h += `<svg width="540" height="960" style="position:absolute;inset:0">${line}</svg>` + box(26, 74, 300, "font:700 17px Inter;color:#fff;background:#0009;padding:7px 12px;width:auto", "a made-up story");
+    if (t > 22) h += box(36, 672, 420, `transform:scale(${back(k(t, 22, 22.3))});background:#ffe66d;padding:16px 18px;text-align:center;font:900 28px/1.18 'Inter Display';color:#222;box-shadow:0 8px 18px #0005`, "What happened on Saturday?<br>Finish the story 👇<div style='font:600 18px/1.35 Inter;margin-top:7px'>Auction Baby: see the plan first</div>");
+    return h;
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();

@@ -78,5 +78,13 @@ elif ID == "E04":
         add(i * .42, tone(m, .5, "tri", 5), .4); add(i * .42 + (.28 if i % 2 else 0), noise(.06, 60), .1)
         if i % 4 == 2: add(i * .42, tone(m + 24, .35, "bell", 8), .14)
     add(2.4, tone(44, .8, "sq", 4), .3); add(5.1, tone(70, .5, "sq", 6), .2)
+elif ID == "F01":
+    beats = [0, 2.3, 4.3, 6.3, 8.8, 10.7, 12.8, 15.2, 17.8, 20.2, 22]
+    for i in range(int(DUR / .5)): add(i * .5, noise(.03, 90), .16)
+    for i in range(int(DUR / 2)):
+        for m in ([45, 52, 60], [44, 51, 59])[i % 2]: add(i * 2, tone(m, 2.4, "saw", 1.1), .08)
+        for j, m in enumerate([57, 60, 64, 63]): add(i * 2 + j * .5, tone(m, .4, "tri", 8), .22)
+    for b in beats: add(b, kick(), .8); add(b, noise(.12, 30), .3); add(b, tone(69, .5, "bell", 6), .16)
+    for j, m in enumerate((69, 72, 75, 78)): add(20.2 + j * .12, tone(m, .8, "bell", 4), .2)
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())
