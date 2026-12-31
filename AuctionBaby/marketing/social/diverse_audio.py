@@ -96,5 +96,22 @@ elif ID == "F02":
     for b in beats:
         add(b, noise(.35, 9), .4)
         for m in (52, 59, 64, 68): add(b, tone(m, .5, "saw", 6), .12)
+elif ID == "G01":
+    def boom(at, g=1.0): add(at, noise(1.8, 2.2) * np.sin(2 * np.pi * 38 * T(1.8)), .9 * g); add(at, noise(.12, 25), .5 * g); add(at, kick(), 1.0 * g)
+    groove(108, [[60, 64, 67, 71], [57, 60, 64, 67]], "tri", "boom", dec=6, g=.15, end=3.0)
+    for i in range(8): add(3.0 + i * .2, noise(.03, 120), .5)
+    add(3.7, tone(79, .9, "bell", 4), .35)
+    for a in (4.9, 5.35): add(a, tone(76 if a < 5 else 72, 1.0, "bell", 3), .5)
+    for i in range(5): add(5.3 + i * .26, kick(), .35)
+    t = T(1.0); add(6.75, np.sin(2 * np.pi * np.cumsum(180 + 160 * t + 25 * np.sin(2 * np.pi * 13 * t)) / SR) * .3 * np.exp(-1.2 * t), .5)
+    boom(7.3)
+    for m in (33, 45, 52): add(7.3, tone(m, 2.4, "saw", .8), .16)
+    boom(9.75, 1.15)
+    for at, ch in ((9.75, (38, 50, 57, 62, 65)), (10.35, (38, 50, 57, 62, 65)), (10.6, (36, 48, 55, 60, 63)), (11.5, (33, 45, 52, 57, 61))):
+        for m in ch: add(at, tone(m, 1.5, "saw", 1.6), .12)
+    add(12.4, tone(86, .4, "bell", 6), .3)
+    groove(118, [[57, 60, 64, 67], [62, 65, 69, 72]], "sq", "four", dec=9, g=.13, start=13.5)
+    add(15.1, kick(), 1.0); add(15.1, noise(.5, 7), .3)
+    for j, m in enumerate((69, 72, 76, 81)): add(15.9 + j * .08, tone(m, .8, "bell", 4), .22)
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())

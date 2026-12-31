@@ -188,10 +188,82 @@ function pageCode() {
     if (last) h += box(44, 612, 400, `transform:scale(${back(k(L, .5, .8))})`, `<div style="background:#111;color:#fff;border-radius:16px;padding:16px 18px;text-align:center;font:800 25px/1.28 Inter">Comment it. Someone might be reading 👀<div style="font:600 18px/1.35 Inter;color:#ddd;margin-top:6px">Auction Baby: it's on your profile, so he can plan around it</div></div>`);
     return h + box(36, 40, 200, "font:800 16px Inter;color:#111;background:#fff;border:3px solid #111;padding:3px 9px;width:auto", "a made-up story");
   };
+
+  // G01: animated cartoon ad, "find a man that excites" (original masked character, not based on any existing one)
+  V.G01 = t => {
+    const S = Math.sin, sk = "#c98a5e", skd = "#a96f47", hr = "#2b1512", red = "#d7263d", gold = "#f2b84b";
+    const g = (x, y, s, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${c}</g>`;
+    const P = (d, f, x = "") => `<path d="${d}" fill="${f}" ${x}/>`, ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, E = (x, y, a, b, f) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+    const woman = ({ b = 0, brow = 0, wide = 1, mouth = "smile", look = 0, cheek = .35 }) => {
+      const w = S(t * 9) * 8 * b, blink = (t % 2.7) > 2.58 ? .1 : 1;
+      const eye = x => `<g transform="translate(${x} -8) scale(1 ${blink * wide})"><path d="M-21 2 Q0 -19 21 2 Q0 15 -21 2Z" fill="#fff"/>${C(look, 0, 10, "#5b3416")}${C(look, 0, 5, "#111")}${C(look + 3, -4, 3, "#fff")}</g>${ln(`M${x - 23} ${-6 * wide} Q${x} ${-30 * wide} ${x + 23} ${-6 * wide}`, "#1a0d0b", 5)}${ln(x > 0 ? `M${x + 22} ${-7 * wide} l9 -8` : `M${x - 22} ${-7 * wide} l-9 -8`, "#1a0d0b", 4)}`;
+      const M = { smile: P("M-27 52 Q0 44 27 52 Q0 80 -27 52Z", "#b3122b") + P("M-19 54 Q0 50 19 54 Q0 64 -19 54Z", "#fff"), o: E(0, 60, 13, 18, "#7d0c1e") + E(0, 68, 8, 7, "#e2607a"), smirk: ln("M-20 58 Q4 68 28 48", "#b3122b", 9) + ln("M29 44 q6 2 5 9", skd, 3), pout: P("M-19 56 Q-8 46 0 52 Q8 46 19 56 Q0 72 -19 56Z", "#c4152f") }[mouth];
+      return P(`M-92 -20 C-125 -165 125 -165 92 -20 C${135 + 70 * b} ${50 - 30 * b} ${105 + 130 * b + w} ${150 - 60 * b} ${140 + 150 * b + w} ${250 - 130 * b} C70 285 -70 285 ${-140 - 150 * b - w} ${250 - 130 * b} C${-105 - 130 * b - w} ${150 - 60 * b} ${-135 - 70 * b} ${50 - 30 * b} -92 -20Z`, hr)
+        + P("M-30 70 L-30 150 C-80 172 -150 175 -178 250 L-190 420 L190 420 L178 250 C150 175 80 172 30 150 L30 70Z", sk) + P("M-30 92 Q0 128 30 92 L30 112 Q0 146 -30 112Z", skd)
+        + P("M-128 420 L-120 268 Q-95 222 -58 230 Q-18 236 0 262 Q18 236 58 230 Q95 222 120 268 L128 420Z", red) + ln("M-112 255 L-94 178 M112 255 L94 178", red, 9)
+        + ln("M-44 158 Q0 200 44 158", gold, 4) + C(0, 182, 7, gold)
+        + P("M-80 -25 C-80 -118 80 -118 80 -25 C80 48 38 102 0 104 C-38 102 -80 48 -80 -25Z", sk) + E(-50, 32, 17, 10, `rgba(226,70,90,${cheek})`) + E(50, 32, 17, 10, `rgba(226,70,90,${cheek})`)
+        + eye(-35) + eye(35) + ln(`M-56 ${-42 - brow} Q-36 ${-56 - brow} -15 ${-44 - brow}`, hr, 7) + ln(`M56 ${-42 - brow * 1.5} Q36 ${-56 - brow * 1.5} 15 ${-44 - brow}`, hr, 7)
+        + ln("M-4 8 Q-11 28 3 29", skd, 4) + M + C(-84, 34, 8, gold) + C(84, 34, 8, gold) + C(-84, 50, 5, "#fff") + C(84, 50, 5, "#fff")
+        + P("M-90 10 C-108 -148 108 -148 90 10 C84 -38 62 -74 14 -92 C-22 -62 -74 -44 -90 10Z", hr) + ln("M-60 -92 Q-10 -128 40 -104", "#5a322b", 5);
+    };
+    const rose = (x, y, r) => C(x, y, r, "#c1121f") + ln(`M${x - r * .5} ${y} a${r * .5} ${r * .5} 0 1 1 ${r * .8} ${r * .4} a${r * .3} ${r * .3} 0 1 1 ${-r * .4} ${-r * .5}`, "#ff6b7a", 3);
+    const bouquet = P("M-60 0 L60 0 L16 130 L-16 130Z", "#f7e9cf") + P("M-60 0 L10 20 L16 130 L-16 130Z", "#e4cfa6") + E(-58, -14, 26, 12, "#2d6a4f") + E(58, -14, 26, 12, "#2d6a4f") + rose(-42, -18, 26) + rose(42, -18, 26) + rose(0, -10, 28) + rose(-24, -52, 25) + rose(26, -52, 25) + rose(0, -82, 23) + P("M-26 72 Q0 84 26 72 L22 88 Q0 98 -22 88Z", gold);
+    const villain = (fl = 1, gl = 1) => {
+      const w = S(t * 4) * 14 * fl, w2 = S(t * 4 + 1.5) * 14 * fl, plate = "url(#st)";
+      return P(`M-100 40 C-190 110 ${-260 - w} 330 ${-290 - w} 640 L${290 + w2} 640 C${260 + w2} 330 190 110 100 40Z`, "#3b0d4f") + P(`M-90 80 C-150 200 -190 400 ${-200 - w} 640 L${200 + w2} 640 C190 400 150 200 90 80Z`, "#1d0628")
+        + P("M-128 175 L128 175 L104 420 L112 640 L-112 640 L-104 420Z", plate) + P("M0 185 L0 420 M-104 420", "none") + ln("M-108 300 L0 338 L108 300 M-104 372 L0 408 L104 372", "#15151f", 5) + P("M-34 218 L0 196 L34 218 L0 268Z", gold) + P("M-16 222 L0 211 L16 222 L0 246Z", red)
+        + P("M-112 432 L112 432 L112 466 L-112 466Z", "#15151f") + P("M-24 426 L24 426 L24 472 L-24 472Z", gold)
+        + [-1, 1].map(d => `<g transform="scale(${d} 1)">` + P("M70 150 C120 110 200 130 222 215 L150 258 Q120 200 70 190Z", plate) + P("M150 128 L176 62 L186 142Z", gold) + P("M196 152 L238 104 L222 186Z", gold) + ln("M92 176 Q150 160 196 226", "#15151f", 4) + "</g>").join("")
+        + P("M-122 170 C-160 -60 -92 -205 0 -222 C92 -205 160 -60 122 170 C70 208 -70 208 -122 170Z", "#4a1263") + P("M-84 110 C-104 -60 -60 -148 0 -158 C60 -148 104 -60 84 110 C50 150 -50 150 -84 110Z", "#0c0411")
+        + P("M-66 -70 L-30 -104 L0 -88 L30 -104 L66 -70 L62 26 L30 88 L0 104 L-30 88 L-62 26Z", "url(#mk)") + P("M0 -88 L9 -18 L0 104 L-9 -18Z", gold) + P("M0 -132 L16 -92 L0 -72 L-16 -92Z", gold)
+        + P("M-54 -34 L-12 -14 L-16 -2 L-50 -14Z", `rgba(255,190,60,${gl})`) + P("M54 -34 L12 -14 L16 -2 L50 -14Z", `rgba(255,190,60,${gl})`) + ln("M-34 52 L-14 60 M34 52 L14 60 M-32 66 L-13 73 M32 66 L13 73", "#0c0411", 5) + ln("M-52 20 L-24 34 M52 20 L24 34", "#8c8ca6", 3);
+    };
+    const eyes = P("M-54 -34 L-12 -14 L-16 -2 L-50 -14Z M54 -34 L12 -14 L16 -2 L50 -14Z", "#ffc94d", 'style="filter:drop-shadow(0 0 9px #ffb020)"');
+    const shade = (d, fl) => `<g style="filter:brightness(${1 - .93 * d})">${villain(fl, .9)}</g>` + (d > 0 ? eyes : "");
+    const arm = P("M-34 150 L34 150 L50 420 L-50 420Z", "url(#st)") + P("M-46 128 L46 128 L38 172 L-38 172Z", gold) + `<rect x="-44" y="66" width="88" height="66" rx="22" fill="#2b2b3a"/>` + ln("M-22 72 L-22 126 M0 72 L0 128 M22 72 L22 126", "#15151f", 4);
+    const bolt = (x, y, s) => g(x, y, s, P("M0 0 L-34 92 L-4 84 L-46 210 L46 64 L12 72 L40 0Z", "#fff6c9"));
+    const storm = (seed = 0) => { const f = [0, .35, 1.7, 2.6].some(a => (t + seed) % 3.4 > a && (t + seed) % 3.4 < a + .1); return `<rect width="540" height="960" fill="${f ? "#8b7bd8" : "url(#ng)"}"/>` + (f ? bolt(90, 90, 1.3) + bolt(450, 40, 1.1) : "") + E(100, 150 + S(t) * 5, 190, 56, "#2c1a4d") + E(430, 110 - S(t) * 5, 210, 62, "#24143f"); };
+    const defs = `<defs><linearGradient id="st" x2="1" y2="1"><stop stop-color="#7d7d96"/><stop offset=".5" stop-color="#45455a"/><stop offset="1" stop-color="#23232f"/></linearGradient><linearGradient id="mk" x2="1" y2="1"><stop stop-color="#34344a"/><stop offset=".5" stop-color="#1b1b28"/><stop offset="1" stop-color="#0d0d15"/></linearGradient><linearGradient id="ng" x2="0" y2="1"><stop stop-color="#140a2b"/><stop offset="1" stop-color="#5a2a7a"/></linearGradient><radialGradient id="gw"><stop stop-color="#ffe9b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient></defs>`;
+    const cap = (s, y = 96, bg = "#fff", fg = "#2b1512", at = 0) => box(34, y, 472, `text-align:center;transform:scale(${back(k(t, at, at + .25))})`, `<span style="display:inline-block;background:${bg};color:${fg};border-radius:18px;padding:12px 22px;font:900 34px/1.15 'Inter Display'">${s}</span>`);
+    let s = "", h = "";
+    if (t < 3) { // vanity mirror
+      const m = S(t * 7) * 9; let bulbs = ""; for (let i = 0; i < 6; i++) bulbs += [66, 474].map(x => C(x, 250 + i * 84, 34, "url(#gw)") + C(x, 250 + i * 84, 14, "#fff3cf")).join("");
+      s = `<rect width="540" height="960" fill="#0f6b6b"/>` + P("M0 760 H540 V960 H0Z", "#e8b6a0") + `<rect x="96" y="200" width="348" height="530" rx="36" fill="#f2b84b"/><rect x="110" y="214" width="320" height="502" rx="26" fill="#bfe8e2"/><clipPath id="mr"><rect x="110" y="214" width="320" height="502" rx="26"/></clipPath><g clip-path="url(#mr)">` + P("M110 214 L250 214 L110 460Z", "#dff6f2") + g(270, 450 + S(t * 2) * 4, 1.12, woman({ mouth: "pout", brow: 5, look: -2 })) + `</g>` + bulbs
+        + g(330 + m, 530, 1, P("M20 40 L64 30 L150 300 L70 330Z", sk) + `<rect x="-6" y="14" width="64" height="50" rx="20" fill="${sk}" transform="rotate(-24)"/>` + ln("M6 24 L42 6 M12 38 L50 20", skd, 3) + g(-14, 2, 1, `<rect x="-9" y="-4" width="20" height="40" rx="4" fill="${gold}"/>` + P("M-7 -4 L-7 -24 L9 -32 L9 -4Z", "#d7263d"), -38))
+        + `<rect x="60" y="742" width="46" height="74" rx="10" fill="#ff8fab"/><rect x="72" y="722" width="22" height="24" fill="${gold}"/>`;
+      h = cap("Getting ready for<br>a first date… 💄");
+    } else if (t < 4.6) { // clock
+      const n = t >= 3.7, L = k(t, 3.7, 3.9), z = 1 + S(L * Math.PI) * .12;
+      s = `<rect width="540" height="960" fill="#ffd166"/>` + g(270, 450, z, C(0, 0, 200, "#2b1512") + C(0, 0, 178, "#fffaf0") + [...Array(12)].map((_, i) => `<rect x="-5" y="-164" width="10" height="${i % 3 ? 16 : 30}" fill="#2b1512" transform="rotate(${i * 30})"/>`).join("") + `<rect x="-9" y="-96" width="18" height="106" rx="9" fill="#2b1512" transform="rotate(${n ? 210 : 209.5})"/><rect x="-6" y="-146" width="12" height="158" rx="6" fill="#d7263d" transform="rotate(${n ? 360 : 354})"/>` + C(0, 0, 14, "#2b1512"));
+      h = cap(n ? "7:00. He's on time." : "6:59…", 118, "#2b1512", "#fff", n ? 3.7 : 3);
+    } else if (t < 9) { // hallway and door
+      const o = eo(k(t, 6.8, 7.7)), sh = (t > 5 && t < 5.7) || (t > 6.7 && t < 6.9) ? S(t * 80) * 4 : 0, wk = k(t, 5.2, 6.5), dw = 280 * (1 - o * .86);
+      s = `<rect width="540" height="960" fill="#e76f51"/>` + [...Array(9)].map((_, i) => `<rect x="${i * 62}" width="26" height="700" fill="#ec8266"/>`).join("") + P("M0 700 H540 V960 H0Z", "#7a3e2b") + P("M130 700 H410 L520 960 H20Z", "#f4d6a0") + `<rect x="112" y="196" width="316" height="508" fill="#fff4e0"/><clipPath id="dr"><rect x="130" y="214" width="280" height="486"/></clipPath><g clip-path="url(#dr)">${storm(1)}` + g(270, 400, .74, shade(1, 1.4)) + P("M130 640 Q200 600 270 650 T410 630 V700 H130Z", "rgba(214,190,255,.5)") + `</g>`
+        + `<g transform="translate(${130 + sh} 0)">` + P(`M0 214 L${dw} ${214 - o * 26} L${dw} ${700 + o * 40} L0 700Z`, "#1f7a8c") + (o < .5 ? `<g transform="scale(${1 - o * .86} 1)"><rect x="34" y="250" width="212" height="180" rx="8" fill="#2a90a4"/><rect x="34" y="466" width="212" height="190" rx="8" fill="#2a90a4"/>${C(250, 460, 13, gold)}</g>` : "") + `</g>`
+        + (o < .1 && t > 5 ? `<rect x="126" y="698" width="288" height="9" fill="#c9a6ff"/>` : "")
+        + g(150 + 0 * wk - 16 * o, 1020 - 330 * eo(wk) + Math.abs(S(t * 8)) * -8 * (wk > 0 && wk < 1), .84, P("M-150 330 C-150 190 -70 165 0 160 C70 165 150 190 150 330Z", sk) + P("M-120 330 L-110 240 Q0 270 110 240 L120 330Z", red) + P(`M-92 -20 C-125 -165 125 -165 92 -20 C${112 + o * 40} 50 88 120 ${98 + o * 70 + S(t * 9) * 8 * o} 178 C50 212 -50 212 ${-98 - o * 70} 178 C-88 120 ${-112 - o * 40} 50 -92 -20Z`, hr) + ln("M-40 -110 Q-62 40 -44 176 M30 -115 Q52 40 38 180", "#4a2823", 6)); 
+      if (t > 4.9 && t < 6.6) h = cap("DING DONG 🔔", 96, "#ffd166", "#2b1512", 4.9);
+    } else if (t < 12.4) { // the reveal
+      const L = t - 9, fl = L > .72 && L < .85, z = 1.02 + L * .035, up = back(k(L, 1.25, 1.7));
+      s = `<g transform="translate(${270 * (1 - z)} ${420 * (1 - z)}) scale(${z})">${storm()}` + (fl ? `<rect width="540" height="960" fill="#efe6ff"/>` : "") + g(270, 420, 1.2, shade(1 - k(L, .75, .85), 1.6)) + `</g>` + [0, 1, 2, 3].map(i => E((i * 170 + t * 40) % 760 - 100, 930 - i * 12, 210, 60, "rgba(214,190,255,.35)")).join("") + g(330, 1200 - 500 * up, 1.12, arm + g(0, -20, 1.05, bouquet));
+      if (L > 1.9) h = box(40, 82, 460, `transform:scale(${back(k(L, 1.9, 2.2))})`, `<div style="background:#fff;color:#1d0628;border-radius:26px;padding:16px 22px;text-align:center;font:900 33px/1.18 'Inter Display'">“Good evening.<br>I booked us a table.”</div>`);
+    } else if (t < 15) { // her reaction
+      const L = t - 12.4, ok = L > 1.1;
+      s = `<rect width="540" height="960" fill="#ff7096"/>` + [...Array(16)].map((_, i) => `<path d="M270 470 L${270 + 900 * Math.cos(i * Math.PI / 8 + t * .3)} ${470 + 900 * S(i * Math.PI / 8 + t * .3)} L${270 + 900 * Math.cos(i * Math.PI / 8 + .2 + t * .3)} ${470 + 900 * S(i * Math.PI / 8 + .2 + t * .3)}Z" fill="#ff8fab"/>`).join("") + g(270, 460, 1.5 + L * .03, woman({ b: ok ? .35 : .9, wide: ok ? .85 : 1.35, brow: ok ? 6 : 11, mouth: ok ? "smirk" : "o", cheek: ok ? .7 : .4 }));
+      if (ok) h = cap("“Let me get my coat.” 😏", 96, "#fff", "#d7263d", 13.5);
+    } else { // end card
+      const L = t - 15, p = back(k(L, .1, .45)), q = back(k(L, .9, 1.25));
+      s = `<rect width="540" height="960" fill="#d7263d"/>` + C(270, 760, 330 + S(t * 3) * 6, "#ef476f") + C(270, 760, 250, "#ffd166") + g(372, 640, .72, villain(.8, .9)) + g(176, 700, .8, woman({ mouth: "smile", brow: 4, look: 4, cheek: .6 })) + g(276, 850, .72, bouquet) + [...Array(9)].map((_, i) => { const y = 960 - ((t * 90 + i * 113) % 1000), x = 40 + (i * 61) % 470; return y > 420 ? g(x, y, .5, P("M0 20 C-50 -20 -20 -55 0 -25 C20 -55 50 -20 0 20Z", "#fff")) : ""; }).join("");
+      h = box(26, 84, 488, `text-align:center;transform:scale(${p});font:900 66px/1.0 'Inter Display';color:#fff;text-shadow:0 5px 0 #8d1024`, "Find a man<br>that excites.") + box(40, 250, 460, `text-align:center;transform:scale(${q})`, `<div style="background:#fff;border-radius:24px;padding:16px 14px;color:#2b1512;font:900 31px/1.2 'Inter Display'">Download Auction Baby<div style="font:700 23px/1.3 Inter;color:#d7263d;margin-top:3px">Free on the Google Play Store · 18+</div></div>`);
+    }
+    return `<svg width="540" height="960" viewBox="0 0 540 960" style="position:absolute;inset:0">${defs}${s}</svg>` + h;
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8], ["G01", "man-that-excites", 19, 11.5]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();
