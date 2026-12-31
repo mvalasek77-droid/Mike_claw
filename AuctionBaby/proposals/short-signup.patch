@@ -1,0 +1,442 @@
+--- a/AuctionBaby/web/app.js
++++ b/AuctionBaby/web/app.js
+@@ -524,21 +524,16 @@
+     if (h === "paywall") { tab = "store"; return paywall(); }
+     if (h.startsWith("paywall/")) { tab = "store"; return paywall(h.split("/")[1]); }
+     if (h === "you") { tab = "you"; return you(); }
++    if (h === "edit") { tab = "you"; return editProfile(); }
+     if (h.startsWith("admin")) return adminRouter(h);
+     if (h === "browse") { tab = "floor"; return floor(); }
+     tab = "floor"; return S.role === "woman" ? incoming() : floor();
+   }
+ 
+   const ALL_INTERESTS = ["Art","Travel","Fitness","Music","Film","Food","Startups","Reading","Wine","Dogs","Nightlife","Design"];
+-  let obPhoto = S.me.photo || null;
+-  let obInterests = [...(S.me.interests || [])];
+-  // Set when the picker came back empty, so onboarding can explain why the
+-  // button looked dead and offer a way past it.
+   // Guest preview. Deliberately not persisted to S — it lives for the tab, so
+   // a guest who reloads lands back on onboarding rather than in a half-state.
+   let guest = /[#/](peek|browse)\b/.test(location.hash) && !S.registered;
+-  let obPhotoBlocked = false;
+-  let obPhotoNagged = false;   // photo prompt is shown once, then not enforced
+   let photoBlockedOnProfile = false;  // same recovery offer on the profile screen
+ 
+   function ageFromDOB(dob) {
+@@ -585,106 +580,76 @@
+     } catch (e) { return false; }  // 404 = no profile yet → finish onboarding
+   }
+ 
++  // Signup is two short screens: (1) make an account, (2) side + name + birthday.
++  // Everything else (photo, bio, prompts, interests) lives on #/edit and can
++  // wait, because one long form right after "Create account" looked like signup
++  // had failed and people left without a profile.
++  // A brand-new account must not inherit what an earlier account typed on this
++  // phone: the short form doesn't show those fields, so nobody would notice.
++  function startClean(email) {
++    S.me = { ...fresh().me, email: email || "" }; S.role = null;
++    S.floor = (S.floor || []).filter(l => l.id !== "me_lot"); save();
++  }
++  // Keeps whatever is typed when the screen has to redraw.
++  function harvestOnboarding() {
++    const grab = sel => { const el = $(sel); return el ? el.value.trim() : ""; };
++    if (grab("#ob-email")) S.me.email = grab("#ob-email");
++    if ($("#ob-name")) S.me.name = grab("#ob-name");
++    if (grab("#ob-dob")) S.me.dob = grab("#ob-dob");
++    save();
++  }
+   function onboarding() {
+     const me = S.me;
++    const needAccount = CONFIGURED() && !SIGNED_IN();
+     const roleCard = (k, title, sub) =>
+-      `<button class="card" style="text-align:left;width:100%;margin-bottom:10px;${S.role === k ? "border-color:var(--gold)" : ""}" data-role="${k}">
++      `<button class="card" aria-pressed="${S.role === k}" style="text-align:left;width:100%;margin-bottom:10px;${S.role === k ? "border-color:var(--gold)" : ""}" data-role="${k}">
+          <div class="row"><div class="grow"><div style="font-family:var(--serif);font-weight:800;font-size:18px">${title}</div>
+          <div class="faint">${sub}</div></div><div class="pill">${S.role === k ? "Selected" : "Pick"}</div></div></button>`;
+-    const interestChips = ALL_INTERESTS.map(i =>
+-      `<button class="chip${obInterests.includes(i) ? " on" : ""}" data-interest="${esc(i)}">${esc(i)}</button>`).join("");
+-    app.innerHTML = `<div class="screen">
+-      <div style="text-align:center;margin:18px 0 20px">
+-        <div class="kicker">Auction Baby</div>
+-        <h1 class="display" style="margin-top:8px">Bid what a<br>date is worth.</h1>
+-        <div class="faint" style="margin-top:10px">Find a high-value match — and set the night up right.</div>
+-      </div>
+-      ${APPLE_ON() ? `<button class="btn ghost" id="ob-apple" style="margin-bottom:16px;width:100%"> Sign in with Apple</button>
+-        <div class="faint" style="text-align:center;margin-bottom:16px">${CONFIGURED() ? (SIGNED_IN() ? "Signed in — finish your profile below." : "You need an account to join the floor.") : "Optional — keeps your account across devices."}</div>` : ""}
+-      ${(CONFIGURED() && !SIGNED_IN() && GOOGLE_ON()) ? `<div id="ob-google-btn" style="margin-bottom:16px;display:flex;justify-content:center"></div>` : ""}
+-      ${(CONFIGURED() && !SIGNED_IN()) ? `<div class="card" style="padding:16px;margin-bottom:16px">
+-        <div class="kicker" style="margin-bottom:10px">${(APPLE_ON() || GOOGLE_ON()) ? "Or use an email and password" : "Sign in"}</div>
+-        <label class="field"><div class="lbl">Email</div><input class="txt" id="ob-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.me.email || "")}"></label>
++    const accountStep = `
++      ${APPLE_ON() ? `<button class="btn ghost" id="ob-apple" style="margin-bottom:16px;width:100%"> Sign in with Apple</button>` : ""}
++      ${GOOGLE_ON() ? `<div id="ob-google-btn" style="margin-bottom:16px;display:flex;justify-content:center"></div>` : ""}
++      <div class="card" style="padding:16px;margin-bottom:16px">
++        <div class="kicker" style="margin-bottom:10px">${(APPLE_ON() || GOOGLE_ON()) ? "Or use your email" : "Use your email"}</div>
++        <label class="field"><div class="lbl">Email</div><input class="txt" id="ob-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(me.email || "")}"></label>
+         <label class="field" style="margin-top:8px"><div class="lbl">Password</div><input class="txt" id="ob-pass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+-        <div class="row" style="gap:8px;margin-top:12px">
+-          <button class="btn" id="ob-signin" style="flex:1">Sign in</button>
+-          <button class="btn ghost" id="ob-register" style="flex:1">Create account</button>
+-        </div>
+-        <div class="faint" id="ob-pw-msg" style="margin-top:10px;text-align:center"></div>
+-      </div>` : ""}
+-      ${(CONFIGURED() && !SIGNED_IN() && !APPLE_ON() && DEBUG_DEV_LOGIN()) ? `<button class="btn ghost" id="ob-dev" style="margin-bottom:16px;width:100%;background:#e8364f;color:#fff;border-color:#e8364f"> Sign in (Dev Test)</button>
+-        <div class="faint" style="text-align:center;margin-bottom:16px">Dev mode — creates a test account on the server.</div>` : ""}
+-
+-      <div class="kicker" style="margin:6px 0 8px">Your side of the floor</div>
+-      ${roleCard("man", "I'm bidding", "Browse the floor and place bids on dates.")}
+-      ${roleCard("woman", "I'm a lot", "Field bids; accept the one you like.")}
+-
+-      <div class="kicker" style="margin:18px 0 8px">Your photo</div>
+-      <div class="card" style="text-align:center;padding:20px">
+-        <div id="ob-photo-preview" style="width:120px;height:120px;margin:0 auto 12px;border-radius:20px;overflow:hidden;border:2px dashed var(--line);display:grid;place-items:center">
+-          ${obPhoto ? `<img src="${esc(obPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<span class="faint" style="font-size:13px">No photo yet</span>`}
+-        </div>
+-        <button class="btn ghost" id="ob-add-photo" style="max-width:200px;margin:0 auto">${obPhoto ? "Change photo" : "Add a photo"}</button>
+-        ${obPhotoBlocked && !obPhoto ? `<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(230,184,0,.1);border:1px solid rgba(230,184,0,.35);text-align:left">
+-          <div style="font:700 13px/1.3 var(--sans);color:var(--gold);margin-bottom:8px">No photo came back</div>
+-          <div class="faint" style="font-size:12.5px;line-height:1.5;margin-bottom:10px">Try browsing your files directly — that skips the camera, which is usually what's blocked.</div>
+-          <button class="btn ghost" id="ob-photo-files" style="font-size:13px;padding:9px 12px">Browse files instead</button>
+-          <div class="faint" style="font-size:12px;line-height:1.5;margin-top:10px">Still nothing? Allow the permission, then try again:<br>
+-            <b>Samsung Internet</b> — Settings → Sites and downloads → Site permissions → Camera, or Android Settings → Apps → Samsung Internet → Permissions.<br>
+-            <b>Chrome</b> — tap the icon left of the web address → Permissions.<br>
+-            Or just continue without a photo and add one later from your profile.</div>
+-        </div>` : ""}
++        <button class="btn" id="ob-register" style="margin-top:12px">Create account</button>
++        <button class="btn ghost" id="ob-signin" style="margin-top:8px">I already have an account</button>
++        <div class="faint" id="ob-pw-msg" role="status" style="margin-top:10px;text-align:center"></div>
+       </div>
+-
+-      <div class="kicker" style="margin:18px 0 8px">Basics</div>
+-      <div class="card">
+-        <label class="field"><div class="lbl">Name</div><input class="txt" id="ob-name" placeholder="Your name" value="${esc(me.name)}"></label>
+-        <label class="field"><div class="lbl">Date of birth</div><input class="txt" id="ob-dob" type="date" value="${esc(me.dob || "")}"></label>
+-        <label class="field"><div class="lbl">City</div><input class="txt" id="ob-city" placeholder="Where you're based" value="${esc(me.city)}"></label>
+-        <label class="field"><div class="lbl">Portrait tone</div><textarea class="txt" id="ob-portrait" placeholder="About you" rows="2">${esc(me.portrait || "")}</textarea></label>
+-        <label class="field"><div class="lbl">Bio</div><input class="txt" id="ob-bio" placeholder="One line that makes them lean in" value="${esc(me.bio || "")}"></label>
+-        <label class="field"><div class="lbl">The way to win me over is</div><input class="txt" id="ob-winme" placeholder="Your answer" value="${esc(me.winMe || "")}"></label>
+-        <label class="field"><div class="lbl">My simple pleasure</div><input class="txt" id="ob-pleasure" placeholder="Your answer" value="${esc(me.simplePleasure || "")}"></label>
++      ${(!APPLE_ON() && DEBUG_DEV_LOGIN()) ? `<button class="btn ghost" id="ob-dev" style="margin-bottom:16px;width:100%;background:#e8364f;color:#fff;border-color:#e8364f"> Sign in (Dev Test)</button>
++        <div class="faint" style="text-align:center;margin-bottom:16px">Dev mode — creates a test account on the server.</div>` : ""}
++      <button class="btn ghost" id="ob-peek">Look around first ▸</button>
++      <div class="faint" style="text-align:center;margin-top:6px;font-size:12.5px">See tonight's floor without an account. You'll need one to bid.</div>`;
++    const quickStep = `
++      <div class="kicker" style="margin:6px 0 8px">Which side are you on?</div>
++      ${roleCard("woman", "I'm a lot", "Men bid on a date with you. You pick the one you like.")}
++      ${roleCard("man", "I'm bidding", "Browse the floor and bid on a date.")}
++      <div class="card" style="margin-top:8px">
++        <label class="field"><div class="lbl">First name</div><input class="txt" id="ob-name" autocomplete="given-name" placeholder="Your name" value="${esc(me.name)}"></label>
++        <label class="field"><div class="lbl">Date of birth (18+ only)</div><input class="txt" id="ob-dob" type="date" autocomplete="bday" value="${esc(me.dob || "")}"></label>
++        <div class="faint" style="font-size:12.5px">Others see your age, not your birthday.</div>
+       </div>
+-
+-      <div class="kicker" style="margin:18px 0 8px">Interests</div>
+-      <div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px">${interestChips}</div></div>
+-
+       <button class="btn" id="ob-go" style="margin-top:18px">Step onto the floor</button>
+-      <button class="btn ghost" id="ob-peek" style="margin-top:10px">Look around first ▸</button>
+-      <div class="faint" style="text-align:center;margin-top:6px;font-size:12.5px">See tonight's floor without an account. You'll need one to bid.</div>
++      <div class="faint" style="text-align:center;margin-top:8px;font-size:12.5px">You can add a photo and more about you later.</div>
++      ${CONFIGURED() ? `<button id="ob-switch" class="faint" style="display:block;margin:14px auto 0;text-decoration:underline;padding:8px">Use a different account</button>` : `<button class="btn ghost" id="ob-peek" style="margin-top:10px">Look around first ▸</button>`}`;
++    app.innerHTML = `<div class="screen">
++      <div style="text-align:center;margin:18px 0 20px">
++        <div class="kicker">${needAccount || !CONFIGURED() ? "Auction Baby" : "✓ Your account is ready"}</div>
++        <h1 class="display" style="margin-top:8px">${needAccount || !CONFIGURED() ? "Bid what a<br>date is worth." : "One last step."}</h1>
++        <div class="faint" style="margin-top:10px">${needAccount || !CONFIGURED() ? "Find a high-value match — and set the night up right." : "Three quick things and you're in."}</div>
++      </div>
++      ${needAccount ? accountStep : quickStep}
+       <div class="disclosure">A bid is the budget you commit to spend on the date itself — dinner, drinks, the evening. It is never a payment to another person.</div>
+     </div>`;
+-    app.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { S.role = b.dataset.role; save(); onboarding(); });
+-    app.querySelectorAll("[data-interest]").forEach(b => b.onclick = () => {
+-      const i = b.dataset.interest;
+-      if (obInterests.includes(i)) obInterests = obInterests.filter(x => x !== i);
+-      else obInterests.push(i);
+-      onboarding();
+-    });
+-    const takePhoto = opts => pickPhoto(
+-      ({ dataURL }) => { obPhoto = dataURL; obPhotoBlocked = false; onboarding(); },
+-      msg => { obPhotoBlocked = true; onboarding(); if (msg) toast(msg); },
+-      opts,
+-    );
+-    $("#ob-add-photo").onclick = () => takePhoto();
+-    const filesBtn = $("#ob-photo-files");
+-    if (filesBtn) filesBtn.onclick = () => takePhoto({ filesOnly: true });
++    app.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { harvestOnboarding(); S.role = b.dataset.role; save(); onboarding(); });
++    const sw = $("#ob-switch");
++    if (sw) sw.onclick = () => { API.signOutLocal(); startClean(); onboarding(); window.scrollTo(0, 0); };
+     const ap = $("#ob-apple");
+     if (ap) ap.onclick = async () => {
+-      // The Apple popup + the onboarding() re-render below wipe any values the
+-      // user typed but hadn't submitted yet — harvest them into S.me first.
+-      const grab = (sel) => { const el = $(sel); return el ? el.value.trim() : ""; };
+-      if (grab("#ob-name")) S.me.name = grab("#ob-name");
+-      if (grab("#ob-city")) S.me.city = grab("#ob-city");
+-      if (grab("#ob-dob")) S.me.dob = grab("#ob-dob");
+-      if (grab("#ob-portrait")) S.me.portrait = grab("#ob-portrait");
+-      if (grab("#ob-bio")) S.me.bio = grab("#ob-bio");
+-      if (grab("#ob-winme")) S.me.winMe = grab("#ob-winme");
+-      if (grab("#ob-pleasure")) S.me.simplePleasure = grab("#ob-pleasure");
+-      save();
++      harvestOnboarding();
+       try {
+         const d = await API.signInWithApple();
++        if (d && d.isNew) startClean();
+         let u = d && d.user;
+         // Apple only returns the name on FIRST sign-in, and never returns DOB.
+         // Anything stored server-side (name from a previous sign-in, DOB saved
+@@ -705,7 +670,7 @@
+         }
+         if (await resumeIfProfile()) return;
+         toast("Signed in with Apple." + (u && u.name ? " Welcome, " + u.name + "!" : ""));
+-        onboarding(); // re-render to show filled fields
++        onboarding(); window.scrollTo(0, 0); // on to the short second step
+       } catch (e) { toast("Apple sign-in: " + e.message); }
+     };
+     // ── Google Sign-In ──
+@@ -713,6 +678,7 @@
+       API.initGoogleButton("ob-google-btn", async (response) => {
+         try {
+           const d = await API.signInWithGoogle(response.credential);
++          if (d && d.isNew) startClean();
+           const u = d && d.user;
+           if (u) {
+             if (u.name) S.me.name = u.name;
+@@ -747,13 +713,14 @@
+       try {
+         const d = await run(email, password);
+         const u = d && d.user;
++        if (d && d.isNew) startClean(email);
+         S.me.email = email;
+         if (u && u.name) S.me.name = u.name;
+         if (u && u.dateOfBirth) S.me.dob = u.dateOfBirth;
+         save();
+         if (!(d && d.isNew) && await resumeIfProfile()) return;
+         toast(d && d.isNew ? "Account created." : "Signed in.");
+-        onboarding();          // re-render so the filled fields show
++        onboarding(); window.scrollTo(0, 0);   // on to the short second step
+       } catch (e) {
+         // The Worker sends one message for a wrong password and an unknown
+         // email alike, on purpose — surface it verbatim rather than guessing
+@@ -766,94 +733,48 @@
+     const siBtn = $("#ob-signin");
+     if (siBtn) siBtn.onclick = () => pwSubmit("Signing in", (e, p) => API.login(e, p));
+     const rgBtn = $("#ob-register");
+-    if (rgBtn) rgBtn.onclick = () => pwSubmit("Creating account", (e, p) => {
+-      const nm = (($("#ob-name") || {}).value || "").trim();
+-      return API.register(e, p, nm || null);
+-    });
++    if (rgBtn) rgBtn.onclick = () => pwSubmit("Creating account", (e, p) => API.register(e, p, null));
+ 
+     const dv = $("#ob-dev");
+     if (dv) {
+       // Server-side gated behind APP_SHARED_SECRET since 2026-08-28; UI kept
+       // only for local dev behind ?devlogin=1 (real users never see it).
+       dv.onclick = async () => {
+-        const name = ($("#ob-name") || {}).value || "Test User";
++        const name = S.me.name || "Test User";
+         try {
+           const d = await API.devLogin(name.trim() || "Test User");
+           const nm = d && d.user && d.user.name;
+-          if (nm && !$("#ob-name").value) $("#ob-name").value = nm;
+-          toast("Dev signed in as " + (nm || name));
++          if (nm && !S.me.name) S.me.name = nm;
++          toast("Dev signed in as " + (nm || name)); onboarding();
+         } catch (e) { toast("Dev login: " + e.message); }
+       };
+     }
+-    $("#ob-peek").onclick = () => { guest = true; go("/browse"); };
+-    $("#ob-go").onclick = async () => {
++    const pk = $("#ob-peek"); if (pk) pk.onclick = () => { guest = true; go("/browse"); };
++    const goBtn = $("#ob-go");
++    if (goBtn) goBtn.onclick = async () => {
++      if (goBtn.disabled) return;
+       const name = $("#ob-name").value.trim();
+       const dob = ($("#ob-dob") || {}).value || "";
+       const age = ageFromDOB(dob);
+-      // Without a session nothing below reaches the server: the person looked
+-      // registered on their phone but had no account, never appeared on the
+-      // floor, and their bids went to the local simulation.
+-      if (CONFIGURED() && !SIGNED_IN()) {
+-        const card = $("#ob-email") || $("#ob-apple");
+-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+-        return toast("Create an account or sign in first. To just browse, tap \"Look around first\".");
+-      }
+       if (!S.role) return toast("Pick a side first.");
+-      // A photo is strongly wanted but never mandatory: the picker can fail for
+-      // reasons the user can't fix from here (a denied Android permission), and
+-      // a hard block there left them with no way to finish signing up at all.
+-      // Warn once, then let them through and add it from their profile later.
+-      if (!obPhoto && !obPhotoNagged) {
+-        obPhotoNagged = true;
+-        return toast("A photo gets far more bids. Tap again to continue without one.");
+-      }
+       if (!name) return toast("Add your name.");
+       if (!dob) return toast("Add your date of birth.");
+       if (age < 18) return toast("You must be 18 or older.");
+-      S.me = {
+-        name, dob, age, city: $("#ob-city").value.trim(),
+-        bio: ($("#ob-bio") || {}).value.trim(),
+-        portrait: ($("#ob-portrait") || {}).value.trim(),
+-        winMe: ($("#ob-winme") || {}).value.trim(),
+-        simplePleasure: ($("#ob-pleasure") || {}).value.trim(),
+-        interests: obInterests,
+-        photo: obPhoto,
+-        email: S.me.email || "",        // preserve SIWA email across the rebuild
+-        verified: S.me.verified || false,  // preserve verification from before reset
+-      };
++      S.me = { ...S.me, name, dob, age };
+       if (CONFIGURED() && SIGNED_IN()) {
+         // Registration failures used to be swallowed silently, so a woman whose
+         // profile never reached the server saw a "successful" signup and no
+         // listing. Report what actually failed instead.
+-        try {
+-          await API.setDob(dob);
+-        } catch (e) {
+-          return toast("Couldn't save your date of birth: " + e.message);
+-        }
+-        const prompts = [];
+-        if (S.me.winMe) prompts.push({ question: "The way to win me over is", answer: S.me.winMe });
+-        if (S.me.simplePleasure) prompts.push({ question: "My simple pleasure", answer: S.me.simplePleasure });
++        goBtn.disabled = true;
++        const fail = (what, e) => { goBtn.disabled = false; toast(what + e.message); };
++        try { await API.setDob(dob); } catch (e) { return fail("Couldn't save your date of birth: ", e); }
+         try {
+           await API.saveProfile({
+-            name, location: S.me.city, role: S.role,
+-            bio: S.me.bio || null,
+-            prompts: prompts.length ? prompts : null,
+-            interests: obInterests.length ? obInterests : null,
++            name, role: S.role, location: S.me.city || null, bio: S.me.bio || null,
+             startingBid: S.role === "woman" ? 100 : null,
+             hue: hueFrom(name) / 360,  // Worker clamps hue to 0–1; client renders hue×360
+           });
+-        } catch (e) {
+-          return toast("Couldn't save your profile: " + e.message);
+-        }
+-        // A failed photo upload shouldn't block signup — the local copy still
+-        // renders — but she should know it didn't reach the server.
+-        if (obPhoto && obPhoto.startsWith("data:")) {
+-          try {
+-            const res = await fetch(obPhoto);
+-            const blob = await res.blob();
+-            await API.uploadPhoto(blob);
+-          } catch (e) { toast("Photo didn't upload: " + e.message); }
+-        }
++        } catch (e) { return fail("Couldn't save your profile: ", e); }
+       }
+       if (S.role === "woman" && (!CONFIGURED() || !SIGNED_IN()) && !(S.incoming && S.incoming.length)) S.incoming = seedIncoming();
+       // Keep the woman's own lot in state in every mode. Bidders find her via
+@@ -872,6 +793,70 @@
+     };
+   }
+ 
++  // ================= EDIT PROFILE =================
++  const Q_WIN = "The way to win me over is", Q_PLEASURE = "My simple pleasure";
++  const profileGaps = () => [!S.me.photo && "a photo", !S.me.city && "your city", !S.me.bio && "a short bio", !S.me.simplePleasure && "your simple pleasure"].filter(Boolean);
++  function finishCard() {
++    const g = profileGaps();
++    if (!g.length) return "";
++    return `<div class="card row" style="margin:0 0 14px;gap:12px;border-color:rgba(230,184,0,.45)">
++      <div class="grow"><div style="font-weight:800">Finish your profile</div><div class="faint">Still missing: ${g.join(", ")}.</div></div>
++      <button class="chip" data-go="edit" style="flex:none">Finish</button></div>`;
++  }
++  function editProfile() {
++    const me = S.me;
++    let picks = [...(me.interests || [])];
++    app.innerHTML = `<div class="screen">
++      <div class="topbar"><button class="chip" data-go="you">← Back</button><div class="kicker">Edit profile</div><div></div></div>
++      <div class="card" style="text-align:center;padding:18px">
++        <div style="width:96px;margin:0 auto 12px">${grad(210, me.name || "You", me.photo)}</div>
++        <button class="btn ghost" id="ed-photo" style="max-width:200px;margin:0 auto">${me.photo ? "Change photo" : "Add a photo"}</button>
++      </div>
++      <div class="card" style="margin-top:12px">
++        <label class="field"><div class="lbl">City</div><input class="txt" id="ed-city" autocomplete="address-level2" placeholder="Seattle" value="${esc(me.city || "")}"></label>
++        <label class="field"><div class="lbl">Bio</div><input class="txt" id="ed-bio" maxlength="500" placeholder="One line that makes them lean in" value="${esc(me.bio || "")}"></label>
++        <label class="field"><div class="lbl">${Q_WIN}</div><input class="txt" id="ed-win" maxlength="300" placeholder="Your answer" value="${esc(me.winMe || "")}"></label>
++        <label class="field"><div class="lbl">${Q_PLEASURE}</div><input class="txt" id="ed-pleasure" maxlength="300" placeholder="Your answer" value="${esc(me.simplePleasure || "")}"></label>
++      </div>
++      <div class="kicker" style="margin:18px 0 8px">Interests</div>
++      <div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px">${ALL_INTERESTS.map(i => `<button class="chip${picks.includes(i) ? " on" : ""}" aria-pressed="${picks.includes(i)}" data-interest="${esc(i)}">${esc(i)}</button>`).join("")}</div></div>
++      <button class="btn" id="ed-save" style="margin-top:18px">Save</button>
++    </div>${tabbar()}`;
++    wire();
++    app.querySelectorAll("[data-interest]").forEach(b => b.onclick = () => {
++      const i = b.dataset.interest, on = !picks.includes(i);
++      picks = on ? [...picks, i] : picks.filter(x => x !== i);
++      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
++    });
++    const val = id => $(id).value.trim();
++    const read = () => ({ city: val("#ed-city"), bio: val("#ed-bio"), winMe: val("#ed-win"), simplePleasure: val("#ed-pleasure"), interests: picks });
++    const persist = async next => {
++      if (CONFIGURED() && SIGNED_IN()) {
++        // The Worker overwrites the whole row, so start from what it has:
++        // fields set elsewhere (opening bid, iOS prompts) must survive.
++        const r = await API.myProfile(), p = r.profile || r;
++        const others = (p.prompts || []).filter(x => x.question !== Q_WIN && x.question !== Q_PLEASURE);
++        const mine = [[Q_WIN, next.winMe], [Q_PLEASURE, next.simplePleasure]].filter(x => x[1]).map(([question, answer]) => ({ question, answer }));
++        await API.saveProfile({
++          role: p.role, name: p.name, hue: p.hue, startingBid: p.startingBid, archetype: p.archetype, openingBidScript: p.openingBidScript,
++          location: next.city || null, bio: next.bio || null, prompts: [...mine, ...others], interests: next.interests,
++        });
++      }
++      Object.assign(S.me, next);
++      if (S.role === "woman") { S.floor = (S.floor || []).filter(l => l.id !== "me_lot"); S.floor.unshift(buildMyLot()); }
++      save();
++    };
++    const sv = $("#ed-save");
++    sv.onclick = async () => {
++      if (sv.disabled) return;
++      sv.disabled = true;
++      try { await persist(read()); toast("Profile saved."); go("/you"); }
++      catch (e) { sv.disabled = false; toast("Couldn't save: " + e.message); }
++    };
++    // The photo picker lives on You and returns there, so save the text first.
++    $("#ed-photo").onclick = () => { const next = read(); addPhoto(); persist(next).catch(e => toast("Couldn't save your text: " + e.message)); };
++  }
++
+   // The woman's own listing, built from her profile. The server's /users/floor
+   // deliberately excludes the caller, so the client injects this itself —
+   // otherwise she'd never see how she looks on the floor.
+@@ -1716,6 +1701,7 @@
+       <div class="topbar"><h1 class="display" style="font-size:30px">Your bids</h1><span class="pill">⚖ ${S.wallet.toLocaleString()}</span></div>
+       <div class="faint" style="margin:-6px 0 14px">Men bidding for a date. Accept the one you like — his photo unlocks when you do.</div>
+       <button class="btn ghost" data-go="browse" style="margin-bottom:14px;width:100%;justify-content:center">Browse the Floor ▸</button>
++      ${finishCard()}
+       ${profileCard}
+       <div class="card row" style="margin-bottom:14px;gap:12px">
+         <div style="font-size:26px" aria-hidden="true">💌</div>
+@@ -2206,7 +2192,9 @@
+       ${me.winMe ? `<div class="card" style="margin-top:10px"><div class="faint">The way to win me over is</div><div style="font-family:var(--serif);font-weight:700;margin-top:4px">${esc(me.winMe)}</div></div>` : ""}
+       ${me.simplePleasure ? `<div class="card" style="margin-top:10px"><div class="faint">My simple pleasure</div><div style="font-family:var(--serif);font-weight:700;margin-top:4px">${esc(me.simplePleasure)}</div></div>` : ""}
+       ${interests ? `<div class="card" style="margin-top:10px"><div class="kicker" style="margin-bottom:8px">Interests</div><div style="display:flex;flex-wrap:wrap;gap:8px">${interests}</div></div>` : ""}
+-      <button class="btn ghost" id="addphoto" style="margin-top:14px">${me.photo ? "Change photo" : "Add a photo"}</button>
++      ${profileGaps().length ? `<div style="height:14px"></div>${finishCard()}` : ""}
++      <button class="btn ghost" data-go="edit" style="margin-top:14px">Edit profile</button>
++      <button class="btn ghost" id="addphoto" style="margin-top:10px">${me.photo ? "Change photo" : "Add a photo"}</button>
+       ${photoBlockedOnProfile && !me.photo ? `<button class="btn ghost" id="addphoto-files" style="margin-top:8px">Browse files instead</button>
+       <div class="faint" style="font-size:12px;line-height:1.5;margin-top:8px;text-align:left">Camera blocked? Samsung Internet → Settings → Sites and downloads → Site permissions → Camera. Or Android Settings → Apps → your browser → Permissions.</div>` : ""}
+       <button class="btn ghost" id="verify" style="margin-top:10px;color:var(--verify);border-color:var(--verify)">${S.me.verified ? "✓ Verified" : "Verify me"}</button>
+@@ -2233,9 +2221,9 @@
+     const da = $("#delacct"); if (da) da.onclick = async () => {
+       if (!confirm("Permanently delete your account? This can't be undone.")) return;
+       try { await API.deleteAccount(); } catch (e) { /* proceed with local wipe */ }
+-      API.signOutLocal(); S = fresh(); S.floor = seedDemo(); obPhoto = null; obInterests = []; save(); toast("Account deleted."); go("/"); onboarding();
++      API.signOutLocal(); S = fresh(); S.floor = seedDemo(); save(); toast("Account deleted."); go("/"); onboarding();
+     };
+-    $("#reset").onclick = () => { if (confirm("Reset everything?")) { S = fresh(); S.floor = seedDemo(); obPhoto = null; obInterests = []; save(); go("/"); onboarding(); } };
++    $("#reset").onclick = () => { if (confirm("Reset everything?")) { S = fresh(); S.floor = seedDemo(); save(); go("/"); onboarding(); } };
+     $("#bugreport").onclick = bugReportSheet;
+     $("#tour-again").onclick = () => showTour(true);
+     $("#child-safety").onclick = () => window.open(CHILD_SAFETY_URL, "_blank");
+--- a/AuctionBaby/web/sw.js
++++ b/AuctionBaby/web/sw.js
+@@ -1,7 +1,7 @@
+ /* Auction Baby PWA service worker — network-first for code, cache-first for images.
+    This means updates are picked up automatically on every page load without
+    the user needing to hard-reload. Falls back to cache when offline. */
+-const CACHE = "auctionbaby-v67";
++const CACHE = "auctionbaby-v68";
+ const ASSETS = [
+   "./", "./index.html", "./styles.css", "./app.js", "./api.js", "./config.js",
+   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-180.png",
