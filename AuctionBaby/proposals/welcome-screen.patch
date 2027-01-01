@@ -1,0 +1,181 @@
+--- a/AuctionBaby/web/app.js
++++ b/AuctionBaby/web/app.js
+@@ -515,7 +515,9 @@
+       // is_admin check, so it doesn't need a local signup first. Requiring one
+       // meant creating a throwaway account just to look at the real data.
+       if (h.startsWith("admin")) return adminRouter(h);
+-      return onboarding();
++      // Signed in but unfinished, or already on the form: straight to it.
++      if (h === "join" || (CONFIGURED() && SIGNED_IN())) return onboarding();
++      return welcome();
+     }
+     if (h.startsWith("lot/")) return lotDetail(h.split("/")[1]);
+     if (h.startsWith("chat/")) return chat(h.split("/")[1]);
+@@ -580,6 +582,69 @@
+     } catch (e) { return false; }  // 404 = no profile yet → finish onboarding
+   }
+ 
++  // ================= WELCOME =================
++  // First thing a signed-out visitor sees: one big photo, one idea at a time,
++  // and the account buttons within thumb reach, the way dating apps usually
++  // open. The account form itself lives on #/join.
++  const WELCOME = [
++    { photo: "photo-sophie", title: "Better dates start<br>with a plan.", sub: "Not with “hey”." },
++    { photo: "photo-camille", title: "He plans the date.<br>And sets the budget.", sub: "The bid is for the date, never a payment to her.",
++      tag: "Example bid", line: "$120 · Ramen, then the waterfront" },
++    { photo: "photo-anaya", title: "She picks the one<br>she likes.", sub: "Say yes, and the chat opens.",
++      tag: "Example match", line: "It's a date. Friday, 7 PM" },
++  ];
++  let joinMode = "new", welcomeTimer = null;
++  const LEGAL = "https://mvalasek77-droid.github.io/Mike_claw/auctionbaby/";
++  function welcome() {
++    clearInterval(welcomeTimer);
++    app.innerHTML = `<div class="welcome">
++      <div class="w-deck" aria-roledescription="carousel" aria-label="How Auction Baby works">
++        ${WELCOME.map((w, i) => `<div class="w-slide${i ? "" : " on"}" aria-hidden="${!!i}">
++          <img src="photos/${w.photo}.jpg" alt="" ${i ? 'loading="lazy"' : ""}>
++          <div class="w-copy">
++            ${w.tag ? `<div class="w-bid"><span>${w.tag}</span>${w.line}</div>` : ""}
++            <h1>${w.title}</h1><p>${w.sub}</p>
++          </div></div>`).join("")}
++        <div class="w-brand"><img src="icons/icon-192.png" alt="">Auction Baby</div>
++        <div class="w-note">AI-generated sample photos</div>
++      </div>
++      <div class="w-dots">${WELCOME.map((w, i) => `<button aria-label="Slide ${i + 1} of ${WELCOME.length}" class="${i ? "" : "on"}" data-dot="${i}"></button>`).join("")}</div>
++      <div class="w-actions">
++        <button class="btn" id="w-new">Create account</button>
++        <button class="btn ghost" id="w-have">I already have an account</button>
++        <button id="w-peek">Look around first</button>
++        <div class="faint">18+ only · <a href="${LEGAL}terms.html" target="_blank" rel="noopener">Terms</a> · <a href="${LEGAL}privacy.html" target="_blank" rel="noopener">Privacy</a></div>
++      </div></div>`;
++    const deck = $(".w-deck"), slides = [...app.querySelectorAll(".w-slide")], dots = [...app.querySelectorAll("[data-dot]")];
++    let at = 0;
++    const show = n => {
++      at = (n + slides.length) % slides.length;
++      slides.forEach((el, i) => { el.classList.toggle("on", i === at); el.setAttribute("aria-hidden", i !== at); });
++      dots.forEach((el, i) => el.classList.toggle("on", i === at));
++    };
++    const stop = () => clearInterval(welcomeTimer);
++    // Moves on by itself until the visitor takes over, and stays still for
++    // people who asked their phone for less motion.
++    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
++      welcomeTimer = setInterval(() => {
++        if (!deck.isConnected) return stop();
++        if (!document.querySelector(".safety-notice")) show(at + 1);
++      }, 4500);
++    dots.forEach(d => d.onclick = () => { stop(); show(+d.dataset.dot); });
++    let x0 = null;
++    deck.onpointerdown = e => { x0 = e.clientX; };
++    deck.onpointerup = e => {
++      if (x0 === null) return;
++      const dx = e.clientX - x0; x0 = null; stop();
++      show(at + (dx > 40 ? -1 : 1));
++    };
++    deck.onpointercancel = () => { x0 = null; };
++    const join = mode => { stop(); joinMode = mode; go("/join"); };
++    $("#w-new").onclick = () => join("new");
++    $("#w-have").onclick = () => join("have");
++    $("#w-peek").onclick = () => { stop(); guest = true; go("/browse"); };
++  }
++
+   // Signup is two short screens: (1) make an account, (2) side + name + birthday.
+   // Everything else (photo, bio, prompts, interests) lives on #/edit and can
+   // wait, because one long form right after "Create account" looked like signup
+@@ -612,8 +677,10 @@
+         <div class="kicker" style="margin-bottom:10px">${(APPLE_ON() || GOOGLE_ON()) ? "Or use your email" : "Use your email"}</div>
+         <label class="field"><div class="lbl">Email</div><input class="txt" id="ob-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(me.email || "")}"></label>
+         <label class="field" style="margin-top:8px"><div class="lbl">Password</div><input class="txt" id="ob-pass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+-        <button class="btn" id="ob-register" style="margin-top:12px">Create account</button>
+-        <button class="btn ghost" id="ob-signin" style="margin-top:8px">I already have an account</button>
++        ${joinMode === "have" ? `<button class="btn" id="ob-signin" style="margin-top:12px">Sign in</button>
++        <button class="btn ghost" id="ob-register" style="margin-top:8px">Create a new account</button>`
++        : `<button class="btn" id="ob-register" style="margin-top:12px">Create account</button>
++        <button class="btn ghost" id="ob-signin" style="margin-top:8px">I already have an account</button>`}
+         <div class="faint" id="ob-pw-msg" role="status" style="margin-top:10px;text-align:center"></div>
+       </div>
+       ${(!APPLE_ON() && DEBUG_DEV_LOGIN()) ? `<button class="btn ghost" id="ob-dev" style="margin-bottom:16px;width:100%;background:#e8364f;color:#fff;border-color:#e8364f"> Sign in (Dev Test)</button>
+@@ -633,15 +700,17 @@
+       <div class="faint" style="text-align:center;margin-top:8px;font-size:12.5px">You can add a photo and more about you later.</div>
+       ${CONFIGURED() ? `<button id="ob-switch" class="faint" style="display:block;margin:14px auto 0;text-decoration:underline;padding:8px">Use a different account</button>` : `<button class="btn ghost" id="ob-peek" style="margin-top:10px">Look around first ▸</button>`}`;
+     app.innerHTML = `<div class="screen">
++      ${needAccount || !CONFIGURED() ? `<button class="chip" id="ob-back">← Back</button>` : ""}
+       <div style="text-align:center;margin:18px 0 20px">
+         <div class="kicker">${needAccount || !CONFIGURED() ? "Auction Baby" : "✓ Your account is ready"}</div>
+-        <h1 class="display" style="margin-top:8px">${needAccount || !CONFIGURED() ? "Bid what a<br>date is worth." : "One last step."}</h1>
++        <h1 class="display" style="margin-top:8px">${needAccount || !CONFIGURED() ? (needAccount && joinMode === "have" ? "Welcome back." : "Bid what a<br>date is worth.") : "One last step."}</h1>
+         <div class="faint" style="margin-top:10px">${needAccount || !CONFIGURED() ? "Find a high-value match — and set the night up right." : "Three quick things and you're in."}</div>
+       </div>
+       ${needAccount ? accountStep : quickStep}
+       <div class="disclosure">A bid is the budget you commit to spend on the date itself — dinner, drinks, the evening. It is never a payment to another person.</div>
+     </div>`;
+     app.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { harvestOnboarding(); S.role = b.dataset.role; save(); onboarding(); });
++    const bk = $("#ob-back"); if (bk) bk.onclick = () => go("/");
+     const sw = $("#ob-switch");
+     if (sw) sw.onclick = () => { API.signOutLocal(); startClean(); onboarding(); window.scrollTo(0, 0); };
+     const ap = $("#ob-apple");
+@@ -2217,7 +2286,7 @@
+     if (apFiles) apFiles.onclick = () => addPhoto({ filesOnly: true });
+     const vb = $("#verify"); if (vb) vb.onclick = () => verificationSheet();
+     const notif = $("#notif"); if (notif) notif.onclick = () => API.enableWebPush().then(() => toast("Notifications on.")).catch(e => toast("Notifications: " + e.message));
+-    const so = $("#signout"); if (so) so.onclick = () => { API.signOutLocal(); S.registered = false; save(); toast("Signed out."); go("/"); onboarding(); };
++    const so = $("#signout"); if (so) so.onclick = () => { API.signOutLocal(); S.registered = false; save(); toast("Signed out."); go("/"); welcome(); };
+     const da = $("#delacct"); if (da) da.onclick = async () => {
+       if (!confirm("Permanently delete your account? This can't be undone.")) return;
+       try { await API.deleteAccount(); } catch (e) { /* proceed with local wipe */ }
+@@ -2697,7 +2766,7 @@
+   // ---- shared wiring for lists/tabs ----
+   // Leaving guest mode is the one action a guest can take: drop back to
+   // onboarding with the form intact.
+-  function joinFromGuest() { guest = false; go("/"); onboarding(); }
++  function joinFromGuest() { guest = false; joinMode = "new"; go("/join"); }
+ 
+   function wire() {
+     const join = app.querySelector("#guest-join");
+--- a/AuctionBaby/web/sw.js
++++ b/AuctionBaby/web/sw.js
+@@ -1,11 +1,12 @@
+ /* Auction Baby PWA service worker — network-first for code, cache-first for images.
+    This means updates are picked up automatically on every page load without
+    the user needing to hard-reload. Falls back to cache when offline. */
+-const CACHE = "auctionbaby-v68";
++const CACHE = "auctionbaby-v69";
+ const ASSETS = [
+   "./", "./index.html", "./styles.css", "./app.js", "./api.js", "./config.js",
+   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-180.png",
+-  "./icons/icon-192.png", "./icons/icon-512.png"
++  "./icons/icon-192.png", "./icons/icon-512.png",
++  "./photos/photo-sophie.jpg", "./photos/photo-camille.jpg", "./photos/photo-anaya.jpg"
+ ];
+ self.addEventListener("install", e => {
+   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+--- a/AuctionBaby/web/styles.css
++++ b/AuctionBaby/web/styles.css
+@@ -271,3 +271,28 @@
+ .adm-audit-row:last-child{border-bottom:0}
+ .adm-bug-row{padding:12px 0;border-bottom:1px solid var(--line)}
+ .adm-bug-row:last-child{border-bottom:0}
++
++/* welcome (signed-out first screen) */
++.welcome{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:540px;margin-bottom:-84px}
++.w-deck{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:0 0 28px 28px;cursor:pointer;touch-action:pan-y;user-select:none}
++.w-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s}
++.w-slide.on{opacity:1}
++.w-slide>img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;-webkit-user-drag:none;pointer-events:none}
++.w-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,8,.6),transparent 24%,transparent 42%,rgba(13,11,8,.94) 88%)}
++.w-copy{position:absolute;left:22px;right:22px;bottom:24px;z-index:1}
++.w-copy h1{font-size:32px;line-height:1.08;font-weight:800;color:#fff}
++.w-copy p{margin:8px 0 0;color:var(--ink-soft);font-size:15px}
++.w-bid{display:inline-block;margin-bottom:14px;padding:11px 15px;border-radius:16px;background:rgba(13,11,8,.82);border:1px solid var(--gold);color:#fff;font-weight:700;font-size:15px}
++.w-bid span{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:var(--gold-soft)}
++.w-brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:20px;z-index:2;display:flex;align-items:center;gap:9px;font:800 19px/1 var(--serif);color:#fff}
++.w-brand img{width:32px;height:32px;border-radius:9px}
++.w-note{position:absolute;top:calc(25px + env(safe-area-inset-top));right:20px;z-index:2;font-size:11px;color:rgba(255,255,255,.8)}
++.w-dots{display:flex;justify-content:center}
++.w-dots button{width:32px;height:30px;display:grid;place-items:center}
++.w-dots button::before{content:"";width:7px;height:7px;border-radius:9px;background:var(--ink-faint);transition:width .3s}
++.w-dots button.on::before{width:22px;background:var(--gold)}
++.w-actions{padding:0 20px calc(14px + env(safe-area-inset-bottom));text-align:center}
++.w-actions .btn+.btn{margin-top:10px}
++#w-peek{padding:13px;font-weight:700;font-size:15px;color:var(--ink-soft)}
++.w-actions .faint{font-size:12px}.w-actions a{color:inherit}
++@media (prefers-reduced-motion:reduce){.w-slide,.w-dots button::before{transition:none}}

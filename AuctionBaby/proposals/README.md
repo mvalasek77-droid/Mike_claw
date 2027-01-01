@@ -6,3 +6,6 @@ Pushing anything under `AuctionBaby/web/` publishes it live, so proposals wait h
 Signup becomes two short screens: account, then side + name + birthday. Adds the missing Edit profile screen (`#/edit`) and a "Finish your profile" card. No backend change.
 
 To undo it: `git apply -R AuctionBaby/proposals/short-signup.patch`, then raise the cache version in `sw.js`. The test (`short-signup.test.js`) uses a fake backend and expects the patched app in a `web-next/` folder beside it.
+
+## welcome-screen.patch (waiting for the owner's OK)
+A full-photo welcome screen before the signup form, which moves to `#/join`. Adds a Back button and a "Welcome back" version of the form. Test: `welcome-screen.test.js`, same setup as above.
