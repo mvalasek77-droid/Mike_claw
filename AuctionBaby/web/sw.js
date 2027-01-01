@@ -1,11 +1,12 @@
 /* Auction Baby PWA service worker — network-first for code, cache-first for images.
    This means updates are picked up automatically on every page load without
    the user needing to hard-reload. Falls back to cache when offline. */
-const CACHE = "auctionbaby-v68";
+const CACHE = "auctionbaby-v69";
 const ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./api.js", "./config.js",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-180.png",
-  "./icons/icon-192.png", "./icons/icon-512.png"
+  "./icons/icon-192.png", "./icons/icon-512.png",
+  "./photos/photo-sophie.jpg", "./photos/photo-camille.jpg", "./photos/photo-anaya.jpg"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -271,3 +271,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .adm-audit-row:last-child{border-bottom:0}
 .adm-bug-row{padding:12px 0;border-bottom:1px solid var(--line)}
 .adm-bug-row:last-child{border-bottom:0}
+
+/* welcome (signed-out first screen) */
+.welcome{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:540px;margin-bottom:-84px}
+.w-deck{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:0 0 28px 28px;cursor:pointer;touch-action:pan-y;user-select:none}
+.w-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.w-slide.on{opacity:1}
+.w-slide>img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;-webkit-user-drag:none;pointer-events:none}
+.w-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,11,8,.6),transparent 24%,transparent 42%,rgba(13,11,8,.94) 88%)}
+.w-copy{position:absolute;left:22px;right:22px;bottom:24px;z-index:1}
+.w-copy h1{font-size:32px;line-height:1.08;font-weight:800;color:#fff}
+.w-copy p{margin:8px 0 0;color:var(--ink-soft);font-size:15px}
+.w-bid{display:inline-block;margin-bottom:14px;padding:11px 15px;border-radius:16px;background:rgba(13,11,8,.82);border:1px solid var(--gold);color:#fff;font-weight:700;font-size:15px}
+.w-bid span{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:var(--gold-soft)}
+.w-brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:20px;z-index:2;display:flex;align-items:center;gap:9px;font:800 19px/1 var(--serif);color:#fff}
+.w-brand img{width:32px;height:32px;border-radius:9px}
+.w-note{position:absolute;top:calc(25px + env(safe-area-inset-top));right:20px;z-index:2;font-size:11px;color:rgba(255,255,255,.8)}
+.w-dots{display:flex;justify-content:center}
+.w-dots button{width:32px;height:30px;display:grid;place-items:center}
+.w-dots button::before{content:"";width:7px;height:7px;border-radius:9px;background:var(--ink-faint);transition:width .3s}
+.w-dots button.on::before{width:22px;background:var(--gold)}
+.w-actions{padding:0 20px calc(14px + env(safe-area-inset-bottom));text-align:center}
+.w-actions .btn+.btn{margin-top:10px}
+#w-peek{padding:13px;font-weight:700;font-size:15px;color:var(--ink-soft)}
+.w-actions .faint{font-size:12px}.w-actions a{color:inherit}
+@media (prefers-reduced-motion:reduce){.w-slide,.w-dots button::before{transition:none}}

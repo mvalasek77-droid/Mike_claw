@@ -89,7 +89,7 @@ One video there was removed for a Community Guidelines violation. Its thumbnail 
 
 **Shorter signup live (owner approved, published Dec 31 Vancouver time).** Compare new accounts with and without a profile before and after this date (before: 8 of 13 had none, some of them tests). Account first, then side, name and birthday; the rest moves to a new Edit profile screen (there was none). Tested on emulated iPhone and Android with a fake backend. Undo steps are in `AuctionBaby/proposals/README.md`. Any push to `AuctionBaby/web/` goes live, so get the owner's go-ahead first.
 
-**Trying-new-apps audience (Jan 1).** Owner chose Product Hunt only (no Reddit, no "Sample profile" tags for now). Draft in `AuctionBaby/marketing/product_hunt/`; the owner posts it. New welcome screen waits in `AuctionBaby/proposals/welcome-screen.patch`, not live.
+**Trying-new-apps audience (Jan 1).** Owner chose Product Hunt only (no Reddit, no "Sample profile" tags for now). Draft in `AuctionBaby/marketing/product_hunt/`; the owner posts it. New welcome screen approved and published Jan 1.
 
 **Scheduler effect:** one scheduling vendor's study (55.9M posts) found about 11% fewer TikTok views via API for accounts under 1K followers. Small, and can't explain zero.
 **Tips that repeat across creator guides (mostly vendors, unverified; Reddit is blocked from here):** open mid-story or with a question, hold people past 5 seconds, lead the caption with the search phrase, stay in one niche, use the account like a person (watch, comment, reply), founder on camera for early app launches.
