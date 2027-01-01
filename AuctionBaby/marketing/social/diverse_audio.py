@@ -113,5 +113,15 @@ elif ID == "G01":
     groove(118, [[57, 60, 64, 67], [62, 65, 69, 72]], "sq", "four", dec=9, g=.13, start=13.5)
     add(15.1, kick(), 1.0); add(15.1, noise(.5, 7), .3)
     for j, m in enumerate((69, 72, 76, 81)): add(15.9 + j * .08, tone(m, .8, "bell", 4), .22)
+elif ID == "H01":
+    def slide(at, f0, f1, d=.85): t = T(d); add(at, np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, len(t))) / SR) * np.minimum(1, (d - t) * 12), .32)
+    for i in range(6): add(i * .45, noise(.09, 40), .45)                       # bored swipes
+    organ = [(60, 64, 67), (60, 64, 67), (65, 69, 72), (67, 71, 74)]
+    for i in range(4): [add(2.7 + i * .3, tone(m, .28, "sq", 5), .13) for m in organ[i]]; add(2.7 + i * .3, kick(), .6)
+    groove(132, [[60, 64, 67, 72], [65, 69, 72, 77]], "tri", "four", dec=9, g=.13, start=4.5)
+    slide(5.75, 380, 1250); [add(6.7 + j * .07, tone(m, .6, "bell", 5), .25) for j, m in enumerate((72, 76, 79, 84))]
+    slide(9.15, 1100, 190); [add(10.1 + j * .2, tone(m, .22, "saw", 4), .2) for j, m in enumerate((55, 54, 53, 52))]
+    add(11.1, kick(), 1.0); add(11.1, noise(1.2, 3.5), .3); [add(11.1, tone(m, 1.4, "saw", 2), .11) for m in (48, 60, 64, 67, 72)]
+    for j, m in enumerate((67, 72, 76, 79, 76, 79)): add(13 + j * .16, tone(m, .4, "sq", 6), .16)
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())

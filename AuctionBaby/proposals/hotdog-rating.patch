@@ -1,0 +1,242 @@
+--- a/AuctionBaby/web/app.js
++++ b/AuctionBaby/web/app.js
+@@ -182,7 +182,7 @@
+           age: peer.age || b.age, amount: b.amount || b.bidAmount || 0, note: b.note || "",
+           hue: typeof peer.hue === "number" ? Math.round(peer.hue * 360) : hueFrom(peer.id || b.id),
+           verified: !!(peer.verifiedAt || b.verified),
+-          gilded: !!b.gilded,
++          gilded: !!b.gilded, hotdog: peer.hotdog || null,
+         };
+       });
+       save(); if (JSON.stringify(S.incoming) !== before && onFloorList() && S.role === "woman") incoming();
+@@ -203,6 +203,9 @@
+       // covers real accounts, so a wholesale replace would make demo
+       // conversations vanish on every sync.
+       const demoKept = prev.filter(m => m.demo);
++      const dogWas = JSON.stringify(S.myHotdog || null);
++      S.myHotdog = r.myHotdog || null;
++      if (JSON.stringify(S.myHotdog) !== dogWas && location.hash === "#/you") setTimeout(you, 0);
+       S.matches = arr.map(m => {
+         const peer = m.peer || m.other || {};
+         const before = prev.find(x => x.id === m.id);
+@@ -219,6 +222,7 @@
+           verified: !!(peer.verifiedAt || m.verified),
+           lastTs: m.updatedAt || m.lastMessageAt || m.createdAt || 0,
+           reserved: !!(before && before.reserved) || m.reservedAt != null,
++          hotdog: peer.hotdog || null, myDog: m.myHotdogRating || null,
+           messages: (before && before.messages) || [],
+         };
+       });
+@@ -325,7 +329,7 @@
+     ["Julian Reyes", 31, 1000, "I don't do small talk. Rooftop, Friday — tell me you're in."],
+     ["Theo Adler", 38, 750, "Gallery opening, then a late dinner. I'll make it worth the yes."],
+     ["Dominic Cross", 29, 300, "Coffee that turns into a long walk. Low pressure, high effort."],
+-  ].map(([name, age, amount, note]) => ({ id: uid(), name, age, amount, note, hue: hueFrom(name) })));
++  ].map(([name, age, amount, note], i) => ({ id: uid(), name, age, amount, note, hue: hueFrom(name), hotdog: [{ inches: 9, dates: 6 }, { inches: 4, dates: 3 }, { inches: 11, dates: 9 }, { inches: 6, dates: 0 }][i] })));
+   const seedDemo = () => seedFloor().map(s => ({ ...s, demo: true }));
+   // Real accounts always have a server UUID; demo profiles get short local ids.
+   // Phones that ran older versions cached demo profiles without the demo tag,
+@@ -582,6 +586,75 @@
+     } catch (e) { return false; }  // 404 = no profile yet → finish onboarding
+   }
+ 
++  // ================= HOT DOG RATING =================
++  // After a date, women swipe a man's hot dog up (longer) or down (shorter).
++  // The matching Worker holds the real numbers and leaves the field out until
++  // it supports ratings, so the feature stays hidden until then.
++  const DOG_START = 6, DOG_MAX = 12, DOG_STEP = 3, PER_INCH = 24;
++  const dogName = n => n >= 11 ? "Footlong" : n >= 8 ? "Jumbo" : n >= 6 ? "Ballpark" : n >= 4 ? "Snack size" : "Cocktail wiener";
++  const DOG_LINE = "Other apps swipe left or right. Here you swipe up or down. Because size matters.";
++  // Drawn to scale: PER_INCH units per inch. `ruler` adds a 12-inch ruler.
++  function dogSvg(inches, { ruler = false, label = true } = {}) {
++    const L = inches * PER_INCH, W = (ruler ? DOG_MAX * PER_INCH : L) + 16, bun = Math.max(12, L - 14);
++    let z = `M12 20`; for (let x = 12, up = true; x + 6 <= L - 4; x += 6, up = !up) z += ` L${x + 6} ${up ? 15 : 23}`;
++    const ticks = ruler ? Array.from({ length: DOG_MAX + 1 }, (_, i) =>
++      `<path d="M${8 + i * PER_INCH} 46v${i % 3 ? 6 : 10}" stroke="#8b8478" stroke-width="1.5"/>${i % 3 ? "" : `<text x="${8 + i * PER_INCH}" y="69" fill="#c9c0b0" font-size="11" font-weight="700" text-anchor="middle">${i}"</text>`}`).join("") : "";
++    return `<svg class="dog" viewBox="0 0 ${W} ${ruler ? 74 : 42}" ${label ? `role="img" aria-label="${inches} inch hot dog"` : `aria-hidden="true"`}>
++      <rect x="${8 + (L - bun) / 2}" y="3" width="${bun}" height="24" rx="12" fill="#d99a4e"/>
++      <rect x="8" y="9" width="${L}" height="20" rx="10" fill="#b5452c"/>
++      <path d="${z}" transform="translate(2 0)" fill="none" stroke="#f5c518" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
++      <rect x="${8 + (L - bun) / 2}" y="24" width="${bun}" height="15" rx="7.5" fill="#eab56b"/>${ticks}</svg>`;
++  }
++  const dogTag = d => !d ? "" : `<div class="dogtag" title="Hot dog rating">${dogSvg(d.inches, { label: false })}<b>${d.inches}"</b><span>${d.dates ? `${dogName(d.inches)} · ${d.dates} dates` : "New, no ratings yet"}</span></div>`;
++  function dogCard() {
++    if (S.role !== "man" || !S.myHotdog) return "";
++    const d = S.myHotdog;
++    return `<div class="card" style="margin-top:12px"><div class="kicker">Your hot dog</div>
++      <div style="margin:12px 0 4px">${dogSvg(d.inches, { ruler: true })}</div>
++      <div style="font-family:var(--serif);font-weight:800;font-size:20px">${d.inches} inches · ${dogName(d.inches)}</div>
++      <div class="faint" style="margin-top:6px">${d.dates ? `Rated on ${d.dates} dates. ` : "Everyone starts at 6 inches. "}After a date, she swipes up if it went well or down if it didn't. Plan good dates and it grows. Size updates after every 3 ratings, so they stay anonymous.</div></div>`;
++  }
++  function rateDog(matchId) {
++    const m = S.matches.find(x => x.id === matchId); if (!m) return;
++    const live = CONFIGURED() && SIGNED_IN() && !m.demo;
++    let d = m.myDog || 0;
++    const sheet = document.createElement("div"); sheet.className = "sheet";
++    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Rate the date");
++    sheet.innerHTML = `<div class="panel" style="text-align:center"><div class="grab"></div>
++      <h2 class="display" style="font-size:24px">How was the date with ${esc(m.name.split(" ")[0])}?</h2>
++      <div class="muted" style="margin:8px 0 14px;font-size:14px">Swipe up if it went well, down if it didn't.<br><b class="gold">Because size matters.</b></div>
++      <div class="dogpad">
++        <div aria-hidden="true">▲ Great date</div><div data-dog></div><div aria-hidden="true">▼ Bad date</div></div>
++      <input type="range" class="dogslide" min="${DOG_START - DOG_STEP}" max="${DOG_START + DOG_STEP}" step="1" aria-label="Hot dog length in inches">
++      <div class="row faint" style="justify-content:space-between;margin:2px 2px 16px"><span>Shorter</span><span>Longer</span></div>
++      <button class="btn" data-save>Save</button>
++      <div class="faint" style="margin-top:10px;font-size:12.5px">Only rate if you met in person. He won't be told. His size changes after every 3 ratings.</div>
++      <div class="faint" style="margin-top:6px;font-size:12.5px">Felt unsafe? Use <b>⚑ Report</b> in the chat instead.</div></div>`;
++    const pad = sheet.querySelector(".dogpad"), slide = sheet.querySelector(".dogslide"), sv = sheet.querySelector("[data-save]");
++    const draw = () => {
++      const n = DOG_START + d;
++      sheet.querySelector("[data-dog]").innerHTML = `${dogSvg(n, { ruler: true, label: false })}<div class="doglen">${n} inches${d ? ` <span class="${d > 0 ? "gold" : "rose"}">(${d > 0 ? "+" : "−"}${Math.abs(d)})</span>` : ""}</div>`;
++      slide.value = n; slide.setAttribute("aria-valuetext", `${n} inches`);
++      sv.disabled = !d;
++    };
++    const set = n => { n = Math.max(-DOG_STEP, Math.min(DOG_STEP, n)); if (n !== d) { d = n; draw(); } };
++    let y0 = null, d0 = 0;
++    pad.onpointerdown = e => { y0 = e.clientY; d0 = d; pad.setPointerCapture(e.pointerId); };
++    pad.onpointermove = e => { if (y0 !== null) set(d0 + Math.round((y0 - e.clientY) / 32)); };
++    pad.onpointerup = pad.onpointercancel = () => { y0 = null; };
++    slide.oninput = () => set(+slide.value - DOG_START);
++    sheet.onclick = e => { if (e.target === sheet) sheet.remove(); };
++    sv.onclick = async () => {
++      sv.disabled = true;
++      try { if (live) await API.rateHotdog(matchId, d); }
++      catch (e) { sv.disabled = false; return toast("Couldn't save: " + e.message); }
++      const t = S.matches.find(x => x.id === matchId); if (t) t.myDog = d;
++      save(); sheet.remove(); toast(d > 0 ? "Hot dog upgraded. 🌭" : "Hot dog trimmed. 🌭");
++      if (location.hash.includes("chat/" + matchId)) chat(matchId);
++    };
++    draw(); document.body.appendChild(sheet);
++  }
++
+   // ================= WELCOME =================
+   // First thing a signed-out visitor sees: one big photo, one idea at a time,
+   // and the account buttons within thumb reach, the way dating apps usually
+@@ -592,6 +665,7 @@
+       tag: "Example bid", line: "$120 · Ramen, then the waterfront" },
+     { photo: "photo-anaya", title: "She picks the one<br>she likes.", sub: "Say yes, and the chat opens.",
+       tag: "Example match", line: "It's a date. Friday, 7 PM" },
++    { dog: 9, title: "We swipe up or down.<br>Because size matters.", sub: "After the date, she makes his hot dog longer or shorter." },
+   ];
+   let joinMode = "new", welcomeTimer = null;
+   const LEGAL = "https://mvalasek77-droid.github.io/Mike_claw/auctionbaby/";
+@@ -600,13 +674,13 @@
+     app.innerHTML = `<div class="welcome">
+       <div class="w-deck" aria-roledescription="carousel" aria-label="How Auction Baby works">
+         ${WELCOME.map((w, i) => `<div class="w-slide${i ? "" : " on"}" aria-hidden="${!!i}">
+-          <img src="photos/${w.photo}.jpg" alt="" ${i ? 'loading="lazy"' : ""}>
++          ${w.dog ? `<div class="w-dog">${dogSvg(w.dog, { ruler: true, label: false })}<div>▲ Great date&emsp;▼ Bad date</div></div>` : `<img src="photos/${w.photo}.jpg" alt="" ${i ? 'loading="lazy"' : ""}>`}
+           <div class="w-copy">
+             ${w.tag ? `<div class="w-bid"><span>${w.tag}</span>${w.line}</div>` : ""}
+             <h1>${w.title}</h1><p>${w.sub}</p>
+           </div></div>`).join("")}
+         <div class="w-brand"><img src="icons/icon-192.png" alt="">Auction Baby</div>
+-        <div class="w-note">AI-generated sample photos</div>
++        <div class="w-note" id="w-note">AI-generated sample photos</div>
+       </div>
+       <div class="w-dots">${WELCOME.map((w, i) => `<button aria-label="Slide ${i + 1} of ${WELCOME.length}" class="${i ? "" : "on"}" data-dot="${i}"></button>`).join("")}</div>
+       <div class="w-actions">
+@@ -621,6 +695,7 @@
+       at = (n + slides.length) % slides.length;
+       slides.forEach((el, i) => { el.classList.toggle("on", i === at); el.setAttribute("aria-hidden", i !== at); });
+       dots.forEach((el, i) => el.classList.toggle("on", i === at));
++      $("#w-note").hidden = !WELCOME[at].photo;
+     };
+     const stop = () => clearInterval(welcomeTimer);
+     // Moves on by itself until the visitor takes over, and stays still for
+@@ -1632,11 +1707,13 @@
+       ["▦", "Welcome to the floor", "Browse the lots on the floor. Tap anyone to see her profile, prompts and Showcase Credit."],
+       ["⚖", "Bid what a date is worth", "Your bid is the budget you'll spend on the date itself — dinner, drinks, the evening. It's never a payment to her."],
+       ["❤", "She chooses", "If she accepts, you match and the chat opens. Find every match and conversation under Matches."],
++      ["🌭", "Size matters", DOG_LINE + " After a date she makes your hot dog longer if it went well, or shorter if it didn't. You start at 6 inches."],
+       ["◉", "Make it yours", "Add a photo, get verified and send us feedback from You. Watch for Copycats — AI profiles hiding on the floor."],
+     ] : [
+       ["▦", "You're on the floor", "Men browse the floor and bid on a date with you. Keep your photo and prompts fresh to stand out."],
+       ["⚖", "Bids come to you", "Each bid is what he'll spend on your date. Accept the one you like — his photo unlocks when you do."],
+       ["❤", "Chat after you accept", "Accepting opens the chat. Every match and conversation lives under Matches."],
++      ["🌭", "Size matters", DOG_LINE + " After a date, open the chat and tap Rate. A good date makes his hot dog longer, a bad one makes it shorter. Every man starts at 6 inches."],
+       ["◉", "Make it yours", "Edit your profile, get verified and send us feedback from You."],
+     ];
+     let i = 0;
+@@ -1783,6 +1860,7 @@
+             <div style="font-family:var(--serif);font-weight:800">${esc(b.name)} <span class="muted">${b.age || ""}</span>${b.verified ? verifiedBadge("sm") : ""}${b.gilded ? ' <span class="pill" style="background:rgba(230,184,0,.2);color:var(--gold);font-size:10px">🥇 Gilded</span>' : ""}</div>
+             <div class="gold" style="font-weight:800;font-size:18px">${money(b.amount)}</div></div></div>
+           ${b.note ? `<p class="muted" style="margin:10px 0 0">${esc(b.note)}</p>` : ""}
++          ${dogTag(b.hotdog)}
+           <div class="row" style="gap:8px;margin-top:12px">
+             <button class="btn rose" data-accept="${b.id}">Accept</button>
+             <button class="btn ghost" data-decline="${b.id}" style="max-width:110px">Pass</button>
+@@ -1805,7 +1883,7 @@
+     }
+     // demo: remove from incoming, make a match + open with your line
+     S.incoming = (S.incoming || []).filter(x => x.id !== id);
+-    const m = { id: uid(), name: b.name, hue: b.hue, amount: b.amount,
++    const m = { id: uid(), name: b.name, hue: b.hue, amount: b.amount, hotdog: b.hotdog,
+                 messages: [{ me: true, text: "You're in. Where are we going? 🍸" }] };
+     S.matches.unshift(m); save(); celebrate(b, b.amount, m);
+   }
+@@ -1901,6 +1979,7 @@
+         <div class="row">${gradSm(m.hue, m.name, m.photo)}<b style="font-family:var(--serif)">${esc(m.name)}${m.verified ? verifiedBadge("sm") : ""}</b></div>
+         <div class="row" style="gap:6px">
+           ${S.role === "man" ? (m.reserved ? `<span class="chip on">✓ Reserved</span>` : `<button class="chip" id="reserve">Reserve</button>`) : ""}
++          ${S.role === "woman" && m.hotdog ? `<button class="chip${m.myDog ? " on" : ""}" id="ratedog" aria-label="Rate the date">🌭 ${m.myDog ? "Rated" : "Rate"}</button>` : ""}
+           <button class="chip" id="report" title="Report & block" aria-label="Report or block">⚑</button>
+         </div></div>
+       <div class="msgs" id="msgs">${bubbles}</div></div>
+@@ -1913,6 +1992,7 @@
+       <div class="emoji-bar" id="emoji-bar" style="display:none">${["😀","😂","❤️","🔥","👍","👎","😢","😡","🙏","👏","💋","🎉","💯","🤔","😘","😍","😎","😭","😅","😉","😴","🥳","😇","🤯","😬","💪","🌹","💎","🍷","🍽","✨","⚡","🙋","🥰","😏","🤩","😋","🫶","💥","🎯","👑","❤️‍🔥","🕺","💃","🥂","📸","🏖","🌙","🍕","☕","🎁","🚀","🌈","🦋","🎵","💌","🤗","😬"].map(e => `<button class="emoji-cell" data-emoji="${e}">${e}</button>`).join("")}</div>`;
+     app.querySelector("[data-back]").onclick = () => go("/matches");
+     const rz = $("#reserve"); if (rz) rz.onclick = () => reserveSheet(id);
++    const rd = $("#ratedog"); if (rd) rd.onclick = () => rateDog(id);
+     const rp = $("#report"); if (rp) rp.onclick = () => reportMatchSheet(id);
+     const box = $("#msgs"); box.scrollTop = box.scrollHeight;
+     // reactions: double-tap → ❤️, long-press → picker
+@@ -2256,6 +2336,7 @@
+         ${S.pass ? `<div class="pill" style="margin-top:6px;background:rgba(224,96,122,.14);color:var(--rose)">✓ ${S.pass} Pass</div>` : ""}
+         ${ownedBadges ? `<div style="margin-top:10px">${ownedBadges}</div>` : ""}
+       </div>
++      ${dogCard()}
+       ${me.bio ? `<div class="card" style="margin-top:12px"><div class="kicker">Bio</div><div class="muted" style="margin-top:6px">${esc(me.bio)}</div></div>` : ""}
+       ${me.portrait ? `<div class="card" style="margin-top:10px"><div class="kicker">Portrait</div><div class="muted" style="margin-top:6px">${esc(me.portrait)}</div></div>` : ""}
+       ${me.winMe ? `<div class="card" style="margin-top:10px"><div class="faint">The way to win me over is</div><div style="font-family:var(--serif);font-weight:700;margin-top:4px">${esc(me.winMe)}</div></div>` : ""}
+--- a/AuctionBaby/web/api.js
++++ b/AuctionBaby/web/api.js
+@@ -190,6 +190,7 @@
+     matches: () => match("/matches"),
+     matchDetail: (id) => match(`/matches/${id}`),
+     sendMessage: (id, text, photo) => match(`/matches/${id}/messages`, { method: "POST", body: photo ? { text: text || "", photo } : { text } }),
++    rateHotdog: (id, inches) => match(`/matches/${id}/hotdog`, { method: "POST", body: { inches } }),
+     markSeen: (id) => match(`/matches/${id}/mark-seen`, { method: "POST" }),
+ 
+     // ── safety ──
+--- a/AuctionBaby/web/sw.js
++++ b/AuctionBaby/web/sw.js
+@@ -1,7 +1,7 @@
+ /* Auction Baby PWA service worker — network-first for code, cache-first for images.
+    This means updates are picked up automatically on every page load without
+    the user needing to hard-reload. Falls back to cache when offline. */
+-const CACHE = "auctionbaby-v69";
++const CACHE = "auctionbaby-v70";
+ const ASSETS = [
+   "./", "./index.html", "./styles.css", "./app.js", "./api.js", "./config.js",
+   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-180.png",
+--- a/AuctionBaby/web/styles.css
++++ b/AuctionBaby/web/styles.css
+@@ -296,3 +296,17 @@
+ #w-peek{padding:13px;font-weight:700;font-size:15px;color:var(--ink-soft)}
+ .w-actions .faint{font-size:12px}.w-actions a{color:inherit}
+ @media (prefers-reduced-motion:reduce){.w-slide,.w-dots button::before{transition:none}}
++
++/* hot dog rating */
++.dog{display:block;width:100%;height:auto}
++.dogtag{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink-soft)}
++.dogtag .dog{width:auto;height:22px}.dogtag b{color:var(--ink);font-size:15px}
++.dogpad{padding:14px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);touch-action:none;user-select:none;cursor:ns-resize;font-size:13px;font-weight:700;color:var(--ink-soft)}
++.dogpad [data-dog]{margin:22px 0}
++.doglen{margin-top:8px;font:800 26px/1.1 var(--serif);color:var(--ink)}
++.w-dog{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 26px 90px;background:radial-gradient(500px 360px at 50% 36%,#4a3512,#14100a);text-align:center;font-weight:700;font-size:14px;color:var(--ink-soft)}
++.dogslide{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:10px 0 0;background:transparent;cursor:pointer}
++.dogslide::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--rose),#5a4a2c 50%,var(--gold))}
++.dogslide::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--rose),#5a4a2c 50%,var(--gold))}
++.dogslide::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--ink);border:3px solid var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.5)}
++.dogslide::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ink);border:3px solid var(--gold)}

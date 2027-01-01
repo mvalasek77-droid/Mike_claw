@@ -1,0 +1,32 @@
+// Real Worker + real SQLite (Miniflare), no network.
+import { createRequire } from 'module'; import fs from 'fs'; import crypto from 'crypto';
+const [dir, authDir, sql] = process.argv.slice(2); const require = createRequire(dir + '/node_modules/x.js');
+const { Miniflare } = require('miniflare'); const esbuild = require('esbuild');
+const js = esbuild.buildSync({ entryPoints: [process.env.SRC || dir + '/src/index.ts'], bundle: true, format: 'esm', write: false }).outputFiles[0].text;
+const mf = new Miniflare({ modules: true, script: js, compatibilityDate: '2024-12-01', d1Databases: ['DB'], bindings: { SESSION_SECRET: 's' } });
+const db = await mf.getD1Database('DB'); let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
+const run = async t => { for (const q of t.replace(/--.*$/gm, '').split(';').map(x => x.trim()).filter(Boolean)) await db.prepare(q).run(); };
+await run(fs.readFileSync(authDir + '/schema.sql', 'utf8').replace(fs.existsSync(sql) ? /CREATE TABLE IF NOT EXISTS hotdog_ratings[\s\S]*?\);/ : /$^/, '').replace(/CREATE INDEX IF NOT EXISTS idx_hotdog_bidder[^;]*;/, ''));
+const tok = id => { const b = `${id}.${Date.now() + 9e6}`; return b + '.' + crypto.createHmac('sha256', 's').update(b).digest('base64url'); };
+const call = async (id, path, body) => { const r = await mf.dispatchFetch('http://x' + path, { method: body ? 'POST' : 'GET', headers: id ? { Authorization: 'Bearer ' + tok(id) } : {}, body: body && JSON.stringify(body) }); return [r.status, await r.json()]; };
+const man = crypto.randomUUID(), w = Array.from({ length: 7 }, () => crypto.randomUUID()), mid = w.map(() => crypto.randomUUID()); const now = Date.now();
+const cols = (await db.prepare('PRAGMA table_info(users)').all()).results.filter(c => c.notnull && c.dflt_value === null && c.name !== 'id').map(c => c);
+const user = (id, n) => db.prepare(`INSERT INTO users (id${cols.map(c => ',' + c.name).join('')}) VALUES (?${cols.map(() => ',?').join('')})`).bind(id, ...cols.map(c => /INT/i.test(c.type) ? now : n + c.name)).run();
+await user(man, 'man'); for (const [i, x] of w.entries()) { await user(x, 'w' + i); const b = crypto.randomUUID();
+  await db.prepare("INSERT INTO bids (id,bidder_id,lot_id,amount,status,created_at) VALUES (?,?,?,100,?,?)").bind(b, man, x, i === 6 ? 'pending' : 'accepted', now).run();
+  await db.prepare("INSERT INTO matches (id,bid_id,bidder_id,lot_id,amount,created_at) VALUES (?,?,?,?,100,?)").bind(mid[i], b, man, x, now).run(); }
+const size = async () => (await call(man, '/matches'))[1].myHotdog;
+let [st, r] = await call(w[0], '/matches'); ok(st === 200 && r.matches.length === 1 && !('hotdog' in r.matches[0].peer), 'before the table exists: matches still work, feature hidden');
+ok((await call(w[6], '/bids/incoming'))[1].bids.length === 1, 'before the table exists: bids still work');
+await run(fs.readFileSync(sql, 'utf8')); await run(fs.readFileSync(sql, 'utf8')); ok(true, 'table can be added twice safely');
+ok((await size()).inches === 6, 'starts at 6 inches');
+const rate = (i, n, who = w[i]) => call(who, `/matches/${mid[i]}/hotdog`, { inches: n });
+ok((await rate(0, 3, man))[0] === 403, 'he cannot rate himself'); ok((await rate(0, 3, w[1]))[0] === 404, 'a stranger cannot rate'); ok((await rate(0, 3, null))[0] === 401, 'must be signed in');
+for (const n of [0, 4, -4, 1.5, '2', null]) ok((await rate(0, n))[0] === 400, 'rejects ' + JSON.stringify(n));
+await rate(0, 2); await rate(1, 3); ok((await size()).inches === 6, 'two ratings: size not moved yet'); await rate(0, 1); ok((await size()).dates === 0, 'changing a rating does not count twice');
+await rate(2, -2); ok(JSON.stringify(await size()) === '{"inches":8,"dates":3}', 'after three: 6+1+3-2 = 8');
+await new Promise(r => setTimeout(r, 5)); for (const i of [3, 4, 5]) await rate(i, 3); ok((await size()).inches === 12, 'stops at 12 inches');
+[, r] = await call(w[2], '/matches'); ok(r.matches[0].myHotdogRating === -2 && r.matches[0].peer.hotdog.inches === 12, 'she sees his size and her own rating');
+[, r] = await call(man, '/matches'); ok(!/myHotdogRating|"hotdog"/.test(JSON.stringify(r.matches)), 'he sees nothing about who rated him');
+ok((await call(w[6], '/bids/incoming'))[1].bids[0].bidder.hotdog.inches === 12, 'size shows on his bids');
+await mf.dispose(); console.log(bad ? bad + ' FAILED' : 'SERVER: ALL PASSED'); process.exit(bad ? 1 : 0);

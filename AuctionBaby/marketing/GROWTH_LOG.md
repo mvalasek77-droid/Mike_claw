@@ -91,6 +91,8 @@ One video there was removed for a Community Guidelines violation. Its thumbnail 
 
 **Trying-new-apps audience (Jan 1).** Owner chose Product Hunt only (no Reddit, no "Sample profile" tags for now). Draft in `AuctionBaby/marketing/product_hunt/`; the owner posts it. New welcome screen approved and published Jan 1.
 
+**Lead campaign: "Size matters" hot dog rating (Jan 1, owner: "really push this").** Line: "Other apps swipe left or right. We swipe up or down. Because size matters." First ad H01 is rendered. **Hold every hot dog post until the rating is live in the app:** the ads promise it. Then H01 takes the next 7 PM Instagram slot, and the owner posts it on TikTok. Follow-ups need a new look each time: a made-up date read out and rated by viewers ("how many inches?"), a his-side version where the hot dog shrinks as his texts get lazier, and a Seattle date-ideas list ranked in inches. The ask is always "how big was your last date, 1 to 12?" Keep it about the date and a cartoon hot dog: never bodies, gestures or innuendo about a real person, or TikTok and Google may restrict it.
+
 **Scheduler effect:** one scheduling vendor's study (55.9M posts) found about 11% fewer TikTok views via API for accounts under 1K followers. Small, and can't explain zero.
 **Tips that repeat across creator guides (mostly vendors, unverified; Reddit is blocked from here):** open mid-story or with a question, hold people past 5 seconds, lead the caption with the search phrase, stay in one niche, use the account like a person (watch, comment, reply), founder on camera for early app launches.
 **Decision rule:** if D03, D06 and D05 are all still at 0 views by Jan 1, stop adding TikTok videos until the account check is resolved, and put the effort into Instagram.

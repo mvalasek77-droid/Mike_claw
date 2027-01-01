@@ -260,10 +260,44 @@ function pageCode() {
     }
     return `<svg width="540" height="960" viewBox="0 0 540 960" style="position:absolute;inset:0">${defs}${s}</svg>` + h;
   };
+  // H01: hot dog rating ad, ballpark look (sunburst, pennants, scoreboard)
+  V.H01 = t => {
+    const S = Math.sin, red = "#d62828", cream = "#fff4d6", navy = "#14213d", mus = "#ffc300";
+    const rays = (a, b) => `<rect width="540" height="960" fill="${a}"/>` + [...Array(14)].map((_, i) => { const q = i * Math.PI / 7 + t * .12, r = q + Math.PI / 14; return `<path d="M270 480L${270 + 900 * Math.cos(q)} ${480 + 900 * S(q)}L${270 + 900 * Math.cos(r)} ${480 + 900 * S(r)}Z" fill="${b}"/>`; }).join("");
+    const flags = [...Array(9)].map((_, i) => `<path d="M${i * 62 - 8} 0h58l-29 ${54 + S(t * 4 + i) * 5}z" fill="${[red, cream, mus][i % 3]}"/>`).join("");
+    const dog = (n, y, u = 36) => { const L = n * u, x = 54, H = 74; let z = `M${x + 16} ${y + 40}`; for (let q = x + 16, f = 0; q + 15 < x + L - 8; q += 15, f++) z += `L${q + 15} ${y + (f % 2 ? 50 : 26)}`;
+      const B = Math.max(40, L - 36), bx = x + (L - B) / 2;
+      return `<rect x="${bx}" y="${y - 14}" width="${B}" height="62" rx="31" fill="#d88f3c"/><rect x="${x}" y="${y}" width="${L}" height="${H - 8}" rx="33" fill="#a93420"/><rect x="${x + 18}" y="${y + 8}" width="${Math.max(0, L - 60)}" height="8" rx="4" fill="#d9674c"/><path d="${z}" fill="none" stroke="${mus}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="${bx}" y="${y + 50}" width="${B}" height="46" rx="23" fill="#f0b765"/>`; };
+    const ruler = y => `<rect x="40" y="${y}" width="460" height="58" rx="8" fill="${cream}" stroke="${navy}" stroke-width="4"/>` + [...Array(13)].map((_, i) => `<path d="M${54 + i * 36} ${y + 3}v${i % 3 ? 14 : 24}" stroke="${navy}" stroke-width="3"/>` + (i % 3 ? "" : `<text x="${54 + i * 36}" y="${y + 48}" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="${navy}">${i}</text>`)).join("");
+    const cap = (y, px, c, h, at, extra = "") => box(26, y, 488, `text-align:center;transform:scale(${back(k(t, at, at + .28))});font:900 ${px}px/1.08 'Inter Display';color:${c};${extra}`, h);
+    const sh = "text-shadow:0 5px 0 " + navy, hand = (x, y) => `<div style="position:absolute;left:${x}px;top:${y}px;font-size:92px">👆</div>`;
+    let s = "", h = "";
+    if (t < 2.7) { // everyone else
+      const d = Math.floor(t / .45) % 2 ? 1 : -1, q = eo((t % .45) / .45);
+      s = `<rect width="540" height="960" fill="#c9ced6"/><rect x="130" y="330" width="280" height="430" rx="34" fill="#8d95a3"/><g transform="translate(${d * q * 420} 0) rotate(${d * q * 18} 270 900)" opacity="${1 - q * .6}"><rect x="146" y="346" width="248" height="398" rx="24" fill="#eef0f3"/><circle cx="270" cy="490" r="62" fill="#b4bbc7"/><path d="M160 690q110-170 220 0z" fill="#b4bbc7"/></g>`;
+      h = cap(110, 54, navy, "Every dating app:", 0) + cap(190, 46, "#5c6575", d < 0 ? "👈 left…" : "right… 👉", Math.floor(t / .45) * .45 - .1);
+    } else if (t < 4.5) {
+      s = rays(red, "#c11f1f") + flags; h = cap(330, 86, "#fff", "We swipe<br>up or down.", 2.7, sh) + cap(560, 40, mus, "After the date. 🌭", 3.3, sh);
+    } else if (t < 11.1) { // the two dates
+      const g = t < 7.9, L = t - (g ? 4.5 : 7.9), m = eo(k(L, 1.25, 2.1)), n = 6 + (g ? 3 : -3) * m, r = Math.round(n);
+      s = rays(g ? "#2a9d5c" : "#3a506b", g ? "#268f54" : "#33475f") + flags + `<rect x="24" y="430" width="492" height="330" rx="26" fill="${navy}"/>` + dog(n, 480) + ruler(596);
+      h = cap(104, 27, mus, g ? "DATE No. 1" : "DATE No. 2", g ? 4.5 : 7.9) + cap(150, 43, "#fff", g ? "Ramen, a ferry ride,<br>and he was early." : "He said “wyd”<br>and was 40 min late.", g ? 4.6 : 8.0, sh)
+        + box(40, 676, 460, `text-align:center;font:900 52px/1.1 'Inter Display';color:${L > 1.3 ? (g ? "#7CFFB2" : "#ff9aa2") : "#fff"}`, `${r} inches`)
+        + (L > .7 && L < 2.4 ? hand(390, (g ? 800 : 700) + (g ? -150 : 130) * m) : "") + (L > 2.2 ? cap(800, 46, "#fff", g ? "Jumbo. 😍" : "Cocktail wiener. 💀", (g ? 4.5 : 7.9) + 2.2, sh) : "");
+    } else if (t < 13) {
+      const p = 1 + .02 * S(t * 14); s = rays(mus, "#ffb700") + flags + `<g transform="translate(270 690) scale(${p}) translate(-270 -690)">${dog(12, 650)}</g>`;
+      h = cap(260, 104, red, "Because<br>size matters.", 11.1, "text-shadow:0 5px 0 #fff");
+    } else {
+      s = rays(red, "#c11f1f") + flags + `<rect x="24" y="600" width="492" height="190" rx="26" fill="${navy}"/>` + dog(6 + 3 * S((t - 13) * 2.6), 650);
+      h = cap(140, 68, "#fff", "Auction Baby", 13, sh + ";white-space:nowrap") + cap(236, 36, mus, "He plans the date.<br>You size it up.", 13.3, sh) + cap(376, 34, navy, `<span style="display:inline-block;background:#fff;border-radius:18px;padding:16px 24px">Free on Google Play</span>`, 13.7)
+        + cap(480, 34, "#fff", "How big was your last date?", 14.1) + box(26, 808, 488, "text-align:center;font:700 19px Inter;color:#ffe6e6", "18+ · Made-up dates, example ratings");
+    }
+    return `<svg width="540" height="960" viewBox="0 0 540 960" style="position:absolute;inset:0">${s}</svg>` + h;
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8], ["G01", "man-that-excites", 19, 11.5]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8], ["G01", "man-that-excites", 19, 11.5], ["H01", "size-matters", 16, 12.2]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();

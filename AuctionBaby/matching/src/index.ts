@@ -36,6 +36,7 @@
  *   POST /matches/:id/messages             send a message                  [auth]
  *   POST /matches/:id/mark-seen            mark other side's msgs as read  [auth]
  *   POST /matches/:id/mark-date-done       both sides move to review phase [auth]
+ *   POST /matches/:id/hotdog               she rates the date, in inches   [auth]
  *
  * Slice 4c1a — block enforcement lives here. Blocks are OWNED by the auth
  * Worker (`/me/blocks/*`), stored in the shared `blocks` table, and read
@@ -471,8 +472,12 @@ async function handleIncoming(request: Request, env: Env): Promise<Response> {
   ).bind(userId).all<BidRow & PeerRow>();
   const results = rows.results ?? [];
   const base = env.PHOTOS_PUBLIC_URL ?? undefined;
+  const dogs = await hotdogsFor(env, results.map((r) => r.bidder_id));
   return json({
-    bids: results.map((r) => ({ ...publicBid(r), bidder: publicPeer(r, base) })),
+    bids: results.map((r) => ({
+      ...publicBid(r),
+      bidder: { ...publicPeer(r, base), hotdog: dogs?.get(r.bidder_id) },
+    })),
   });
 }
 
@@ -707,8 +712,20 @@ async function handleListMatches(request: Request, env: Env): Promise<Response> 
   ).bind(userId).all<MatchRow & PeerRow>();
   const results = rows.results ?? [];
   const base = env.PHOTOS_PUBLIC_URL ?? undefined;
+  // She sees his size and her own rating. He sees only his own size, never
+  // which match it came from.
+  const dogs = await hotdogsFor(env, [userId, ...results.filter((r) => r.lot_id === userId).map((r) => r.bidder_id)]);
+  const mine = new Map<string, number>();
+  if (dogs) {
+    const given = await env.DB.prepare("SELECT bidder_id, inches FROM hotdog_ratings WHERE rater_id = ?")
+      .bind(userId).all<{ bidder_id: string; inches: number }>();
+    for (const g of given.results ?? []) mine.set(g.bidder_id, g.inches);
+  }
   return json({
-    matches: results.map((r) => ({ ...publicMatch(r), peer: publicPeer(r, base) })),
+    matches: results.map((r) => r.lot_id === userId && dogs
+      ? { ...publicMatch(r), peer: { ...publicPeer(r, base), hotdog: dogs.get(r.bidder_id) }, myHotdogRating: mine.get(r.bidder_id) ?? null }
+      : { ...publicMatch(r), peer: publicPeer(r, base) }),
+    myHotdog: dogs?.get(userId),
   });
 }
 
@@ -894,6 +911,72 @@ async function handleMarkDateDone(matchId: string, request: Request, env: Env): 
   return json({ ok: true });
 }
 
+// ── Hot dog rating ───────────────────────────────────────────────────────────
+// After a date, the lot makes his hot dog longer or shorter. Everyone starts
+// at a regular 6 inches and stays between 1 and 12 (a footlong).
+//
+// He must not be able to work out who rated him, so his size only moves once
+// per HOTDOG_BATCH new ratings, he is never notified, and nothing about a
+// rating is ever returned on his side of the match.
+
+const HOTDOG_START = 6, HOTDOG_MIN = 1, HOTDOG_MAX = 12, HOTDOG_STEP = 3, HOTDOG_BATCH = 3;
+
+interface Hotdog { inches: number; dates: number }
+
+/** Sizes for many bidders in one query. Null when the table isn't there yet
+ *  (Worker deployed before the migration): callers then leave the field out
+ *  and the app hides the feature, so bids and matches keep working. */
+async function hotdogsFor(env: Env, bidderIds: string[]): Promise<Map<string, Hotdog> | null> {
+  const ids = [...new Set(bidderIds)];
+  const out = new Map<string, Hotdog>();
+  try {
+    const rows = await env.DB.prepare(
+      `SELECT bidder_id, inches FROM hotdog_ratings
+        WHERE bidder_id IN (SELECT value FROM json_each(?))
+        ORDER BY created_at, rater_id`,
+    ).bind(JSON.stringify(ids)).all<{ bidder_id: string; inches: number }>();
+    const by = new Map<string, number[]>();
+    for (const r of rows.results ?? []) by.set(r.bidder_id, [...(by.get(r.bidder_id) ?? []), r.inches]);
+    for (const id of ids) {
+      const all = by.get(id) ?? [];
+      const counted = all.slice(0, all.length - (all.length % HOTDOG_BATCH));
+      out.set(id, {
+        inches: counted.reduce((n, d) => Math.min(HOTDOG_MAX, Math.max(HOTDOG_MIN, n + d)), HOTDOG_START),
+        dates: counted.length,
+      });
+    }
+    return out;
+  } catch (e) {
+    console.log(`hotdog ratings unavailable: ${String(e)}`);
+    return null;
+  }
+}
+
+/** POST /matches/:id/hotdog  { inches: -3..3, not 0 }  [auth]  — the LOT only.
+ *  One rating per man, however many times they match; sending again changes
+ *  it. Works after a block too: a bad date is often why she blocked him. */
+async function handleRateHotdog(matchId: string, request: Request, env: Env): Promise<Response> {
+  const userId = await authenticate(request, env);
+  if (!userId) return err("Unauthorized", 401);
+  let body: any;
+  try { body = await request.json(); } catch { return err("Invalid JSON body"); }
+  const inches = body?.inches;
+  if (!Number.isInteger(inches) || inches === 0 || Math.abs(inches) > HOTDOG_STEP) {
+    return err(`inches must be a whole number from -${HOTDOG_STEP} to ${HOTDOG_STEP}, and not 0`);
+  }
+  const match = await fetchMatchIfParticipant(env, matchId, userId);
+  if (!match) return err("Match not found", 404);
+  if (match.lot_id !== userId) return err("Only the woman he dated can rate his hot dog", 403);
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO hotdog_ratings (rater_id, bidder_id, match_id, inches, created_at, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?5)
+     ON CONFLICT (rater_id, bidder_id)
+     DO UPDATE SET inches = ?4, match_id = ?3, updated_at = ?5`,
+  ).bind(userId, match.bidder_id, matchId, inches, now).run();
+  return json({ ok: true, inches });
+}
+
 // ── Router ───────────────────────────────────────────────────────────────────
 
 export default {
@@ -935,6 +1018,9 @@ export default {
     if (match && m === "POST") return handleReactMessage(match[1], match[2], request, env);
     match = pathname.match(/^\/matches\/([A-Za-z0-9-]{36})\/mark-date-done$/);
     if (match && m === "POST") return handleMarkDateDone(match[1], request, env);
+
+    match = pathname.match(/^\/matches\/([A-Za-z0-9-]{36})\/hotdog$/);
+    if (match && m === "POST") return handleRateHotdog(match[1], request, env);
 
     return err("Not found", 404);
   },
