@@ -606,7 +606,6 @@
             <h1>${w.title}</h1><p>${w.sub}</p>
           </div></div>`).join("")}
         <div class="w-brand"><img src="icons/icon-192.png" alt="">Auction Baby</div>
-        <div class="w-note">AI-generated sample photos</div>
       </div>
       <div class="w-dots">${WELCOME.map((w, i) => `<button aria-label="Slide ${i + 1} of ${WELCOME.length}" class="${i ? "" : "on"}" data-dot="${i}"></button>`).join("")}</div>
       <div class="w-actions">

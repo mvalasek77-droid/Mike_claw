@@ -120,7 +120,7 @@
    ];
    let joinMode = "new", welcomeTimer = null;
    const LEGAL = "https://mvalasek77-droid.github.io/Mike_claw/auctionbaby/";
-@@ -600,13 +674,13 @@
+@@ -600,7 +674,7 @@
      app.innerHTML = `<div class="welcome">
        <div class="w-deck" aria-roledescription="carousel" aria-label="How Auction Baby works">
          ${WELCOME.map((w, i) => `<div class="w-slide${i ? "" : " on"}" aria-hidden="${!!i}">
@@ -129,22 +129,7 @@
            <div class="w-copy">
              ${w.tag ? `<div class="w-bid"><span>${w.tag}</span>${w.line}</div>` : ""}
              <h1>${w.title}</h1><p>${w.sub}</p>
-           </div></div>`).join("")}
-         <div class="w-brand"><img src="icons/icon-192.png" alt="">Auction Baby</div>
--        <div class="w-note">AI-generated sample photos</div>
-+        <div class="w-note" id="w-note">AI-generated sample photos</div>
-       </div>
-       <div class="w-dots">${WELCOME.map((w, i) => `<button aria-label="Slide ${i + 1} of ${WELCOME.length}" class="${i ? "" : "on"}" data-dot="${i}"></button>`).join("")}</div>
-       <div class="w-actions">
-@@ -621,6 +695,7 @@
-       at = (n + slides.length) % slides.length;
-       slides.forEach((el, i) => { el.classList.toggle("on", i === at); el.setAttribute("aria-hidden", i !== at); });
-       dots.forEach((el, i) => el.classList.toggle("on", i === at));
-+      $("#w-note").hidden = !WELCOME[at].photo;
-     };
-     const stop = () => clearInterval(welcomeTimer);
-     // Moves on by itself until the visitor takes over, and stays still for
-@@ -1632,11 +1707,13 @@
+@@ -1631,11 +1705,13 @@
        ["▦", "Welcome to the floor", "Browse the lots on the floor. Tap anyone to see her profile, prompts and Showcase Credit."],
        ["⚖", "Bid what a date is worth", "Your bid is the budget you'll spend on the date itself — dinner, drinks, the evening. It's never a payment to her."],
        ["❤", "She chooses", "If she accepts, you match and the chat opens. Find every match and conversation under Matches."],
@@ -158,7 +143,7 @@
        ["◉", "Make it yours", "Edit your profile, get verified and send us feedback from You."],
      ];
      let i = 0;
-@@ -1783,6 +1860,7 @@
+@@ -1782,6 +1858,7 @@
              <div style="font-family:var(--serif);font-weight:800">${esc(b.name)} <span class="muted">${b.age || ""}</span>${b.verified ? verifiedBadge("sm") : ""}${b.gilded ? ' <span class="pill" style="background:rgba(230,184,0,.2);color:var(--gold);font-size:10px">🥇 Gilded</span>' : ""}</div>
              <div class="gold" style="font-weight:800;font-size:18px">${money(b.amount)}</div></div></div>
            ${b.note ? `<p class="muted" style="margin:10px 0 0">${esc(b.note)}</p>` : ""}
@@ -166,7 +151,7 @@
            <div class="row" style="gap:8px;margin-top:12px">
              <button class="btn rose" data-accept="${b.id}">Accept</button>
              <button class="btn ghost" data-decline="${b.id}" style="max-width:110px">Pass</button>
-@@ -1805,7 +1883,7 @@
+@@ -1804,7 +1881,7 @@
      }
      // demo: remove from incoming, make a match + open with your line
      S.incoming = (S.incoming || []).filter(x => x.id !== id);
@@ -175,7 +160,7 @@
                  messages: [{ me: true, text: "You're in. Where are we going? 🍸" }] };
      S.matches.unshift(m); save(); celebrate(b, b.amount, m);
    }
-@@ -1901,6 +1979,7 @@
+@@ -1900,6 +1977,7 @@
          <div class="row">${gradSm(m.hue, m.name, m.photo)}<b style="font-family:var(--serif)">${esc(m.name)}${m.verified ? verifiedBadge("sm") : ""}</b></div>
          <div class="row" style="gap:6px">
            ${S.role === "man" ? (m.reserved ? `<span class="chip on">✓ Reserved</span>` : `<button class="chip" id="reserve">Reserve</button>`) : ""}
@@ -183,7 +168,7 @@
            <button class="chip" id="report" title="Report & block" aria-label="Report or block">⚑</button>
          </div></div>
        <div class="msgs" id="msgs">${bubbles}</div></div>
-@@ -1913,6 +1992,7 @@
+@@ -1912,6 +1990,7 @@
        <div class="emoji-bar" id="emoji-bar" style="display:none">${["😀","😂","❤️","🔥","👍","👎","😢","😡","🙏","👏","💋","🎉","💯","🤔","😘","😍","😎","😭","😅","😉","😴","🥳","😇","🤯","😬","💪","🌹","💎","🍷","🍽","✨","⚡","🙋","🥰","😏","🤩","😋","🫶","💥","🎯","👑","❤️‍🔥","🕺","💃","🥂","📸","🏖","🌙","🍕","☕","🎁","🚀","🌈","🦋","🎵","💌","🤗","😬"].map(e => `<button class="emoji-cell" data-emoji="${e}">${e}</button>`).join("")}</div>`;
      app.querySelector("[data-back]").onclick = () => go("/matches");
      const rz = $("#reserve"); if (rz) rz.onclick = () => reserveSheet(id);
@@ -191,7 +176,7 @@
      const rp = $("#report"); if (rp) rp.onclick = () => reportMatchSheet(id);
      const box = $("#msgs"); box.scrollTop = box.scrollHeight;
      // reactions: double-tap → ❤️, long-press → picker
-@@ -2256,6 +2336,7 @@
+@@ -2255,6 +2334,7 @@
          ${S.pass ? `<div class="pill" style="margin-top:6px;background:rgba(224,96,122,.14);color:var(--rose)">✓ ${S.pass} Pass</div>` : ""}
          ${ownedBadges ? `<div style="margin-top:10px">${ownedBadges}</div>` : ""}
        </div>
@@ -215,14 +200,14 @@
  /* Auction Baby PWA service worker — network-first for code, cache-first for images.
     This means updates are picked up automatically on every page load without
     the user needing to hard-reload. Falls back to cache when offline. */
--const CACHE = "auctionbaby-v69";
-+const CACHE = "auctionbaby-v70";
+-const CACHE = "auctionbaby-v70";
++const CACHE = "auctionbaby-v71";
  const ASSETS = [
    "./", "./index.html", "./styles.css", "./app.js", "./api.js", "./config.js",
    "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-180.png",
 --- a/AuctionBaby/web/styles.css
 +++ b/AuctionBaby/web/styles.css
-@@ -296,3 +296,17 @@
+@@ -295,3 +295,17 @@
  #w-peek{padding:13px;font-weight:700;font-size:15px;color:var(--ink-soft)}
  .w-actions .faint{font-size:12px}.w-actions a{color:inherit}
  @media (prefers-reduced-motion:reduce){.w-slide,.w-dots button::before{transition:none}}
