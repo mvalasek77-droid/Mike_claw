@@ -294,10 +294,71 @@ function pageCode() {
     }
     return `<svg width="540" height="960" viewBox="0 0 540 960" style="position:absolute;inset:0">${s}</svg>` + h;
   };
+  // H02: the hot dog stand (owner's idea), sunny street cartoon with a narrator
+  V.H02 = t => {
+    const S = Math.sin, sk = "#f3c7a0", skd = "#d99c72", hr = "#c2491d", hrd = "#96330f", teal = "#1b998b", ink = "#2d1e2f", pink = "#ff5d8f", cream = "#fff3dc", mus = "#ffc300";
+    const g = (x, y, k, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${c}</g>`, P = (d, f, x = "") => `<path d="${d}" fill="${f}" ${x}/>`, ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, E = (x, y, a, b, f) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+    const dog = (L, h = 56) => { let z = `M${h * .4} ${h * .5}`; for (let q = h * .4, f = 0; q + h * .22 < L - h * .25; q += h * .22, f++) z += `L${q + h * .22} ${h * (f % 2 ? .66 : .3)}`; const B = L - h * .5;
+      return R(h * .25, -h * .2, B, h * .8, "#cf8a3a", h * .4) + R(0, 0, L, h * .86, "#a8321f", h * .43) + R(h * .3, h * .1, L - h * .9, h * .1, "#d9674c", h * .05) + ln(z, mus, h * .15) + R(h * .25, h * .62, B, h * .6, "#efb768", h * .3); };
+    const woman = ({ mouth = "smile", look = [0, 0], wide = 1, brow = 0, blush = .4, tilt = 0 }) => {
+      const bl = (t % 3.1) > 2.98 ? .1 : 1;
+      const eye = x => `<g transform="translate(${x} -6) scale(1 ${bl})">${E(0, 0, 21, 19 * wide, "#fff")}${C(look[0], look[1], 11, "#2f7d5b")}${C(look[0], look[1], 6, "#111")}${C(look[0] + 4, look[1] - 4, 3.6, "#fff")}</g>` + ln(`M${x - 22} ${-10 * wide} Q${x} ${-33 * wide} ${x + 22} ${-10 * wide}`, ink, 5);
+      const M = { smile: P("M-25 48 Q0 56 25 48 Q16 78 0 78 Q-16 78 -25 48Z", "#9d1534") + P("M-19 51 Q0 57 19 51 L16 58 Q0 62 -16 58Z", "#fff"), o: E(0, 62, 14, 19, "#7d0c1e") + E(0, 72, 9, 7, "#e2607a"), meh: ln("M-17 60 Q0 54 18 62", "#9d1534", 7), hm: ln("M-18 58 Q4 66 22 52", "#9d1534", 7) }[mouth];
+      const curls = [[-88, -30], [-104, 14], [-98, 60], [88, -30], [104, 14], [98, 60], [-62, -86], [0, -108], [62, -86], [-34, -102], [34, -102]];
+      return curls.map(([x, y], i) => C(x + S(t * 3 + i) * 2, y, 40, i % 2 ? hr : hrd)).join("") + P("M-28 76 L-28 140 Q-120 160 -142 240 L-160 430 L160 430 L142 240 Q120 160 28 140 L28 76Z", sk) + P("M-28 96 Q0 126 28 96 L28 112 Q0 144 -28 112Z", skd)
+        + P("M-70 158 Q0 218 70 158 Q128 174 142 240 L160 430 L-160 430 L-142 240 Q-128 174 -70 158Z", "#fff") + [0, 1, 2, 3, 4].map(i => `<path d="M${-146 - i * 3} ${236 + i * 40} Q0 ${262 + i * 40} ${146 + i * 3} ${236 + i * 40}" stroke="${teal}" stroke-width="15" fill="none"/>`).join("")
+        + g(0, 0, 1, P("M-80 -24 C-80 -112 80 -112 80 -24 C80 50 40 104 0 106 C-40 104 -80 50 -80 -24Z", sk) + E(-50, 34, 17, 11, `rgba(255,93,143,${blush})`) + E(50, 34, 17, 11, `rgba(255,93,143,${blush})`)
+          + [[-58, 22], [-46, 27], [-38, 20], [58, 22], [46, 27], [38, 20]].map(([x, y]) => C(x, y, 2.3, "#c9835a")).join("") + eye(-35) + eye(35) + ln(`M-55 ${-44 - brow} Q-36 ${-56 - brow} -15 ${-45 - brow}`, hrd, 7) + ln(`M55 ${-44 - brow} Q36 ${-56 - brow} 15 ${-45 - brow}`, hrd, 7) + ln("M-3 12 Q-9 28 4 29", skd, 4) + M
+          + [-64, -40, -14, 14, 40, 64].map((x, i) => C(x, -84 + Math.abs(x) * .28, 25, i % 2 ? hr : "#d65a28")).join("") + C(-86, 52, 9, mus) + C(86, 52, 9, mus), tilt);
+    };
+    const vendor = (talk = 0) => P("M-150 420 L-136 210 Q-120 150 -40 138 L40 138 Q120 150 136 210 L150 420Z", "#fff") + P("M-74 168 L74 168 L96 420 L-96 420Z", pink) + R(-30, 84, 60, 70, "#b57850") + C(0, 20, 84, "#c98a5e") + C(-84, 24, 15, "#c98a5e") + C(84, 24, 15, "#c98a5e")
+      + C(-30, 6, 8, ink) + C(30, 6, 8, ink) + ln("M-46 -18 Q-30 -28 -14 -18 M14 -18 Q30 -28 46 -18", ink, 7) + C(0, 30, 15, "#b57850") + (talk ? E(0, 68, 17, 6 + 9 * Math.abs(S(t * 13)), "#7d0c1e") : ln("M-16 66 Q0 76 16 66", ink, 5)) + P("M0 42 C-20 34 -56 40 -66 62 C-40 60 -18 62 0 52 C18 62 40 60 66 62 C56 40 20 34 0 42Z", ink)
+      + P("M-78 -38 L-66 -96 L66 -96 L78 -38Z", "#fff") + R(-80, -50, 160, 17, pink, 4);
+    const street = R(0, 0, 540, 960, "#8fdcef") + C(440, 130, 54, "#ffe27a") + [[90, 150, 1], [330, 230, .7]].map(([x, y, k]) => g(x + S(t * .4) * 12, y, k, E(0, 0, 62, 22, "#fff") + C(-20, -14, 26, "#fff") + C(18, -18, 32, "#fff"))).join("")
+      + g(112, 610, 1.1, P("M-7 0 L-26 -300 L26 -300 L7 0Z", "#6fb8cf") + E(0, -312, 60, 13, "#6fb8cf") + P("M-34 -322 L34 -322 L9 -346 L-9 -346Z", "#6fb8cf") + R(-2, -400, 4, 56, "#6fb8cf"))
+      + [[0, 440, 90], [180, 400, 80], [262, 470, 96], [360, 380, 80], [442, 450, 98]].map(([x, y, w], i) => R(x, y, w, 300, i % 2 ? "#5aa9c4" : "#67b3cb")).join("") + R(0, 690, 540, 270, "#d9c7ad") + R(0, 690, 540, 14, "#bfa98a");
+    const brolly = (x, y) => g(x, y, 1, R(-5, 0, 10, 330, "#7a5c3e") + [0, 1, 2, 3, 4, 5].map(i => P(`M0 -96 Q${-190 + i * 63} -70 ${-195 + i * 65} 6 Q${-162 + i * 65} 22 ${-130 + i * 65} 6 Q${-127 + i * 63} -70 0 -96Z`, i % 2 ? cream : pink)).join("") + C(0, -98, 8, mus));
+    const sizes = ["3\"", "6\"", "12\""];
+    const cap = (y, px, c, h, at, x = "") => box(26, y, 488, `text-align:center;transform:scale(${back(k(t, at, at + .26))});font:900 ${px}px/1.1 'Inter Display';color:${c};${x}`, h);
+    const tag = (txt, bg = ink, fg = "#fff") => `<span style="display:inline-block;background:${bg};color:${fg};border-radius:18px;padding:13px 24px">${txt}</span>`;
+    let s = "", h = "";
+    if (t < 4.5) { // the stand
+      const wx = -150 + 268 * eo(k(t, .2, 1.3)), hop = Math.abs(S(t * 9)) * 9 * (t < 1.3 ? 1 : 0);
+      s = street + brolly(366, 300) + g(372, 480, .78, vendor()) + R(212, 640, 316, 210, pink, 14) + R(212, 640, 316, 34, cream, 10) + [0, 1, 2, 3].map(i => R(232 + i * 76, 690, 38, 146, "#ff7fa6", 6)).join("") + C(262, 862, 40, ink) + C(262, 862, 17, cream) + C(478, 862, 40, ink) + C(478, 862, 17, cream)
+        + [[268, 44, 22], [322, 72, 24], [404, 118, 27]].map(([x, L, H]) => g(x, 614, 1, dog(L, H))).join("") + R(268, 708, 204, 60, cream, 10) + `<text x="370" y="750" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="34" fill="${ink}">HOT DOGS</text>` + g(wx, 660 - hop, .92, woman({ look: [6, 2], mouth: "smile" }));
+      h = cap(64, 50, "#fff", tag("Which size would<br>you pick? 🌭"), 0);
+    } else if (t < 6.7) { // the question
+      s = R(0, 0, 540, 960, mus) + [...Array(12)].map((_, i) => C(40 + (i % 4) * 155, 90 + Math.floor(i / 4) * 330, 46, "#ffcf33")).join("") + g(270, 600, 1.75, vendor(1)) + P("M210 330 L262 426 L292 330Z", "#fff");
+      h = cap(150, 50, ink, `<div style="background:#fff;border-radius:34px;padding:34px 22px">“What size<br>would you like?”</div>`, 4.5);
+    } else if (t < 12) { // small, regular, and...
+      const big = t >= 9.3, n = t < 7.95 ? 0 : t < 9.3 ? 1 : 2, L = t - 9.3, sh = big && L < .5 ? S(t * 90) * 6 : 0;
+      s = R(0, 0, 540, 960, big ? "#3b1c6b" : "#ffb4a2") + (big ? [...Array(18)].map((_, i) => { const q = i * Math.PI / 9 + t * .35; return P(`M270 700 L${270 + 900 * Math.cos(q)} ${700 + 900 * S(q)} L${270 + 900 * Math.cos(q + .17)} ${700 + 900 * S(q + .17)}Z`, "#53309a"); }).join("") : "")
+        + g(270 + sh, 350, 1.12, woman(big ? { mouth: "o", wide: 1.35, brow: 16, look: [S(t * 3) * 7, 7], blush: .8 } : n ? { mouth: "hm", look: [0, 7], brow: 3 } : { mouth: "meh", look: [-7, 7], brow: -4, tilt: -4 }))
+        + R(0, 590, 540, 370, teal) + R(0, 590, 540, 20, "#14776c") + (big ? g(20, 690, 1 + .015 * S(t * 12), dog(500 * back(k(L, 0, .4)) + .1 > 90 ? 500 * back(k(L, 0, .4)) : 90, 104)) + [[70, 660], [470, 640], [250, 640], [420, 850], [110, 860]].map(([x, y], i) => g(x, y, .5 + .5 * Math.abs(S(t * 5 + i)), P("M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6Z", "#fff4b8"))).join("")
+          : g(270 - [62, 125][n], 700 - 10 * Math.abs(S(t * 6)), 1, dog([125, 250][n], 66)));
+      h = (big ? cap(60, 54, "#ffe27a", "Ohhh my.", 9.75) : "") + cap(850, 42, "#fff", tag(`${["Small", "Regular", "FOOTLONG"][n]} · ${sizes[n]}`, big ? pink : ink), [6.8, 8.05, 9.5][n]);
+    } else if (t < 14) { // her eyes
+      const z = 2.5 + (t - 12) * .12, d = g(-9, -4, .05, dog(360, 110));
+      s = R(0, 0, 540, 960, "#ff8fab") + g(270, 480, z, woman({ mouth: "smile", wide: 1.3, brow: 14, blush: .9 }) + [-35, 35].map(x => g(x, -6, 1, C(0, 0, 16, "#2f7d5b") + C(0, 0, 13, "#111") + d + C(6, -8, 3, "#fff"))).join(""));
+      h = cap(50, 50, "#fff", tag("Does size matter?"), 12);
+    } else if (t < 18.3) { // in the app
+      const L = t - 14, n = 6 + 3 * eo(k(L, .9, 2.1)) + 0, u = 27;
+      s = R(0, 0, 540, 960, "#14100a") + R(70, 300, 400, 640, "#26211a", 50) + R(82, 312, 376, 640, "#0d0b08", 40) + `<text x="270" y="392" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="29" fill="#f4efe6">How was the date?</text>` + R(104, 430, 332, 236, "#1e1a14", 22) + g(110, 480, 1, dog(n * u, 56))
+        + [...Array(13)].map((_, i) => R(110 + i * u - 1, 572, 2.5, i % 3 ? 10 : 18, "#8b8478") + (i % 3 ? "" : `<text x="${110 + i * u}" y="612" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="#c9c0b0">${i}"</text>`)).join("") + `<text x="270" y="650" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="27" fill="#f5d67b">${Math.round(n)} inches</text>`
+        + R(112, 716, 316, 12, "#e6b800", 6) + C(270 + (n - 6) * 50, 722, 21, "#f4efe6") + `<text x="112" y="774" font-family="Inter" font-size="17" fill="#8b8478">Bad date</text><text x="428" y="774" text-anchor="end" font-family="Inter" font-size="17" fill="#8b8478">Great date</text>` + R(104, 806, 332, 64, "#e6b800", 18) + `<text x="270" y="847" text-anchor="middle" font-family="Inter" font-weight="800" font-size="23" fill="#1a1407">Save</text>`;
+      h = cap(60, 38, "#f5d67b", "At Auction Baby,", 14.1) + cap(112, 54, "#fff", "size is the name<br>of the game.", 15.2);
+    } else { // end card
+      const b = Math.abs(S(t * 5)) * 12;
+      s = R(0, 0, 540, 960, pink) + [...Array(40)].map((_, i) => R((i * 137) % 540, ((i * 211 + t * 190) % 1010) - 30, 12, 22, [mus, cream, teal, "#3b1c6b"][i % 4], 4)).join("") + g(270, 640 - b, 1, woman({ mouth: "smile", brow: 9, blush: .7 })) + ln(`M-10 ${900 - b} Q70 ${880 - b} 92 ${808 - b} M550 ${900 - b} Q470 ${880 - b} 448 ${808 - b}`, sk, 44) + g(20, 752 - b, 1, dog(500, 92)) + [[92, 842], [448, 842]].map(([x, y]) => R(x - 30, y - 34 - b, 60, 30, sk, 15)).join("");
+      h = cap(64, 66, "#fff", "Auction Baby", 18.3, "white-space:nowrap;text-shadow:0 5px 0 " + ink) + cap(152, 36, ink, tag("Free on Google Play", "#fff", ink), 18.8) + cap(246, 38, "#fff", "Comment your pick:<br>3, 6 or 12 inches?", 19.4, "text-shadow:0 3px 0 " + ink) + box(0, 908, 540, "text-align:center;font:700 19px Inter;color:#fff", `<span style="background:${ink};border-radius:14px;padding:8px 18px">18+ · Rate the date, not the man</span>`);
+    }
+    return `<svg width="540" height="960" viewBox="0 0 540 960" style="position:absolute;inset:0">${s}</svg>` + h;
+  };
   window.V = V; window.draw = (id, t) => { document.body.innerHTML = V[id](t); };
 }
 
-const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8], ["G01", "man-that-excites", 19, 11.5], ["H01", "size-matters", 16, 12.2]];
+const LIST = [["D01", "chat-skit", 12, 11], ["D02", "legal-pad", 12, 8.5], ["D03", "stop-swiping", 11.4, 4.6], ["D04", "seattle-nye", 11, 8], ["D05", "receipt", 12, 9.8], ["D06", "this-or-that", 12, 1], ["D07", "date-map", 11.5, 6.8], ["D08", "burnout-meter", 12, 7], ["E01", "nature-doc", 14.2, 11], ["E02", "blind-rank", 13.4, 0.9], ["E03", "tier-list", 12.6, 9.5], ["E04", "lobster-salad", 13.6, 1], ["F01", "roommate-mystery", 25, 1], ["F02", "waiter-mystery", 25, 0.8], ["G01", "man-that-excites", 19, 11.5], ["H01", "size-matters", 16, 12.2], ["H02", "hot-dog-stand", 22.2, 10.6]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(), page = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 540, height: 960 } })).newPage();

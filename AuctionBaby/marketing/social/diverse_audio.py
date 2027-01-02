@@ -123,5 +123,22 @@ elif ID == "H01":
     slide(9.15, 1100, 190); [add(10.1 + j * .2, tone(m, .22, "saw", 4), .2) for j, m in enumerate((55, 54, 53, 52))]
     add(11.1, kick(), 1.0); add(11.1, noise(1.2, 3.5), .3); [add(11.1, tone(m, 1.4, "saw", 2), .11) for m in (48, 60, 64, 67, 72)]
     for j, m in enumerate((67, 72, 76, 79, 76, 79)): add(13 + j * .16, tone(m, .4, "sq", 6), .16)
+elif ID == "H02":
+    # Narrator: SVOX Pico, a free synthetic voice (apt install libttspico-utils). Not modelled on a real person.
+    import os, subprocess, tempfile
+    def say(at, text, lang="en-GB", rate=1.0, g=1.0):
+        f = tempfile.mktemp(".wav"); subprocess.run(["pico2wave", "-l", lang, "-w", f, text], check=True)
+        with wave.open(f) as w: x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768; sr = w.getframerate()
+        os.unlink(f); on = np.flatnonzero(np.abs(x) > .01); x = x[max(0, on[0] - 200):on[-1] + 800]
+        x = np.interp(np.arange(0, len(x), sr * rate / SR), np.arange(len(x)), x); x = np.tanh(1.8 * x / np.abs(x).max()); add(at, x, .95 * g); print(f"voice {at:.1f}-{at + len(x) / SR:.1f}s  {text}")
+    groove(112, [[60, 64, 67, 72], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79]], "tri", "boom", dec=8, g=.07, end=9.2)
+    for a in (6.8, 8.05): add(a, tone(76, .5, "bell", 6), .14)
+    add(4.45, tone(88, .7, "bell", 5), .2)
+    for j, m in enumerate((48, 55, 60, 64, 67, 72, 76, 79)): t = T(2.9); add(9.3, sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69 + d) / 12) * t) for d in (-.08, 0, .08)) * np.minimum(1, t / .25) * np.minimum(1, (2.9 - t) / .6), .035)
+    add(9.3, kick(), 1.0); add(9.3, noise(.9, 4), .2)
+    add(12, kick(), .8); groove(120, [[57, 60, 64, 67], [53, 57, 60, 65]], "tri", "four", dec=9, g=.07, start=14)
+    say(.25, "One woman. One hot dog stand. Three sizes."); say(4.7, "What size would you like?", "en-US", .84)
+    say(6.85, "Small?"); say(8.1, "Regular?"); say(9.9, "Oh. Oh my."); say(12.2, "Does size matter?")
+    say(14.1, "Well, at Auction Baby, size is the name of the game."); say(18.6, "Download it free, on Google Play.")
 s = np.tanh(mix[:N] * 1.4); fade = int(.35 * SR); s[-fade:] *= np.linspace(1, 0, fade); s *= .8 / max(1e-6, np.abs(s).max())
 with wave.open(OUT, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((s * 32767).astype("<i2").tobytes())
