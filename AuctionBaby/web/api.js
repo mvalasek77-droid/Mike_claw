@@ -190,6 +190,7 @@
     matches: () => match("/matches"),
     matchDetail: (id) => match(`/matches/${id}`),
     sendMessage: (id, text, photo) => match(`/matches/${id}/messages`, { method: "POST", body: photo ? { text: text || "", photo } : { text } }),
+    rateHotdog: (id, inches) => match(`/matches/${id}/hotdog`, { method: "POST", body: { inches } }),
     markSeen: (id) => match(`/matches/${id}/mark-seen`, { method: "POST" }),
 
     // ── safety ──
