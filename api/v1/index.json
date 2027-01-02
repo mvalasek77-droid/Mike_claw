@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2027-01-02T13:17:05Z",
+  "movieCount": 29,
+  "sources": {
+    "bluesky": "no data (403 x30); set BLUESKY_HANDLE and BLUESKY_APP_PASSWORD secrets",
+    "boxoffice": "ok (187 openings on file, 0 new this run)",
+    "released": "206 films released in the past year on file",
+    "schedule": "ok (30 wide releases from boxofficemojo 4 pages, the-numbers 1 page); 1 already opened (limited), not listed",
+    "tmdb": "not configured",
+    "wikipedia": "ok (27/30 titles)",
+    "youtube": "not configured"
+  },
+  "version": 1
+}

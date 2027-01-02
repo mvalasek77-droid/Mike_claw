@@ -1,0 +1,322 @@
+{
+  "generatedAt": "2027-01-02T13:17:05Z",
+  "movies": [
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 24.8,
+      "genre": null,
+      "id": "sched_children-of-blood-and-bone",
+      "posterURL": null,
+      "releaseDate": "2027-01-15",
+      "source": "boxofficemojo",
+      "title": "Children of Blood and Bone",
+      "wikipediaArticle": "Children of Blood and Bone (film)"
+    },
+    {
+      "distributor": "Amazon",
+      "estimatedOpeningMillions": 23.9,
+      "genre": null,
+      "id": "sched_the-beekeeper-2",
+      "posterURL": null,
+      "releaseDate": "2027-01-15",
+      "source": "boxofficemojo",
+      "title": "The Beekeeper 2",
+      "wikipediaArticle": "The Beekeeper (2024 film)"
+    },
+    {
+      "distributor": "Universal",
+      "estimatedOpeningMillions": 46.5,
+      "genre": null,
+      "id": "sched_river",
+      "posterURL": null,
+      "releaseDate": "2027-01-15",
+      "source": "boxofficemojo",
+      "title": "River",
+      "wikipediaArticle": "List of American films of 2027"
+    },
+    {
+      "distributor": "Neon",
+      "estimatedOpeningMillions": 3.0,
+      "genre": null,
+      "id": "sched_clarissa",
+      "posterURL": null,
+      "releaseDate": "2027-01-22",
+      "source": "boxofficemojo",
+      "title": "Clarissa",
+      "wikipediaArticle": "Clarissa (2026 film)"
+    },
+    {
+      "distributor": "A24",
+      "estimatedOpeningMillions": 6.4,
+      "genre": null,
+      "id": "sched_slayground",
+      "posterURL": null,
+      "releaseDate": "2027-01-29",
+      "source": "boxofficemojo",
+      "title": "Slayground",
+      "wikipediaArticle": "Slayground (2027 film)"
+    },
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 14.0,
+      "genre": null,
+      "id": "sched_the-rescue",
+      "posterURL": null,
+      "releaseDate": "2027-01-29",
+      "source": "boxofficemojo",
+      "title": "The Rescue",
+      "wikipediaArticle": "The Rescue (2027 film)"
+    },
+    {
+      "distributor": "Lionsgate",
+      "estimatedOpeningMillions": 14.0,
+      "genre": null,
+      "id": "sched_karoshi",
+      "posterURL": null,
+      "releaseDate": "2027-02-05",
+      "source": "boxofficemojo",
+      "title": "Karoshi"
+    },
+    {
+      "distributor": "Warner",
+      "estimatedOpeningMillions": 28.0,
+      "genre": null,
+      "id": "sched_remain",
+      "posterURL": null,
+      "releaseDate": "2027-02-05",
+      "source": "boxofficemojo",
+      "title": "Remain"
+    },
+    {
+      "distributor": "Universal",
+      "estimatedOpeningMillions": 19.7,
+      "genre": null,
+      "id": "sched_the-comeback-king",
+      "posterURL": null,
+      "releaseDate": "2027-02-05",
+      "source": "boxofficemojo",
+      "title": "The Comeback King",
+      "wikipediaArticle": "The Comeback King"
+    },
+    {
+      "distributor": "Walt Disney",
+      "estimatedOpeningMillions": 45.0,
+      "genre": null,
+      "id": "sched_ice-age-boiling-point",
+      "posterURL": null,
+      "releaseDate": "2027-02-05",
+      "source": "boxofficemojo",
+      "title": "Ice Age: Boiling Point"
+    },
+    {
+      "distributor": "Sony",
+      "estimatedOpeningMillions": 11.0,
+      "genre": null,
+      "id": "sched_wishful-thinking",
+      "posterURL": null,
+      "releaseDate": "2027-02-10",
+      "source": "boxofficemojo",
+      "title": "Wishful Thinking",
+      "wikipediaArticle": "Wishful Thinking (2026 film)"
+    },
+    {
+      "distributor": "New Line",
+      "estimatedOpeningMillions": 14.0,
+      "genre": null,
+      "id": "sched_the-revenge-of-la-llorona",
+      "posterURL": null,
+      "releaseDate": "2027-02-26",
+      "source": "boxofficemojo",
+      "title": "The Revenge of La Llorona",
+      "wikipediaArticle": "The Revenge of La Llorona"
+    },
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 11.0,
+      "genre": null,
+      "id": "sched_k-pop-the-debut",
+      "posterURL": null,
+      "releaseDate": "2027-02-26",
+      "source": "boxofficemojo",
+      "title": "K-Pop: The Debut",
+      "wikipediaArticle": "K-Pop: The Debut"
+    },
+    {
+      "distributor": "Sony",
+      "estimatedOpeningMillions": 36.5,
+      "genre": null,
+      "id": "sched_live-like-that",
+      "posterURL": null,
+      "releaseDate": "2027-02-26",
+      "source": "boxofficemojo",
+      "title": "Live Like That",
+      "wikipediaArticle": "List of American films of 2027"
+    },
+    {
+      "distributor": "Amazon",
+      "estimatedOpeningMillions": 11.3,
+      "genre": null,
+      "id": "sched_the-thomas-crown-affair",
+      "posterURL": null,
+      "releaseDate": "2027-03-05",
+      "source": "boxofficemojo",
+      "title": "The Thomas Crown Affair",
+      "wikipediaArticle": "The Thomas Crown Affair (2027 film)"
+    },
+    {
+      "distributor": "Walt Disney",
+      "estimatedOpeningMillions": 35.7,
+      "genre": null,
+      "id": "sched_gatto",
+      "posterURL": null,
+      "releaseDate": "2027-03-05",
+      "source": "boxofficemojo",
+      "title": "Gatto",
+      "wikipediaArticle": "Gatto (film)"
+    },
+    {
+      "distributor": "Universal",
+      "estimatedOpeningMillions": 33.5,
+      "genre": null,
+      "id": "sched_the-exorcist-martyrs",
+      "posterURL": null,
+      "releaseDate": "2027-03-12",
+      "source": "boxofficemojo",
+      "title": "The Exorcist: Martyrs",
+      "wikipediaArticle": "The Exorcist: Martyrs"
+    },
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 34.9,
+      "genre": null,
+      "id": "sched_sonic-the-hedgehog-4",
+      "posterURL": null,
+      "releaseDate": "2027-03-19",
+      "source": "boxofficemojo",
+      "title": "Sonic the Hedgehog 4",
+      "wikipediaArticle": "Sonic the Hedgehog 4 (film)"
+    },
+    {
+      "distributor": "Tristar",
+      "estimatedOpeningMillions": 14.4,
+      "genre": null,
+      "id": "sched_the-nightingale",
+      "posterURL": null,
+      "releaseDate": "2027-03-19",
+      "source": "boxofficemojo",
+      "title": "The Nightingale",
+      "wikipediaArticle": "The Nightingale (2027 film)"
+    },
+    {
+      "distributor": "Warner",
+      "estimatedOpeningMillions": 30.6,
+      "genre": null,
+      "id": "sched_godzilla-x-kong-supernova",
+      "posterURL": null,
+      "releaseDate": "2027-03-26",
+      "source": "boxofficemojo",
+      "title": "Godzilla x Kong: Supernova",
+      "wikipediaArticle": "Godzilla x Kong: Supernova"
+    },
+    {
+      "distributor": "Focus Features",
+      "estimatedOpeningMillions": 4.0,
+      "genre": null,
+      "id": "sched_play-house",
+      "posterURL": null,
+      "releaseDate": "2027-04-02",
+      "source": "boxofficemojo",
+      "title": "Play House",
+      "wikipediaArticle": "Play House (film)"
+    },
+    {
+      "distributor": "Sony",
+      "estimatedOpeningMillions": 11.0,
+      "genre": null,
+      "id": "sched_the-surgeon",
+      "posterURL": null,
+      "releaseDate": "2027-04-02",
+      "source": "boxofficemojo",
+      "title": "The Surgeon",
+      "wikipediaArticle": "The Surgeon (film)"
+    },
+    {
+      "distributor": "Warner",
+      "estimatedOpeningMillions": 23.0,
+      "genre": null,
+      "id": "sched_panic-carefully",
+      "posterURL": null,
+      "releaseDate": "2027-04-09",
+      "source": "boxofficemojo",
+      "title": "Panic Carefully",
+      "wikipediaArticle": "Panic Carefully"
+    },
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 36.5,
+      "genre": null,
+      "id": "sched_boys-for-life",
+      "posterURL": null,
+      "releaseDate": "2027-04-09",
+      "source": "boxofficemojo",
+      "title": "Boys for Life",
+      "wikipediaArticle": "List of American films of 2027"
+    },
+    {
+      "distributor": "A24",
+      "estimatedOpeningMillions": 4.5,
+      "genre": null,
+      "id": "sched_hotel-hotel-hotel-hotel",
+      "posterURL": null,
+      "releaseDate": "2027-04-16",
+      "source": "boxofficemojo",
+      "title": "Hotel Hotel Hotel Hotel",
+      "wikipediaArticle": "Roosevelt Hotel (Manhattan)"
+    },
+    {
+      "distributor": "Searchlight",
+      "estimatedOpeningMillions": 4.6,
+      "genre": null,
+      "id": "sched_monitor",
+      "posterURL": null,
+      "releaseDate": "2027-04-16",
+      "source": "boxofficemojo",
+      "title": "Monitor",
+      "wikipediaArticle": "Monitor (film)"
+    },
+    {
+      "distributor": "Amazon",
+      "estimatedOpeningMillions": 15.5,
+      "genre": null,
+      "id": "sched_spaceballs-the-new-one",
+      "posterURL": null,
+      "releaseDate": "2027-04-23",
+      "source": "boxofficemojo",
+      "title": "Spaceballs: The New One",
+      "wikipediaArticle": "Spaceballs: The New One"
+    },
+    {
+      "distributor": "Paramount",
+      "estimatedOpeningMillions": 11.0,
+      "genre": null,
+      "id": "sched_a-place-in-hell",
+      "posterURL": null,
+      "releaseDate": "2027-04-23",
+      "source": "boxofficemojo",
+      "title": "A Place in Hell",
+      "wikipediaArticle": "A Place in Hell"
+    },
+    {
+      "distributor": "Sony",
+      "estimatedOpeningMillions": 28.9,
+      "genre": null,
+      "id": "sched_the-legend-of-zelda",
+      "posterURL": null,
+      "releaseDate": "2027-04-30",
+      "source": "boxofficemojo",
+      "title": "The Legend of Zelda",
+      "wikipediaArticle": "The Legend of Zelda (film)"
+    }
+  ],
+  "version": 1
+}
