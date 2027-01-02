@@ -1,7 +1,7 @@
 # Product Hunt launch
 
 Status: draft. Nothing is posted. The owner posts it from their own personal account.
-Images 1 to 3 show the new welcome screen, so publish that first.
+The welcome screen and the hot dog rating are both live.
 
 ## Copy into the form
 - **Name:** Auction Baby
@@ -10,7 +10,7 @@ Images 1 to 3 show the new welcome screen, so publish that first.
 - **Topics:** Dating, Android, Web App
 - **Pricing:** Free options
 - **Thumbnail:** thumbnail-240.png
-- **Gallery:** gallery-1-welcome.png, gallery-2-bid.png, gallery-3-pick.png, and gallery-4-hotdog.png (only once the hot dog rating is live)
+- **Gallery:** gallery-1-welcome.png, gallery-2-bid.png, gallery-3-pick.png, gallery-4-hotdog.png
 
 **Description**
 > No more "hey". He suggests a real date and the budget he'd spend on it. She reads the plans and picks the one she likes. The bid is for the date, never a payment to her. Free to join on Android and in any browser. 18+.
@@ -20,7 +20,7 @@ Images 1 to 3 show the new welcome screen, so publish that first.
 >
 > I made Auction Baby because "hey" is a terrible way to start. Here, he opens with a plan: where you'd go, and what he'd spend on the night. She reads the plans and says yes to the one she likes, which isn't always the biggest.
 >
-> My favorite part: after the date, she rates it by making his hot dog longer or shorter. Other apps swipe left or right. We swipe up or down. (Leave this line out if the rating isn't live yet.)
+> My favorite part: after the date, she rates it by making his hot dog longer or shorter. Other apps swipe left or right. We swipe up or down.
 >
 > Two things to know up front:
 > • The bid is a budget for the date. It is never a payment to another person.
